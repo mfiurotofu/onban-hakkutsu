@@ -1,0 +1,53 @@
+name: Onban weekly
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 20 * * 0'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/weekly.yml'
+permissions:
+  contents: read
+concurrency:
+  group: onban-weekly
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 check.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: .weekly
+          key: onban-v1-${{ github.run_id }}
+          restore-keys: onban-v1-
+      - name: Check public sources
+        id: scan
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python3 sync.py --apply --state
+      - name: Build preview including successful feeds
+        if: always() && steps.scan.outcome != 'skipped'
+        run: |
+          python3 check.py
+          python3 build.py
+          cat reports/weekly.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.weekly/updates.csv') != ''
+        with:
+          path: .weekly
+          key: onban-v1-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onban-weekly
+          path: |
+            index.html
+            reports/
+            data/updates.csv
+          retention-days: 21

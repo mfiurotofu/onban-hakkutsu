@@ -1,29 +1,31 @@
-"""Build a portable offline index from the tracked CSVs."""
-from search import load, table
+"""Compile the offline app. All external links stay inert until clicked."""
 from pathlib import Path
-import json, sys, re
+import json
+import sys
+from registry import registry, ROOT, unique
+from search import index, table
+
 
 def catalog():
-    titles = load('titles')
-    videos = load('videos')
-    more = load('expansion')
-    assert titles.keys()==videos.keys() and not set(videos).intersection(more)
-    rows = [[k,v['channel'],'初回8組',titles[k]['original_title']] for k,v in videos.items()]
-    rows += [[k,v['channel'],v['section'],v['original_title']] for k,v in more.items()]
-    profiles = table('profiles')
-    links = table('links')
-    assert len({x['name'] for x in profiles})==len(profiles)
-    for x in profiles:
-        assert x['discogs'].isdigit() or x['mbid']
-        assert not x['mbid'] or re.fullmatch('[a-f0-9-]{36}',x['mbid'])
+    videos, titles, _, archive = index()
+    d = registry()
+    rows = [[k,v['channel'],v.get('section','初回8組'),titles[k]['original_title']]
+            for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}
-    assert refs.keys() <= videos.keys()
-    reading=table('reading')
-    names={x['name'] for x in profiles}|{x[k] for x in links for k in ('a','b')}
-    for r in reading:
-        if r['name'] not in names or not re.match(r'https?://[^/]+/',r['url']):
-            raise ValueError(r)
-    return dict(reading=reading,rows=rows,profiles=profiles,links=links,refs=refs,ia=table('archive'),aliases=table('aliases'),albums=table('albums'))
+    if not refs.keys() <= videos.keys():
+        raise ValueError('Unknown reference')
+    for name, key, ids in [('video_ids','video_id',videos),('archive_ids','identifier',archive)]:
+        if any(x[key] not in ids for x in d[name]):
+            raise ValueError(name)
+    metrics = {}
+    for path in sorted(ROOT.glob('views-*.csv')):
+        for key,row in unique(table('v1/'+path.stem),'video_id').items():
+            if key not in videos or not row['views'].isdigit():
+                raise ValueError(key)
+            metrics[key] = [int(row['views']),path.stem[6:]]
+    return dict(**d,rows=rows,refs=refs,ia=list(archive.values()),metrics=metrics,
+                land=(ROOT/'land.b64').read_text().strip())
+
 
 if __name__=='__main__':
     html=Path(__file__).with_name('template.html').read_text(encoding='utf8')

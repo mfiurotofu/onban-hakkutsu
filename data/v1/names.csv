@@ -1,0 +1,205 @@
+entity_id,name_text,name_kind,script,source_url
+ent-0001,篠田昌已,primary,ja,
+ent-0001,篠田昌巳,alias,ja,
+ent-0001,Masami Shinoda,transliteration,latn,
+ent-0001,Shinoda Masami,transliteration,latn,
+ent-0002,Compostela,primary,latn,
+ent-0003,『COMPOSTELA』,primary,ja,
+ent-0003,Compostela,alias,latn,
+ent-0004,カシーバー,primary,ja,
+ent-0004,Cassiber,transliteration,latn,
+ent-0005,Víctor Jara,primary,latn,
+ent-0006,Fela Kuti,primary,latn,
+ent-0007,Fela Ransome Kuti & His Koola Lobitos,primary,latn,
+ent-0007,Koola Lobitos,alternate,latn,
+ent-0008,Fela's London Scene,primary,latn,
+ent-0008,London Scene,alternate,latn,
+ent-0009,メトロファルス,primary,ja,
+ent-0009,Metrofarce,transliteration,latn,
+ent-0010,GAIA,primary,latn,
+ent-0011,白井良明,primary,ja,
+ent-0011,Ryomei Shirai,transliteration,latn,
+ent-0012,A-Musik,alternate,,https://www.discogs.com/artist/366099
+ent-0013,Ché-SHIZU,alternate,,https://www.discogs.com/artist/1077365
+ent-0014,Fake (4),alternate,,https://www.discogs.com/artist/499732
+ent-0015,Jagatara,alternate,,https://www.discogs.com/artist/472813
+ent-0016,Kotekitai,alternate,,https://www.discogs.com/artist/7697920
+ent-0017,Maher Shalal Hash Baz,alternate,,https://www.discogs.com/artist/65826
+ent-0018,Mr. Christmas,alternate,,https://www.discogs.com/artist/5163383
+ent-0019,Orquesta Del Viento,alternate,,https://www.discogs.com/artist/1078152
+ent-0020,Pidgin Combo,alternate,,https://www.discogs.com/artist/366102
+ent-0021,Pungo,alternate,,https://www.discogs.com/artist/1050009
+ent-0022,"Qujila ""Dragon"" Orchestra",alternate,,https://www.discogs.com/artist/4597110
+ent-0023,Seikatsu Kōjyō Iinkai,alternate,,https://www.discogs.com/artist/1417957
+ent-0024,機械じかけのブレヒト,alternate,,https://www.discogs.com/artist/13202385
+ent-0025,Tadahiko Yokogawa,alternate,,https://www.discogs.com/artist/519029
+ent-0026,HONZI,alternate,,https://www.discogs.com/artist/288950
+ent-0027,A Decade-In Fake,alternate,,https://www.discogs.com/artist/5595647
+ent-0028,Fuku (6),alternate,,https://www.discogs.com/artist/7315267
+ent-0029,Spiritual Vibes,alternate,,https://www.discogs.com/artist/16558
+ent-0030,Wataru Okuma,alternate,,https://www.discogs.com/artist/514033
+ent-0031,Betsuni Nanmo Klezmer,alternate,,https://www.discogs.com/artist/1997938
+ent-0032,Cicala Mvta,alternate,,https://www.discogs.com/artist/1421094
+ent-0033,Company (2),alternate,,https://www.discogs.com/artist/326370
+ent-0034,Ill Bone,alternate,,https://www.discogs.com/artist/963982
+ent-0035,Lars Hollmer's Global Home Project,alternate,,https://www.discogs.com/artist/1276119
+ent-0036,Luna Park Ensemble,alternate,,https://www.discogs.com/artist/499729
+ent-0037,Soul Flower Mononoke Summit,alternate,,https://www.discogs.com/artist/1983533
+ent-0038,VEL (8),alternate,,https://www.discogs.com/artist/5305686
+ent-0039,Zettai Reido,alternate,,https://www.discogs.com/artist/3277029
+ent-0040,野戦の月楽団,alternate,,https://www.discogs.com/artist/10637758
+ent-0041,Yotaro Ito,alternate,,https://www.discogs.com/artist/1045669
+ent-0042,Genichi Tamura,alternate,,https://www.discogs.com/artist/429395
+ent-0043,Gun Mitsunaga,alternate,,https://www.discogs.com/artist/1045668
+ent-0044,Lion Merry,alternate,,https://www.discogs.com/artist/1051246
+ent-0045,Masahiko Iwase,alternate,,https://www.discogs.com/artist/1045673
+ent-0046,Mitsuru Kotaki,alternate,,https://www.discogs.com/artist/519513
+ent-0047,Shigeo Mihara,alternate,,https://www.discogs.com/artist/1187372
+ent-0048,Vagabond Suzuki,alternate,,https://www.discogs.com/artist/353758
+ent-0049,After Dinner,alternate,,https://www.discogs.com/artist/499727
+ent-0050,Haco,alternate,,https://www.discogs.com/artist/119285
+ent-0051,Hideaki Yamagata,alternate,,https://www.discogs.com/artist/615553
+ent-0052,Ichiro Inoue,alternate,,https://www.discogs.com/artist/615560
+ent-0053,Kazumi Matsumura,alternate,,https://www.discogs.com/artist/615561
+ent-0054,Mutsuhiko Izumi,alternate,,https://www.discogs.com/artist/418463
+ent-0055,Ryo Okuda,alternate,,https://www.discogs.com/artist/615563
+ent-0056,Seiichi Kuroda,alternate,,https://www.discogs.com/artist/615562
+ent-0057,Takumi Fukushima,alternate,,https://www.discogs.com/artist/489444
+ent-0058,Keiichi Suzuki,alternate,,https://www.discogs.com/artist/233123
+ent-0059,P-Model,alternate,,https://www.discogs.com/artist/1022557
+ent-0060,Hajime Fukuma,alternate,,https://www.discogs.com/artist/206374
+ent-0061,Katsuhiko Akiyama,alternate,,https://www.discogs.com/artist/1051873
+ent-0062,Kenji Konishi,alternate,,https://www.discogs.com/artist/368170
+ent-0063,Kikuchi Tatsuya,alternate,,https://www.discogs.com/artist/2033049
+ent-0064,Kotobuki Hikaru,alternate,,https://www.discogs.com/artist/899916
+ent-0065,Sadatoshi Tainaka,alternate,,https://www.discogs.com/artist/1229652
+ent-0066,Shunichi Miura,alternate,,https://www.discogs.com/artist/1502108
+ent-0067,Susumu Hirasawa,alternate,,https://www.discogs.com/artist/267011
+ent-0068,Teruo Nakano,alternate,,https://www.discogs.com/artist/206371
+ent-0069,Wataru Kamiryo,alternate,,https://www.discogs.com/artist/1877563
+ent-0070,Yasuchika Fujii,alternate,,https://www.discogs.com/artist/4248026
+ent-0071,Yasuhiro Araki,alternate,,https://www.discogs.com/artist/1121382
+ent-0072,Yasumi Tanaka,alternate,,https://www.discogs.com/artist/1229642
+ent-0073,Yoshikazu Takahashi (2),alternate,,https://www.discogs.com/artist/4943973
+ent-0074,Moonriders,alternate,,https://www.discogs.com/artist/1043958
+ent-0075,Fumihisa Natsuaki,alternate,,https://www.discogs.com/artist/484875
+ent-0076,Hirobumi Suzuki,alternate,,https://www.discogs.com/artist/386055
+ent-0077,Kazuo Shiina,alternate,,https://www.discogs.com/artist/898360
+ent-0078,Masahiro Takekawa,alternate,,https://www.discogs.com/artist/143936
+ent-0079,Tetsuro Kashibuchi,alternate,,https://www.discogs.com/artist/386062
+ent-0080,Tohru Okada,alternate,,https://www.discogs.com/artist/297419
+ent-0081,Wataru Sawabe,alternate,,https://www.discogs.com/artist/4332605
+ent-0082,Yusuke Sato (4),alternate,,https://www.discogs.com/artist/5895857
+ent-0083,Jun Togawa,alternate,,https://www.discogs.com/artist/218425
+ent-0084,Apogee & Perigee,alternate,,https://www.discogs.com/artist/1047878
+ent-0085,Guernica (2),alternate,,https://www.discogs.com/artist/524506
+ent-0086,Higashiguchi Toluenes,alternate,,https://www.discogs.com/artist/4556053
+ent-0087,Jun Togawa Band,alternate,,https://www.discogs.com/artist/4255298
+ent-0088,Jun Togawa Unit,alternate,,https://www.discogs.com/artist/3414804
+ent-0089,Otomo Yoshihide's New Jazz Ensemble,alternate,,https://www.discogs.com/artist/145225
+ent-0090,Yapoos,alternate,,https://www.discogs.com/artist/1902497
+ent-0091,Yen Artists,alternate,,https://www.discogs.com/artist/218430
+ent-0092,Acid Mothers Temple & The Melting Paraiso UFO,alternate,,https://www.discogs.com/artist/53760
+ent-0093,Happiness Proof,alternate,,https://www.discogs.com/artist/374486
+ent-0094,Hoahio,alternate,,https://www.discogs.com/artist/85850
+ent-0095,Mescaline Go-Go,alternate,,https://www.discogs.com/artist/374470
+ent-0096,Synapse (6),alternate,,https://www.discogs.com/artist/611206
+ent-0097,View Masters,alternate,,https://www.discogs.com/artist/136993
+ent-0098,Yesterday's Heroes,alternate,,https://www.discogs.com/artist/303240
+ent-0099,WildSonicBlooms,alternate,,https://www.discogs.com/artist/10244368
+ent-0100,Fishmans,alternate,,https://www.discogs.com/artist/732323
+ent-0101,Sun Ra,alternate,,https://www.discogs.com/artist/35328
+ent-0102,ሙላቱ አስታጥቄ,alternate,,https://www.discogs.com/artist/286112
+ent-0103,Os Mutantes,alternate,,https://www.discogs.com/artist/15161
+ent-0104,Tom Zé,alternate,,https://www.discogs.com/artist/465904
+ent-0105,فيروز,alternate,,https://www.discogs.com/artist/726742
+ent-0106,أم كلثوم,alternate,,https://www.discogs.com/artist/249512
+ent-0107,Erkin Koray,alternate,,https://www.discogs.com/artist/348808
+ent-0005,Victor Jara,alternate,,https://www.discogs.com/artist/325743
+ent-0108,Africa 70,alternate,,https://www.discogs.com/artist/224273
+ent-0109,Egypt 80,alternate,,https://www.discogs.com/artist/273534
+ent-0110,Fela Ransome-Kuti & The Highlife Rakers,alternate,,https://www.discogs.com/artist/4951861
+ent-0111,Fela Ransome-Kuti Quintet,alternate,,https://www.discogs.com/artist/1591545
+ent-0112,Ginger Baker & African Friends,alternate,,https://www.discogs.com/artist/3012051
+ent-0113,Nigeria 70,alternate,,https://www.discogs.com/artist/639889
+ent-0114,A. Pedro De Medeiros,alternate,,https://www.discogs.com/artist/2119929
+ent-0115,Arnaldo Baptista,alternate,,https://www.discogs.com/artist/260883
+ent-0116,Arnolpho Lima Filho,alternate,,https://www.discogs.com/artist/849169
+ent-0117,Carly Bryant,alternate,,https://www.discogs.com/artist/3345636
+ent-0118,Claudio Tchernev,alternate,,https://www.discogs.com/artist/2994919
+ent-0119,Fernando Gama,alternate,,https://www.discogs.com/artist/5114318
+ent-0120,Henrique Peters,alternate,,https://www.discogs.com/artist/1580090
+ent-0121,Liminha,alternate,,https://www.discogs.com/artist/89907
+ent-0122,Luciano Alves,alternate,,https://www.discogs.com/artist/722293
+ent-0123,Paulo De Castro,alternate,,https://www.discogs.com/artist/2077262
+ent-0124,Rita Lee,alternate,,https://www.discogs.com/artist/274890
+ent-0125,Ronaldo P. Leme,alternate,,https://www.discogs.com/artist/1430399
+ent-0126,Rui Motta,alternate,,https://www.discogs.com/artist/1143196
+ent-0127,Sergio Dias,alternate,,https://www.discogs.com/artist/297267
+ent-0128,Túlio Mourão,alternate,,https://www.discogs.com/artist/1721428
+ent-0129,Vinicius Junqueira,alternate,,https://www.discogs.com/artist/1580084
+ent-0130,Zélia Duncan,alternate,,https://www.discogs.com/artist/697754
+ent-0131,Erkin Koray Dörtlüsü,alternate,,https://www.discogs.com/artist/5325567
+ent-0132,Yeraltı Dörtlüsü,alternate,,https://www.discogs.com/artist/2076394
+ent-0133,Ter (3),alternate,,https://www.discogs.com/artist/4298795
+ent-0134,Conjunto Cuncumen,alternate,,https://www.discogs.com/artist/2956890
+ent-0009,Metro Farce,alias,,
+ent-0154,Halmens,alias,,
+ent-0004,カシバー,alias,,
+ent-0150,Tokyo Chin Don,alias,,
+ent-0030,大熊亘,alias,,
+ent-0003,コンポステラ,alias,,
+ent-0106,Oum Kalthoum,alias,,
+ent-0025,横川タダヒコ,alias,,
+ent-0148,MOTHER 1989 Soundtrack,alias,,
+ent-0015,じゃがたら,primary,,
+ent-0025,横川理彦,primary,,
+ent-0030,大熊ワタル,primary,,
+ent-0039,絶対零度,primary,,
+ent-0041,伊藤ヨタロウ,primary,,
+ent-0042,田村玄一,primary,,
+ent-0044,ライオンメリィ,primary,,
+ent-0048,バカボン鈴木,primary,,
+ent-0058,鈴木慶一,primary,,
+ent-0059,P-MODEL,primary,,
+ent-0067,平沢進,primary,,
+ent-0068,中野テルヲ,primary,,
+ent-0074,ムーンライダーズ,primary,,
+ent-0076,鈴木博文,primary,,
+ent-0079,かしぶち哲郎,primary,,
+ent-0080,岡田徹,primary,,
+ent-0083,戸川純,primary,,
+ent-0085,ゲルニカ,primary,,
+ent-0090,ヤプーズ,primary,,
+ent-0100,フィッシュマンズ,primary,,
+ent-0102,Mulatu Astatke,primary,,
+ent-0105,Fairuz,primary,,
+ent-0106,Umm Kulthum,primary,,
+ent-0135,中尾勘二,primary,,
+ent-0136,関島岳郎,primary,,
+ent-0137,駒沢裕城,primary,,
+ent-0138,北村賢治,primary,,
+ent-0139,西村卓也,primary,,
+ent-0140,久下惠生,primary,,
+ent-0141,今井次郎,primary,,
+ent-0142,高田光子,primary,,
+ent-0143,高田千代子,primary,,
+ent-0144,Live In Tokyo,primary,,
+ent-0145,4-D,primary,,
+ent-0146,Meatopia,primary,,
+ent-0147,はちみつぱい,primary,,
+ent-0148,MOTHER 第9曲,primary,,
+ent-0149,村田陽一,primary,,
+ent-0150,東京チンドン,primary,,
+ent-0151,ReR Quarterly,primary,,
+ent-0152,初音ミク,primary,,
+ent-0153,Avant Garde Project,primary,,
+ent-0154,ハルメンズ,primary,,
+ent-0155,清水一登,primary,,
+ent-0156,板倉文,primary,,
+ent-0157,きどりっこ,primary,,
+ent-0158,越美晴,primary,,
+ent-0159,一風堂,primary,,
+ent-0160,高橋幸宏,primary,,
+ent-0161,伊藤銀次,primary,,
+ent-0162,Gong,primary,,

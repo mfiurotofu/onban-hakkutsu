@@ -1,0 +1,6 @@
+entity_id,place_id,place_relation,period_label,valid_from,valid_to,source_url,confidence,note
+ent-0007,plc-0001,active,1966,,,https://felakuti.com/gb/story/1966,confirmed,1966年は活動を確認できる年。活動の開始・終了年はこの資料だけでは確定できないため valid_from / valid_to は空欄
+ent-0058,plc-0006,born,1951-08-28,,,https://keiichisuzuki.com/profile/,confirmed,都市・自治体の代表点
+ent-0104,plc-0007,born,1936-10-11,,,https://tomze.com.br/,confirmed,都市・自治体の代表点
+ent-0006,plc-0008,born,1938,,,https://felakuti.com/us/about,confirmed,都市・自治体の代表点
+ent-0105,plc-0009,active,1998,,,https://www.baalbeck.org.lb/programs/fairouz/,confirmed,祭典のプログラム掲載年
