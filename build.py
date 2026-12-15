@@ -18,7 +18,12 @@ def catalog():
         assert not x['mbid'] or re.fullmatch('[a-f0-9-]{36}',x['mbid'])
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}
     assert refs.keys() <= videos.keys()
-    return dict(rows=rows,profiles=profiles,links=links,refs=refs,ia=table('archive'),aliases=table('aliases'),albums=table('albums'))
+    reading=table('reading')
+    names={x['name'] for x in profiles}|{x[k] for x in links for k in ('a','b')}
+    for r in reading:
+        if r['name'] not in names or not re.match(r'https?://[^/]+/',r['url']):
+            raise ValueError(r)
+    return dict(reading=reading,rows=rows,profiles=profiles,links=links,refs=refs,ia=table('archive'),aliases=table('aliases'),albums=table('albums'))
 
 if __name__=='__main__':
     html=Path(__file__).with_name('template.html').read_text(encoding='utf8')
