@@ -22,6 +22,11 @@ if __name__ == '__main__':
     videos, titles, candidates = map(load, ('videos', 'titles', 'candidates'))
     if not videos or not videos.keys() == titles.keys() == candidates.keys():
         raise ValueError('Inconsistent video IDs')
+    for key, row in load('expansion').items():
+        if key in videos:
+            raise ValueError('Duplicate ID: ' + key)
+        titles[key] = videos[key] = row
+        candidates[key] = {'section': row['section']}
     print(len(videos), 'IDs OK')
     terms = list(map(fold, sys.argv[1:]))
     if terms:
