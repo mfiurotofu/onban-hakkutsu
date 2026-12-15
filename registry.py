@@ -32,7 +32,7 @@ def unique(rows, key):
 
 def registry():
     d = {k: read(k) for k in ('names','entities','entity_links','reading','albums','documents',
-         'entity_places','work_places','places','releases','archive_ids','video_ids')}
+         'observations','entity_places','work_places','places','releases','archive_ids','video_ids')}
     entities = unique(d['entities'], 'entity_id')
     places = unique(d['places'], 'place_id')
     for rows in d.values():

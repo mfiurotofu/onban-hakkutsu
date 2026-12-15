@@ -31,10 +31,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #db8b33}
 <input type="search" id="q" aria-label="検索" placeholder="人名・作品・投稿者を検索　空白で AND">
 <div id="suggest"></div>
 <div id="dig" hidden>
-<label>再生数 <select id="limitMode"><option value="max">以下</option><option value="missing">未取得</option></select></label>
+<label><select id="metric" aria-label="発掘指標"><option value="views">動画の再生数</option><option value="owners">参考盤のDiscogs所有数</option><option value="ratings">作品のRYM評価件数</option></select> <select id="limitMode"><option value="max">以下</option><option value="missing">未取得</option></select></label>
 <input id="limit" type="number" min="0" value="99" aria-label="再生数の上限">
 <label><input type="checkbox" id="tape"> 原題にカセット・自主制作等の記載</label>
-<p>動画別の取得時再生数が少ない順。再生数は新しさにも左右されます。盤の流通数・所有者数・評価件数は未調査です。</p>
+<p>指標ごとに少ない順。動画の新しさや掲載先で数値は変わります。所有・評価は検索時に確認できた各2件で、実際の流通量や動画の使用盤は未確定です。</p>
 </div>
 <details id="entry"><summary>名義から辿る</summary><section id="seeds"></section></details>
 <div id="columns"><div id="side" hidden>
@@ -93,7 +93,7 @@ function side(id){
 function reset(){
  current='';trail=[];side('');for(let id of ['q','src','area','ch'])$(id).value=''
  $('tape').checked=false;$('limit').value='99';$('limitMode').value='max'
- $('entry').open=mode==='explore';filter()
+ $('metric').value='views';loose=false;$('entry').open=mode==='explore';metricChange()
 }
 function showReading(p,x,full){
  let line=put(p,'article')
@@ -112,7 +112,7 @@ options('genre',D.reading.map(x=>x.category));options('medium',D.documents.map(x
 $('genre').onchange=$('medium').onchange=shelf;shelf()
 function openNode(id,record=true){
  if(record&&current&&current!==id)trail.push(current)
- current=id;change('explore');side(id);$('entry').open=false
+ current=id;loose=false;$('area').disabled=$('ch').disabled=false;change('explore');side(id);$('entry').open=false
  let e=entities.get(id),r=$('root')
  for(let k of ['trail','root','reading','queries','graph'])$(k).replaceChildren()
  if(trail.length)btn($('trail'),'← '+label(trail[trail.length-1]),()=>openNode(trail.pop(),false))
@@ -133,6 +133,23 @@ function openNode(id,record=true){
  $('q').value=label(id);for(let k of ['area','ch','src'])$(k).value=''
  filter();$('root').scrollIntoView({block:'nearest'})
 }
+function observation(row){
+ const metric=$('metric').value||'views', id=row[6]
+ if(metric==='views')return D.metrics[id]
+ let key=metric==='owners'?D.refs[id]?.[0]?.split('/').pop():row[2].split('/').pop()
+ const x=D.observations.find(x=>x.metric===metric&&x.subject===key)
+ return x?[Number(x.value),x.checked,x.url]:undefined
+}
+function metricChange(){
+ let key=$('metric').value
+ $('limit').value=key==='ratings'?'1000':key==='owners'?'50':'99'
+ $('limitMode').value='max'
+ $('area').value=$('ch').value=''
+ $('area').disabled=$('ch').disabled=$('tape').disabled=key==='ratings'
+ $('tape').checked=false
+ filter()
+}
+$('metric').onchange=metricChange
 let loose=false
 function filter(free=loose){
  loose=free
@@ -144,26 +161,30 @@ function filter(free=loose){
   if(same.length>1&&!free)btn(s,'全文検索に切替',()=>filter(true))
  }
  const ambiguous=!current&&same.length>1&&!free&&mode!=='dig'
- let groups=same.length===1?[same[0].labels.map(norm)]:tokens.map(t=>[t])
+ let groups=same.length===1?[same[0].labels.map(norm)]:tokens.map(t=>{const m=exact(t);return m.length===1?m[0].labels.map(norm):[t]})
  const c=$('ch').value,b=$('area').value,source=$('src').value
- hits=ambiguous?[]:items.filter(([src,t,u,desc,ch,area,id,ids,text])=>{
+ hits=ambiguous?[]:items.filter(row=>{
+  const [src,t,u,desc,ch,area,id,ids,text]=row
   if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
   if(current?!ids.includes(current):!groups.every(g=>g.some(k=>has(text,k))))return false
   if(mode!=='dig')return true
-  if(!ch||$('tape').checked&&!medium(t))return false
-  let m=D.metrics[id]
+  if($('metric').value==='ratings'){if(src!=='MusicBrainz')return false}
+  else if(!ch||$('tape').checked&&!medium(t))return false
+  if($('metric').value==='owners'&&!D.refs[id]?.[0]?.includes('/release/'))return false
+  let m=observation(row)
   return $('limitMode').value==='missing'?!m:m&&m[0]<=Number($('limit').value)
  })
- if(mode==='dig')hits.sort((a,b)=>(D.metrics[a[6]]?.[0]??Infinity)-(D.metrics[b[6]]?.[0]??Infinity))
- $('count').textContent=ambiguous?'種別を選んでください':hits.length.toLocaleString()+' 件　'+(current?'ID照合済みの関連資料のみ':mode==='dig'?'動画単位の候補':'文字列一致 · 使用盤は未確定')
+ if(mode==='dig')hits.sort((a,b)=>(observation(a)?.[0]??Infinity)-(observation(b)?.[0]??Infinity))
+ $('count').textContent=ambiguous?'種別を選んでください':hits.length.toLocaleString()+' 件　'+(current?'ID照合済みの関連資料のみ':mode==='dig'?'選択指標の候補':'文字列一致 · 使用盤は未確定')
  pos=0;$('list').replaceChildren();more()
 }
 function medium(t){return t.match(/cassette|\btape\b|\bDIY\b|self[- ]released|private press|カセット|自主制作/i)?.[0]}
 function more(){
- for(let [src,t,u,desc,c,b,id] of hits.slice(pos,pos+25)){
+ for(let row of hits.slice(pos,pos+25)){
+  let [src,t,u,desc,c,b,id]=row
   let el=put($('list'),'article');a(el,t+' ↗',u);put(el,'br');put(el,'small',src+' ｜ '+desc);put(el,'br')
   if(mode==='dig'){
-   let m=D.metrics[id];put(el,'b',(m?m[0].toLocaleString()+' 回 · '+m[1]+' 取得':'再生数未取得')+(medium(t)?' · 原題に '+medium(t):''));put(el,'br')
+   let m=observation(row);if(m?.[2])a(el,'数値出典',m[2]);put(el,'b',(m?m[0].toLocaleString()+({ratings:' 評価',owners:' 所有',views:' 回'}[$('metric').value])+' · '+m[1]+' 確認':'指標未取得')+(medium(t)?' · 原題に '+medium(t):''));put(el,'br')
   }
   if(src==='Internet Archive'&&id)a(el,'同題の投稿','https://youtu.be/'+id)
   if(D.refs[id]){let [url,note]=D.refs[id];a(el,'参考盤',url);put(el,'small',note)}

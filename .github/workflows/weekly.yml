@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '17 20 * * 0'
   push:
-    branches: [main]
+    branches: [main, 'release/onban-1.0']
     paths:
       - '.github/workflows/weekly.yml'
 permissions:
@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -51,3 +52,11 @@ jobs:
             reports/
             data/updates.csv
           retention-days: 21
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 check.py && python3 build.py && python3 browser_check.py

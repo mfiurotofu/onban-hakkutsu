@@ -44,7 +44,7 @@ def request(url):
 def youtube(cid,key='',fetch=request,pages=3):
     if not key:
         root=ET.fromstring(fetch('https://www.youtube.com/feeds/videos.xml?channel_id='+cid))
-        if root.findtext('{*}channelId')!=cid:
+        if root.findtext('{*}channelId') not in (cid,cid[2:]):
             raise ValueError('Wrong feed')
         return [(e.findtext('{*}videoId'),e.findtext('{*}title'),e.findtext('{*}published'))
                 for e in root.findall('{*}entry')], 'feed-window'
