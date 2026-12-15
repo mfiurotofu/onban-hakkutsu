@@ -1,10 +1,35 @@
-# 音盤発掘室
+# 音盤発掘室 v1.0
 
-## 共同開発の入口
+2026-12-16 ｜ 30チャンネル・13,074投稿から、演奏者、作品、街、舞台、書物を辿る私設の音楽資料索引です。音源・映像本体は収録していません。
 
-[引き継ぎ帳](HANDOFF.md) ／ [次期計画](ROADMAP.md) ／ [作業手順](CONTRIBUTING.md) ／ [データ辞書](SCHEMA.md) ／ [調査方針](RESEARCH.md)
+## 開く
 
-検査は `python3 check.py`、閲覧用HTMLの生成は `python3 build.py`。
+Python 3.12 の標準ライブラリで動作します。リポジトリ直下で `python3 build.py` を実行し、生成された index.html をブラウザで開きます。生成後はこの1ファイルだけで検索可能です。外部記事、再生、ウェブ検索には通信が必要です。
+
+- **音盤検索**。「Compostela」で楽団と作品を選択。「篠田昌巳」「Masami Shinoda」も試してください。名義ボタンを押すとIDに結び付けた資料だけが表示されます。「原題・説明で再検索」で未同定の候補も探せます。AND検索は空白区切り。
+- **世界地図**。年代と関係で絞り、番号から場所、人物、出典へ。東京、Irará、Abeokuta、Baalbek は都市代表点。Lagos と Abbey Road Studios は地点未照合のため一覧のみ。地図は陸地の概略です。
+- **文献・舞台**。『我方他方』の書誌、今敏が語る『千年女優』の音楽、Víctor Jara の演出記録など。役割と版・公演の手掛かりを分離。読み物59件もここから。
+- **無名盤発掘**。初期値は動画の再生99回以下。棚、投稿者、自由語、原題のカセット等の表記で絞り込み。観測値は2026-12-15に取得したYouTube一覧の値（概数を含む）。Discogs Haveは参考盤、RYM評価件数は作品に紐付く別々の指標で、各2件を試験収録。検索結果で確認した日付と出典を表示。未取得は実測ゼロに含めません。
+
+## 新着の確認
+
+[週次巡回](https://github.com/mfiurotofu/onban-hakkutsu/actions/workflows/weekly.yml) は日本時間の月曜05:17を予定（遅延あり）。GitHub Actions の Onban weekly から手動実行も可能。閲覧権限で動き、main は書き換えません。週報、未確認のIA候補、累積の追加CSV、更新版HTMLを onban-weekly に21日保存します。GitHub上での前回IDの引継ぎはキャッシュに依存し、失効後は既知の候補が再掲され得ます。長期保存時は更新CSVを確認し、IDでマージしてください。停止は対象ワークフローの Disable workflow から。実行時間と成果物の保存量はアカウントのActions利用枠に依存します。
+
+```sh
+python3 sync.py                 # reports/ に差分を出す。既存データは変更しない
+python3 sync.py --apply --state # 未収録の投稿を追加しローカルに既知IDを保存
+python3 check.py                # Python と Node.js のオフライン検査
+python3 build.py
+python3 browser_check.py        # Chrome または Chromium を別途使用
+```
+
+通常は公開フィードの直近分のみ。環境変数または同名のActions secret YOUTUBE_API_KEY を設定すると、公式アップロード一覧を1チャンネル最大3ページ×50件で照合します（API利用枠を消費）。ID不一致や通信失敗では既存行を削除しません。失敗を含む実行は非ゼロ終了し、成功分と失敗元を週報で確認できます。IAは登録名義を15表記ずつまとめ、追加日順に各100件まで確認。truncated は未取得分あり。IA候補は人手で審査するまで公開索引に入りません。
+
+## 共同開発
+
+[引き継ぎ](HANDOFF.md) ／ [次期計画](ROADMAP.md) ／ [作業手順](CONTRIBUTING.md) ／ [データ辞書](SCHEMA.md) ／ [調査方針](RESEARCH.md) ／ [識別子設計](MAP-01-DESIGN.md)
+
+## 以下は v0.6 までの収録履歴
 
 ## 収録内容
 

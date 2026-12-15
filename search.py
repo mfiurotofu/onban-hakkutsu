@@ -2,7 +2,7 @@
 import csv
 import re
 import sys
-import unicodedata
+from registry import fold, registry, resolve, matches, pattern
 from pathlib import Path
 
 def load(name):
@@ -14,10 +14,6 @@ def load(name):
                 raise ValueError((name, key))
             records[key] = row
     return records
-
-def fold(value):
-    return ''.join(unicodedata.normalize('NFKC', value).casefold().split())
-
 
 def table(name):
     with (Path(__file__).parent / 'data' / (name + '.csv')).open(encoding='utf8', newline='') as f:
@@ -32,6 +28,12 @@ def index():
         if key in videos:
             raise ValueError('Duplicate ID: ' + key)
         titles[key] = videos[key] = row
+        candidates[key] = {'section': row['section']}
+    for row in load('updates').values():
+        key = row['video_id']
+        if key in videos:
+            raise ValueError(key)
+        videos[key] = titles[key] = row
         candidates[key] = {'section': row['section']}
     archive = {}
     for row in table('archive'):
@@ -48,12 +50,23 @@ def index():
 
 def find(terms, source='all', relation=None):
     videos, titles, candidates, archive = index()
-    groups = [[fold(x) for x in [a['name'], *a['aliases'].split('|')]] for a in table('aliases')]
-
+    d = registry()
+    query = ' '.join(terms)
+    exact = resolve(d, query)
+    if source in ('all','entity') and not relation:
+        for e in d['entities']:
+            if e['entity_id'] in exact or (not exact and all(
+                    any(matches(n,t) for n in e['labels']) for t in terms)):
+                yield ('名義',e['entity_id'],e['entity_type'],e['display_name'])
+    if source=='entity' or len(exact)>1:
+        return
+    groups = [[fold(x) for x in e['labels']] for e in d['entities']]
+    keys = [next((g for g in groups if fold(t) in g),[fold(t)]) for t in
+            ([query] if exact else query.split())]
+    checks=[re.compile('|'.join(map(pattern,g))) for g in keys]
     def hit(fields):
-        text = ' '.join(map(fold, fields))
-        return all(any(word in text for word in next((g for g in groups if term in g), [term]))
-                   for term in map(fold, terms))
+        text = ' '.join(fold(x) for f in fields for x in f.split()) + ' ' + ' '.join(map(fold,fields))
+        return all(check.search(text) for check in checks)
 
     if source != 'youtube':
         for item in archive.values():
@@ -72,7 +85,7 @@ def find(terms, source='all', relation=None):
 if __name__ == '__main__':
     import argparse
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--source', choices=['all', 'ia', 'youtube'], default='all')
+    p.add_argument('--source', choices=['all', 'ia', 'youtube','entity'], default='all')
     p.add_argument('--relation', help='Internet Archive の関係区分で絞り込み')
     p.add_argument('terms', nargs='*')
     args = p.parse_args()

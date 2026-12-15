@@ -1,3 +1,13 @@
+# v1.0 の正本
+
+- 初回と追加22組は従来の動画表を保持し、data/updates.csv で巡回分を追記。video_id が全表で一意。旧名義表は v0.6 の凍結資料です。旧表を改変せず移行済みの data/v1/ 以下を編集してください。
+- entities は entity_id と entity_type、表示名、外部ID。識別子は固定、再採番禁止。provisional は型や同定が暫定。names は表記を集約し、表示名も検索時に読込み。entity_links は subject_id、predicate、object_id と出典。旧「メンバー欄」は出典詳細へ移し、所属歴は member_of。
+- reading、albums、documents、video_ids、archive_ids は entity_id で結合。空の照合結果を同名の別人の資料で補わない。従来の aliases 等は移行元に限定。v0.6 だけのコピーを開く場合は同版の build.py と組み合わせてください。
+- places、entity_places、work_places、releases は MAP-01-DESIGN.md に準拠。座標は GeoNames の各IDの代表点を使用（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。land.b64 は QGIS world_map.gpkg countries（Natural Earth 1:10m v4.1.0、パブリックドメイン）を経緯度1440×720の単色陸域PNGに変換。
+- views-YYYY-MM-DD.csv は動画ID別の取得値。対象の最新の観測を使用。observations.csv は scope と subject で個別盤IDまたは作品グループIDを指定。metrics の不在は欠損。取得時点のサービスの丸めや検索インデックスの遅延があります。
+
+## v0.6 までの仕様（旧表を含む）
+
 # データ辞書
 
 data/ のCSVはUTF-8、先頭行が列名。引用符や改行を壊さないようCSVライブラリで読みます。IDは文字列。空欄は未取得・未確認・該当なしを含みます。数値ゼロとは区別してください。
