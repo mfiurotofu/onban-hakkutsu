@@ -1,5 +1,13 @@
 # 音盤発掘室
 
+## 共同開発の入口
+
+[引き継ぎ帳](HANDOFF.md) ／ [次期計画](ROADMAP.md) ／ [作業手順](CONTRIBUTING.md) ／ [データ辞書](SCHEMA.md) ／ [調査方針](RESEARCH.md)
+
+検査は `python3 check.py`、閲覧用HTMLの生成は `python3 build.py`。
+
+## 収録内容
+
 30のYouTubeチャンネル、13,071件の投稿を起点に、録音の名義、異なる版、参加者を辿る音楽資料索引。2026年12月15日更新。音声・映像のファイルは収録していません。
 
 ## 入口
