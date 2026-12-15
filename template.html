@@ -1,0 +1,56 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音盤発掘室 ｜ 人と音盤</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f7f3e8;color:#232f30;font:15px/1.6 system-ui;padding:20px}h1{font:900 34px serif;letter-spacing:.12em;margin:5px 0}header{border-top:6px solid;border-bottom:1px solid;padding:13px 0}small,label{font:13px/1.6 system-ui;color:#526563}b{color:#aa3922}button,input,select{font:inherit;border:1px solid #b9b7ab;color:inherit;background:#fffdf6;border-radius:5px;padding:8px;max-width:100%;margin:3px 0}button{cursor:pointer}button:hover,button:focus{border-color:#ad3b21;color:#ad3b21}a{color:#09635c;text-underline-offset:3px;overflow-wrap:anywhere;margin-right:10px}section{margin:16px 0}#root{background:#183c39;color:white;padding:17px;border-radius:6px}#root a{color:#acf0da}#graph{border-left:2px solid #ba4830;margin-left:15px;padding:10px 0 0 17px;display:grid;gap:7px}article{background:#fffdf6;padding:11px;border-bottom:1px solid #d3cdbc;overflow-wrap:anywhere}#graph article{position:relative;padding:4px 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}#graph article:before{content:'';position:absolute;left:-18px;width:18px;border-top:2px solid #ba4830}#graph a{margin-left:auto}#graph button{border:none;text-align:left;font-weight:bold}#q{width:100%}h2{font-size:20px;margin:12px 0 5px}#suggest,#seeds{display:flex;flex-wrap:wrap;gap:5px}#seeds{max-height:108px;overflow:auto}#trail{font-size:14px}#list a:first-child{font-weight:bold}details{margin:10px 0}summary{cursor:pointer}#columns{display:grid;grid-template-columns:42% 1fr;gap:24px}#columns>div{min-width:0}#count{padding:8px 0}#more{width:100%}@media(max-width:740px){#columns{display:block}body{padding:12px}#graph{max-height:310px;overflow:auto}h1{font-size:28px}}
+</style>
+<header><small>ONBAN HAKKUTSU　/　05　　人と音盤</small><h1>音盤発掘室</h1><b>30</b> チャンネル　<b>13,071</b> 投稿　<b>22</b> 保存資料</header>
+<button id="all">全件に戻す</button><section id="seeds"></section>
+<input type="search" id="q" aria-label="検索" placeholder="人名・作品・投稿者を検索（空欄で全件）">
+<div id="suggest"></div>
+<div id="columns"><div><h2>人物・作品を辿る</h2><div id="trail"></div><div id="root"></div><div id="graph"></div>
+<small>枝を押すとその名義へ。メンバー欄には歴代の参加者を含みます。同時在籍・直接共演は未確認です。</small></div>
+<div><h2 id="results">資料を探す</h2>
+<select id="area" aria-label="棚"><option value="">すべての棚</option></select>
+<select id="ch" aria-label="チャンネル"><option value="">全チャンネル</option></select>
+<select id="src" aria-label="資料種別"><option value="">全資料</option><option>YouTube</option><option>Internet Archive</option><option>MusicBrainz</option><option>参考盤あり</option></select>
+<div id="count" aria-live="polite"></div><div id="list"></div><button id="more">続きを表示</button></div></div>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id),norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s・‐‑–—-]+/g,'');
+function put(parent,tag,t=''){let el=document.createElement(tag);el.textContent=t;parent.append(el);return el}
+function btn(p,t,f){put(p,'button',t).onclick=f}
+function a(p,t,u){if(!/^https?:\/\//.test(u))return;let el=put(p,'a',t);el.href=u;el.target='_blank';el.rel='noopener noreferrer'}
+const prof=new Map(D.profiles.map(x=>[x.name,x])),names=new Set([...prof.keys(),...D.links.flatMap(x=>[x.a,x.b])]),alts=new Map(D.aliases.map(x=>[x.name,x.aliases.split('|')]))
+function aliases(n){return [...new Set([n,...alts.get(n)||[],prof.get(n)?.alternate].filter(Boolean))]}
+const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+x.subjects.split('|').join(' / ')+'　'+x.note,'','',x.youtube_id]),...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,x.name+' · 作品グループ','','','']),...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id])]
+items.forEach(x=>x.push(norm(x[1]+ ' '+x[3])))
+for(let [id,j] of [['area',5],['ch',4]])for(let v of [...new Set(D.rows.map(r=>r[j-3]))].sort())$(id).add(new Option(v,v))
+let trail=[],hits=[],pos=0,current
+function openNode(n,record=true){
+if(record&&current&&current!==n)trail.push(current);current=n
+$('trail').replaceChildren();if(trail.length)btn($('trail'),'← '+trail.at(-1),()=>openNode(trail.pop(),false))
+let r=$('root');r.replaceChildren();put(r,'strong',aliases(n).join(' / '));put(r,'br')
+let p=prof.get(n);if(p?.discogs)a(r,'Discogs ↗','https://www.discogs.com/artist/'+p.discogs);if(p?.mbid)a(r,'MusicBrainz ↗','https://musicbrainz.org/artist/'+p.mbid)
+btn(r,'資料へ ↓',()=>$('results').scrollIntoView())
+let g=$('graph');g.replaceChildren();g.scrollTop=0
+for(let x of D.links.filter(x=>x.a===n||x.b===n)){let other=x.a===n?x.b:x.a,l=put(g,'article');btn(l,other,()=>openNode(other));put(l,'small',x.role);a(l,'出典',x.url)}
+if(!g.children.length)put(g,'small','接点は未登録。資料と外部名鑑から調査できます。')
+$('q').value=n;for(let k of ['area','ch','src'])$(k).value='';filter()
+}
+function filter(){
+let v=norm($('q').value),s=$('suggest');s.replaceChildren()
+let matches=v?[...names].filter(n=>aliases(n).some(x=>norm(x).includes(v))):[]
+for(let n of matches.slice(0,10))btn(s,'↳ '+n,()=>openNode(n))
+let n=matches.find(n=>aliases(n).some(x=>norm(x)===v)),keys=n?aliases(n).map(norm):[v]
+let source=$('src').value,c=$('ch').value,b=$('area').value
+hits=items.filter(x=>(!source||source===x[0]||(source==='参考盤あり'&&x[0]==='YouTube'&&D.refs[x[6]]?.[0]))&&(!c||x[4]===c)&&(!b||x[5]===b)&&keys.some(k=>x[7].includes(k)))
+$('count').textContent=hits.length.toLocaleString()+' 件　·　文字列一致。動画の使用盤は未確定';pos=0;$('list').replaceChildren();more()
+}
+function more(){for(let [src,t,u,desc,c,b,id] of hits.slice(pos,pos+25)){let el=put($('list'),'article');a(el,t+' ↗',u);put(el,'br');put(el,'small',src+' ｜ '+desc);put(el,'br')
+if(src==='Internet Archive'&&id)a(el,'同題の投稿','https://youtu.be/'+id)
+if(D.refs[id]){let [url,note]=D.refs[id];a(el,'参考盤',url);put(el,'small',note)}
+if(c)a(el,'Discogsで探す','https://www.discogs.com/search/?q='+encodeURIComponent(t))}
+pos+=25;$('more').hidden=pos>=hits.length}
+for(let n of ['篠田昌已','横川理彦','メトロファルス','HONZI','大熊ワタル','戸川純','ムーンライダーズ','Fela Kuti','Mulatu Astatke','Os Mutantes','Víctor Jara','Fairuz','Umm Kulthum','Erkin Koray'])btn($('seeds'),n,()=>openNode(n))
+$('all').onclick=()=>{for(let k of ['q','area','ch','src'])$(k).value='';filter();$('results').scrollIntoView()};$('q').oninput=filter;for(let k of ['area','ch','src'])$(k).onchange=filter;$('more').onclick=more;openNode('篠田昌已')
+</script></html>
