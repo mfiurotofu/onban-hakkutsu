@@ -1,0 +1,2 @@
+entity_id,place_id,place_relation,period_label,valid_from,valid_to,source_url,confidence,note
+ent-0007,plc-0001,active,1966,,,https://felakuti.com/gb/story/1966,confirmed,1966年は活動を確認できる年。活動の開始・終了年はこの資料だけでは確定できないため valid_from / valid_to は空欄

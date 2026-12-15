@@ -1,0 +1,12 @@
+entity_id,entity_type,display_name,status,discogs_id,mbid,wikidata_id
+ent-0001,person,篠田昌已,confirmed,443959,,
+ent-0002,group,Compostela,confirmed,946714,,
+ent-0003,work,『COMPOSTELA』,confirmed,,,
+ent-0004,group,カシーバー,confirmed,,,
+ent-0005,person,Víctor Jara,confirmed,325743,b7e6a7fb-1d38-4ad8-bd97-c125ad4421ab,
+ent-0006,person,Fela Kuti,confirmed,19812,6514cffa-fbe0-4965-ad88-e998ead8a82a,
+ent-0007,group,Fela Ransome Kuti & His Koola Lobitos,confirmed,1453270,,
+ent-0008,work,Fela's London Scene,confirmed,,,
+ent-0009,group,メトロファルス,confirmed,877348,,
+ent-0010,work,GAIA,confirmed,,,
+ent-0011,person,白井良明,confirmed,506898,,

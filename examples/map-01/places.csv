@@ -1,0 +1,6 @@
+place_id,display_name,place_kind,precision,lat,lon,parent_place_id,geonames_id,wikidata_id
+plc-0001,Lagos,city,city,,,plc-0002,,
+plc-0002,Nigeria,country,country,,,,,
+plc-0003,Abbey Road Studios,venue,venue,,,plc-0004,,
+plc-0004,London,city,city,,,plc-0005,,
+plc-0005,United Kingdom,country,country,,,,,

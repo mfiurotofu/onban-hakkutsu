@@ -1,0 +1,7 @@
+subject_id,predicate,object_id,detail,valid_from,valid_to,source_url,source_detail
+ent-0001,member_of,ent-0002,,,,https://www.discogs.com/artist/443959,Discogs の Members 欄。同時在籍は未確認
+ent-0001,performed_on,ent-0003,,,,https://www.vividsound.co.jp/item.php?lid=4540399260150,現行 links の role「参加」に対応
+ent-0005,original_work_for,ent-0003,「耕す者への祈り」,,,https://www.vividsound.co.jp/item.php?lid=4540399260150,現行 links の role「原曲『耕す者への祈り』」に対応。演奏参加とは別関係
+ent-0011,composed,ent-0010,A2,,,https://www.discogs.com/release/5533486,現行 links の role「A2 作曲」に対応。メトロファルスへの加入を意味しない
+ent-0009,has_work,ent-0010,,,,https://www.discogs.com/release/5533486,現行 links の role「作品」に対応
+ent-0006,member_of,ent-0007,,,,https://www.discogs.com/artist/19812-Fela-Kuti,Discogs の Members / In Groups 欄。同時在籍は未確認
