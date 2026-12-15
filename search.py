@@ -2,7 +2,7 @@
 import csv
 import re
 import sys
-from registry import fold, registry, resolve, matches
+from registry import fold, registry, resolve, matches, pattern
 from pathlib import Path
 
 def load(name):
@@ -63,10 +63,10 @@ def find(terms, source='all', relation=None):
     groups = [[fold(x) for x in e['labels']] for e in d['entities']]
     keys = [next((g for g in groups if fold(t) in g),[fold(t)]) for t in
             ([query] if exact else query.split())]
+    checks=[re.compile('|'.join(map(pattern,g))) for g in keys]
     def hit(fields):
         text = ' '.join(fold(x) for f in fields for x in f.split()) + ' ' + ' '.join(map(fold,fields))
-        return all(any(re.search(re.escape(k)+('(?![a-z])' if k.isascii() else ''),text)
-                       for k in group) for group in keys)
+        return all(check.search(text) for check in checks)
 
     if source != 'youtube':
         for item in archive.values():

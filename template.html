@@ -50,7 +50,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #db8b33}
 <section id="atlas" hidden><h2>世界地図</h2>
 <label>記録年 <select id="era"><option value="">全年代</option></select></label>
 <label>関係 <select id="kind"><option value="">すべて</option></select></label>
-<div id="chart"><img id="land" alt="音楽の場所。番号と詳細は下の一覧に対応"></div>
+<div id="chart"><img id="land" width="1440" height="720" style="height:auto" alt="音楽の場所。番号と詳細は下の一覧に対応"></div>
 <small>正距円筒図法・陸地 Natural Earth（QGIS経由）／都市代表点 GeoNames · CC BY 4.0。座標未照合の資料は一覧のみ。記録年から活動期間や発売国は推定しません。</small>
 <div id="locations"></div></section>
 <section id="library" hidden><h2>文献・映画・演劇</h2>
@@ -65,7 +65,7 @@ function btn(p,t,f){const b=put(p,'button',t);b.onclick=f;return b}
 function a(p,t,u){if(/^https?:\/\//.test(u)){const link=put(p,'a',t);link.href=u;link.target='_blank';link.rel='noopener noreferrer'}}
 function options(id,values){for(let v of [...new Set(values)].sort())$(id).add(new Option(v,v))}
 function words(s){return s.trim().split(/\s+/).map(norm).filter(Boolean)}
-function has(text,k){let i=text.indexOf(k);while(i>=0){if(!/^[a-z]+$/.test(k)||!/[a-z]/.test(text.charAt(i+k.length)))return true;i=text.indexOf(k,i+1)}return false}
+function has(text,k){let i=text.indexOf(k);while(i>=0){if(!/^[a-z]+$/.test(k)||!/[a-z]/.test(text.charAt(i-1)+text.charAt(i+k.length)))return true;i=text.indexOf(k,i+1)}return false}
 const entities=new Map(D.entities.map(e=>[e.entity_id,e]))
 const label=id=>entities.get(id).display_name
 const types={group:'楽団',person:'人物',work:'作品',track:'曲',other:'その他'}
@@ -213,7 +213,7 @@ function draw(){
   el.tabIndex=-1;put(el,'b',(located?i+'　':'未測位　')+title);put(el,'div',kind+' · '+x.period_label+' · '+p.precision)
   btn(el,label(id),()=>openNode(id));a(el,'出典',x.source_url)
   if(located)a(el,'座標','https://www.geonames.org/'+p.geonames_id)
-  put(el,'div',x.note)
+  put(el,'div',x.note);if(x.work_id)put(el,'small','発売国 · '+(D.releases.find(r=>r.release_group_id===id)?.release_country||'未照合'))
  }
  if(!$('locations').children.length)put($('locations'),'p','条件に合う資料はありません')
 }

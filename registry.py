@@ -19,8 +19,15 @@ def fold(s):
         for c in s))
 
 
+def pattern(term):
+    token=fold(term)
+    if re.fullmatch('[a-z]+',token):
+        return r'(?<![a-z])'+re.escape(token)+r'(?![a-z])'
+    return re.escape(token)
+
+
 def matches(text, term):
-    return bool(re.search(re.escape(fold(term)) + ('(?![a-z])' if fold(term).isascii() else ''), fold(text)))
+    return bool(re.search(pattern(term), ' '.join(map(fold,text.split()))+' '+fold(text)))
 
 
 def unique(rows, key):
