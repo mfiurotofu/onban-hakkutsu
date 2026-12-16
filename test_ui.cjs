@@ -5,7 +5,7 @@ function element(){return {children:[],value:'',style:{setProperty(){}},setAttri
 global.document={getElementById:id=>els[id]??=element(),createElement:element}
 global.Option=function(t,v){this.value=v}
 eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+ `
-const total=D.rows.length+D.ia.length+D.albums.length
+const total=D.rows.length+D.ia.length+D.albums.length+(D.web_items||[]).length
 assert.equal(items.length,total)
 assert.equal($('seeds').children.length,D.entities.length)
 for(const type of ['person','group']){

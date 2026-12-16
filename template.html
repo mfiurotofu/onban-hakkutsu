@@ -256,7 +256,7 @@ nav{gap:12px;border-top:0;margin-bottom:20px}
 <details id="filters"><summary id="filterTitle">絞り込み</summary><div class="filters">
 <label>地域・分類<select id="area"><option value="">すべての棚</option></select></label>
 <label>投稿者<select id="ch"><option value="">全チャンネル</option></select></label>
-<label id="sourceLabel">資料の種類<select id="src"><option value="">全資料</option><option>YouTube</option><option>Internet Archive</option><option>MusicBrainz</option><option>参考盤あり</option></select></label>
+<label id="sourceLabel">資料の種類<select id="src"><option value="">全資料</option><option>YouTube</option><option>Internet Archive</option><option>MusicBrainz</option><option>Bandcamp</option><option>SoundCloud</option><option>参考盤あり</option></select></label>
 </div></details>
 <details id="entry"><summary>名義から</summary><section id="directory">
 <div class="nameSearch"><input id="nameQuery" type="search" autocomplete="off" aria-label="名義・別名で絞り込む" placeholder="名義・別名で絞り込む"><select id="nameType" aria-label="索引の種類"><option value="">登録全件</option><option value="candidate">原題候補</option><option value="person">人物</option><option value="group">楽団</option><option value="rest">作品ほか</option></select></div>
@@ -313,6 +313,7 @@ const tentative=D.credits.map(([name,channel,ids],i)=>{
 }).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name,'ja'))
 const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+x.subjects+' '+x.note,'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
 ...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id)]]),
+...(D.web_items||[]).map(x=>[x.source,x.title,x.url,[x.artist,x.release_title,x.note,...(entities.get(x.entity_id)?.labels||[])].filter(Boolean).join(' · '),'','','',x.entity_id?[x.entity_id]:[]]),
 ...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,byVideo.get(id)||[]])]
 items.forEach(x=>x.push(words(x[1]+' '+x[3]).join(' ')+' '+norm(x[1])+' '+norm(x[3])))
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]))
@@ -430,38 +431,7 @@ const relationWords={member_of:'所属',performed_on:'演奏・参加',composed:
 function relationDescription(x,id){
  return [(x.subject_id===id?'→':'←')+' '+(relationWords[x.predicate]||x.predicate||'関係'),x.detail,[x.valid_from,x.valid_to].filter(Boolean).join(' – ')].filter(Boolean).join(' · ')
 }
-function outboundGroups(e){
- const q=encodeURIComponent(e.display_name.replace(/[『』]/g,''))
- const groups={buy:[],listen:[],database:[],search:[]}
- const add=(group,name,url,kind='search',note='')=>{if(/^https?:\/\//i.test(url||''))groups[group].push({name,url,kind,note})}
- const web=(site)=>'https://www.google.com/search?q='+q+'%20'+encodeURIComponent('site:'+site)
- const named=['person','group','work','track','candidate'].includes(e.entity_type)
- if(!named)return groups
- const releaseIds=D.releases.filter(x=>x.release_group_id===e.entity_id).map(x=>x.release_group_mbid).filter(Boolean)
- const confirmed=(D.external_links||[]).filter(x=>x.entity_id===e.entity_id&&x.checked_at)
- const shops=[['Bandcamp','https://bandcamp.com/search?q='+q],['OTOTOY',web('ototoy.jp')],['mora',web('mora.jp')],['レコチョク',web('recochoku.jp')],['iTunes',web('music.apple.com')],['タワーレコード',web('tower.jp')],['HMV',web('hmv.co.jp')],['ディスクユニオン',web('diskunion.net')],['Amazon','https://www.amazon.co.jp/s?k='+q],['公式ショップ','https://www.google.com/search?q='+q+'%20official%20shop']]
- const streams=[['YouTube','https://www.youtube.com/results?search_query='+q],['SoundCloud','https://soundcloud.com/search?q='+q],['Spotify','https://open.spotify.com/search/'+q],['Apple Music','https://music.apple.com/jp/search?term='+q]]
- const addService=(group,name,url,kind='search')=>{
-  const known=confirmed.filter(x=>x.purpose===group&&x.service===name&&x.kind==='direct')
-  if(known.length){for(const x of known)add(group,name,x.url,'direct','確認 '+x.checked_at)}
-  else add(group,name,url,kind)
- }
- for(const [name,url] of shops)addService('buy',name,url)
- addService('listen',...streams[0])
- const page=(D.link_pages||[]).find(x=>x.entity_id===e.entity_id&&x.checked_at&&['supplement','replace'].includes(x.mode))
- if(page)add('listen',page.service+'（外部配信一覧）',page.url,'direct','確認 '+page.checked_at)
- if(page?.mode!=='replace')for(const [name,url] of streams.slice(1))addService('listen',name,url)
- addService('database','Discogs',e.discogs_id?'https://www.discogs.com/artist/'+e.discogs_id:'https://www.discogs.com/search/?q='+q,e.discogs_id?'direct':'search')
- if(releaseIds.length){for(const id of new Set(releaseIds))add('database','MusicBrainz','https://musicbrainz.org/release-group/'+id,'direct')}
- else addService('database','MusicBrainz',e.mbid?'https://musicbrainz.org/artist/'+e.mbid:'https://musicbrainz.org/search?query='+q+'&type=artist',e.mbid?'direct':'search')
- addService('database','Wikipedia','https://ja.wikipedia.org/w/index.php?search='+q)
- if(e.wikidata_id)add('database','Wikidata','https://www.wikidata.org/wiki/'+e.wikidata_id,'direct')
- addService('database','Internet Archive','https://archive.org/search?query='+q)
- addService('database','Last.fm','https://www.last.fm/search?q='+q)
- for(const [t,term] of [['公式','公式 official'],['ファンサイト','ファンサイト'],['ブログ','感想 ブログ'],['note','site:note.com'],['RYM','site:rateyourmusic.com'],['Album of the Year','site:albumoftheyear.org']])addService('search',t,'https://www.google.com/search?q='+q+'%20'+encodeURIComponent(term))
- for(const x of confirmed)if(groups[x.purpose]&&!groups[x.purpose].some(y=>y.url===x.url)&&!(page?.mode==='replace'&&x.purpose==='listen'&&x.service!=='YouTube'))add(x.purpose,x.service,x.url,x.kind,'確認 '+x.checked_at)
- return groups
-}
+/*OUTBOUND_MODULE*/
 function renderOutbound(e){
  const root=$('queries');root.replaceChildren()
  const groups=outboundGroups(e)
@@ -541,6 +511,13 @@ function metricChange(){
 }
 $('metric').onchange=metricChange
 // URL lookup is local only: pasted links are never fetched.
+function publicURLKey(input){
+ try{const u=new URL(input);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.port)return ''
+ const host=u.hostname.toLowerCase().replace(/^www\./,'')
+ if(host==='soundcloud.com'||host.endsWith('.bandcamp.com')||host==='open.spotify.com')return host+u.pathname.replace(/\/+$/,'')
+ return u.origin+u.pathname.replace(/\/+$/,'')+u.search
+ }catch{return ''}
+}
 function parseCatalogueURL(input){
  const raw=input.trim(),id=/^[A-Za-z0-9_-]{11}$/
  if(id.test(raw)&&D.rows.some(r=>r[0]===raw))return {service:'youtube',key:raw}
@@ -563,6 +540,8 @@ function parseCatalogueURL(input){
  }else if(host==='musicbrainz.org'){
   m=path.match(/^\/(artist|release-group)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i)
   if(m)return {service:'musicbrainz',kind:m[1].toLowerCase(),key:m[2].toLowerCase()}
+ }else if(host==='soundcloud.com'||host.endsWith('.bandcamp.com')||host==='open.spotify.com'){
+  return {service:'external',key:publicURLKey(candidate)}
  }else if(host==='wikidata.org'){
   m=path.match(/^\/(?:wiki|entity)\/(Q\d+)$/i)
   if(m)return {service:'wikidata',key:m[1].toUpperCase()}
@@ -573,7 +552,8 @@ function lookupCatalogueURL(input){
  const query=parseCatalogueURL(input)
  if(!query)return null
  const {service,kind,key}=query
- const entityMatches=D.entities.filter(e=>
+ const canonical=publicURLKey(input),verified=new Set(canonical?[...(D.external_links||[]).filter(x=>x.kind==='direct'),...(D.link_pages||[])].filter(x=>publicURLKey(x.url)===canonical).map(x=>x.entity_id):[])
+ const entityMatches=D.entities.filter(e=>verified.has(e.entity_id)||
   service==='discogs'&&kind==='artist'&&e.discogs_id===key||
   service==='musicbrainz'&&kind==='artist'&&e.mbid===key||
   service==='wikidata'&&e.wikidata_id===key)
@@ -588,7 +568,8 @@ function lookupCatalogueURL(input){
   }
  }
  const placeMatches=service==='wikidata'?D.places.filter(p=>p.wikidata_id===key):[]
- return {matching:items.filter(row=>urls.has(row[2])),entityMatches,placeMatches,unsupported:service==='unsupported'}
+ const matching=items.filter(row=>urls.has(row[2])||canonical&&['Bandcamp','SoundCloud'].includes(row[0])&&publicURLKey(row[2])===canonical)
+ return {matching,entityMatches,placeMatches,unsupported:service==='unsupported'&&!verified.size}
 }
 let loose=false
 function readCriteria(free){
@@ -649,7 +630,7 @@ function filter(free=loose){
  for(const p of urlResult?.placeMatches||[])btn(s,p.display_name+'（場所）',()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw();$('locations').scrollIntoView({block:'start'})})
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source?'検索結果':'全資料'
- $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':' · 確認済み'):'')
+ $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':entities.get(current).status==='confirmed'?' · 確認済み':' · 暫定'):'')
  const active=[b,c,source].filter(Boolean)
  $('applied').replaceChildren()
  for(let k of ['area','ch','src'])if($(k).value)btn($('applied'),$(k).value+' ×',()=>{$(k).value='';filter()})

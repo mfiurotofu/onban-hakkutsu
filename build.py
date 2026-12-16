@@ -27,6 +27,16 @@ def catalog():
             elif row['purpose'] not in ('buy','listen','database','search') or row['kind'] not in ('direct','search'):
                 raise ValueError((name, row))
     unique(d['link_pages'], 'entity_id')
+    d['web_items'] = table('v1/web_items') if (ROOT / 'web_items.csv').exists() else []
+    unique(d['web_items'], 'item_id')
+    unique(d['web_items'], 'url')
+    for row in d['web_items']:
+        u = urlsplit(row['url'])
+        host = u.hostname or ''
+        valid_host = (row['source'] == 'Bandcamp' and host.endswith('.bandcamp.com')) or (row['source'] == 'SoundCloud' and host in ('soundcloud.com','www.soundcloud.com'))
+        if not valid_host or u.scheme != 'https' or u.username or u.password or u.query or u.fragment or not row['title'] or (row['entity_id'] and row['entity_id'] not in ids):
+            raise ValueError(('web_items', row))
+        date.fromisoformat(row['checked_at'])
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}
@@ -48,5 +58,6 @@ def catalog():
 
 if __name__=='__main__':
     html=Path(__file__).with_name('template.html').read_text(encoding='utf8')
+    html=html.replace('/*OUTBOUND_MODULE*/',Path(__file__).with_name('outbound.js').read_text(encoding='utf8'))
     data=json.dumps(catalog(),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').write_text(html.replace('/*DATA*/',data),encoding='utf8')

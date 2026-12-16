@@ -42,3 +42,10 @@ data/ のCSVはUTF-8、先頭行が列名。引用符や改行を壊さないよ
 build.py は投稿を [動画ID, 投稿者, 棚, 原題] の順でまとめ、関連表を template.html に埋め込みます。初回投稿の棚は「初回8組」です。search.py は動画と Internet Archive の検索用で、画面と検索範囲が異なります。
 
 新しい列を増やす場合は既存の列順依存と空欄の意味を確認。恒久的な内部名義IDは未導入です。MAP-01 の提案は実装されるまで現行仕様に含めません。
+
+## 公開用の外部音源とリンク（2026-12-17）
+
+- `web_items.csv`: 確認済み Bandcamp / SoundCloud の音源・盤。item_id は不変、source は Bandcamp または SoundCloud、entity_id は同定できたときだけ。title は表示題、artist は原表記、release_title は任意。url は正規の公開個別URL（同一URLは1行）、checked_at は ISO 日付。曲別URLがない盤は盤単位で登録し、同じURLの曲を重複行にしない。
+- `external_links.csv`: entity_id, service, purpose（buy/listen/database/search）, kind（direct/search）, url, checked_at, note。direct は目視確認済みの対象ページ。service は画面の表記に合わせる。
+- `link_pages.csv`: entity_id（work/track）, service, url, mode（supplement/replace）, checked_at, note。1作品につき1件。replace は配信先の一致と充足を確認済みの場合のみ。購入先・YouTubeは常に残す。
+- いずれも空のヘッダから開始。未審査キャッシュはビルドに含めない。生成する検索URLは検索と明示し、確認済み直リンクと混同しない。
