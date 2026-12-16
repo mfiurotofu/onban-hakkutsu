@@ -408,6 +408,39 @@ function openNode(id,record=true){
  else if(e.status==='provisional')put(r,'small','仮登録 · 名義の同定は未確定です。')
  if(e.discogs_id)a(r,'Discogs ↗','https://www.discogs.com/artist/'+e.discogs_id)
  if(e.mbid)a(r,'MusicBrainz ↗','https://musicbrainz.org/artist/'+e.mbid)
+ if(e.entity_type==='person'||e.entity_type==='group'){
+  const q=encodeURIComponent(e.display_name),more=put(r,'div');more.style.display='none'
+  a(r,'Bandcamp ↗','https://bandcamp.com/search?q='+q)
+  a(r,'Internet Archive ↗','https://archive.org/search?query='+q)
+  a(more,'SoundCloud ↗','https://soundcloud.com/search?q='+q)
+  a(more,'YouTube ↗','https://www.youtube.com/results?search_query='+q)
+  a(more,'Libre.fm ↗','https://libre.fm/music/'+q)
+  a(more,'Spotify ↗','https://open.spotify.com/search/'+q)
+  a(more,'Apple Music ↗','https://music.apple.com/jp/search?term='+q)
+  a(more,'Last.fm ↗','https://www.last.fm/music/'+q)
+  btn(r,'ほかの聴き方',()=>{more.style.display=more.style.display==='none'?'':'none'})
+ }
+ if(e.entity_type==='work'){
+  const rels=D.releases.filter(x=>x.release_group_id===id)
+  const mbid=(rels.find(x=>x.release_group_mbid)||{}).release_group_mbid||''
+  const alb=mbid?D.albums.find(x=>x.release_group===mbid):null
+  if(mbid)a(r,'MusicBrainz ↗','https://musicbrainz.org/release-group/'+mbid)
+  for(let x of rels){
+   const bits=[x.label,x.catalog_no,x.release_date,x.release_country].filter(Boolean).join(' · ')
+   if(bits)put(r,'div',bits)
+   if(x.note)put(r,'small',x.note)
+   if(x.source_url)a(r,'出典',x.source_url)
+  }
+  const title=e.display_name.replace(/[『』]/g,'')
+  const q=encodeURIComponent((alb?label(alb.entity_id)+' ':'')+title),more=put(r,'div');more.style.display='none'
+  a(r,'Bandcamp ↗','https://bandcamp.com/search?q='+q)
+  a(r,'Internet Archive ↗','https://archive.org/search?query='+q)
+  a(more,'YouTube ↗','https://www.youtube.com/results?search_query='+q)
+  a(more,'SoundCloud ↗','https://soundcloud.com/search?q='+q)
+  a(more,'Spotify ↗','https://open.spotify.com/search/'+q)
+  a(more,'Apple Music ↗','https://music.apple.com/jp/search?term='+q)
+  btn(r,'ほかの聴き方',()=>{more.style.display=more.style.display==='none'?'':'none'})
+ }
  btn(r,'資料へ ↓',()=>$('results').scrollIntoView())
  btn(r,'原題・説明で再検索',()=>{current='';trail=[];side('');filter(true)})
  for(let x of [...D.documents,...D.reading])if(x.entity_id===id)showReading($('reading'),x,false)
