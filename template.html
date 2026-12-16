@@ -244,6 +244,25 @@ nav{gap:12px;border-top:0;margin-bottom:20px}
 #paths article a{font-size:13px;margin-right:12px}
 #order{min-height:36px;font-size:13px}
 @media(max-width:700px){#wanderControls button{flex:1}#wanderControls select{flex-basis:100%}}
+/* Archive vocabulary: paper, ink, index rules, explicit evidence. */
+#archiveContext{margin:12px 0;border-block:1px solid var(--line);padding:10px 0}
+#archiveContext:empty,#relationMap:empty{display:none}
+#archiveContext h3,#relationMap h3{font-size:14px;margin:0 0 8px}
+.archiveContextGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.archiveContextGrid button{border:1px solid var(--line);text-align:left;background:var(--white);font-weight:500}
+.archiveContextGrid button strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+#relationMap{padding:12px 0}
+.networkRoot{border:1px solid var(--ink);padding:10px 12px;background:var(--white);font-weight:700;text-align:center}
+.networkEdges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:7px;padding-top:14px;position:relative}
+.networkEdges:before{content:'';position:absolute;top:0;left:50%;height:14px;border-left:1px solid var(--line)}
+.networkEdge{border-top:1px solid var(--line);border-left:2px solid var(--line);padding:6px 8px;background:var(--white);min-width:0}
+.networkEdge button{display:block;width:100%;text-align:left;padding:5px 0;font-weight:650}
+.networkEdge small{display:block;color:var(--sub);font-size:12px}
+.networkEdge a{display:inline-block;font-size:12px;margin-right:8px}
+#trail button{font-size:12px;padding-inline:4px}#root strong{font-size:24px;line-height:1.35}
+#nodeContents button{font-weight:500}
+#relatedDocuments article{border-top:1px solid var(--line);padding:6px 0}
+#relatedDocuments:empty{display:none}
 </style></head>
 <body><div class="wrap">
 <header><div class="mark">
@@ -283,9 +302,9 @@ nav{gap:12px;border-top:0;margin-bottom:20px}
 <div id="wanderPick" aria-live="polite"></div><details id="shelfBrowser"><summary>現在の棚の内訳</summary><div id="shelfIndex"></div></details>
 </section>
 <div id="columns"><div id="side" hidden>
-<div id="trail"></div><div id="root"></div><nav id="nodeContents" aria-label="この名義の目次"></nav>
-<details id="readPanel"><summary id="readTitle">読み物</summary><div id="reading"></div></details>
-<details id="graphPanel"><summary id="graphTitle">関連する人と作品</summary><div id="graph"></div><details id="pathPanel"><summary>もう一歩先の関係</summary><div id="paths"></div></details>
+<div id="trail"></div><div id="root"></div><div id="archiveContext"></div><nav id="nodeContents" aria-label="この名義の目次"></nav>
+<details id="readPanel"><summary id="readTitle">読み物</summary><div id="reading"></div><div id="relatedDocuments"></div></details>
+<details id="graphPanel"><summary id="graphTitle">関連する人と作品</summary><div id="relationMap"></div><div id="graph"></div><details id="pathPanel"><summary>もう一歩先の関係</summary><div id="paths"></div></details>
 <small>所属歴には歴代メンバーを含みます。同時在籍や共演は各出典をご確認ください。</small></details>
 <section id="out"><h3>外部リンク</h3><div id="queries"></div></section></div>
 <div><div class="bar"><h2 id="results">音盤検索</h2><div id="count" aria-live="polite"></div><select id="order" aria-label="資料の並び順"><option value="">既定順</option><option value="catalogue">登録順</option><option value="title">題名順</option><option value="shelf">棚・題名順</option><option value="low">指標が少ない順</option></select></div>
@@ -485,6 +504,56 @@ function renderNodeContents(){
   if(visible)btn(root,title,()=>{const section=$(id);if(id.endsWith('Panel'))section.open=true;section.scrollIntoView({block:'start'})})
  }
 }
+/*ARCHIVE_MODULE*/
+function renderArchiveContext(id){
+ const root=$('archiveContext');root.replaceChildren()
+ const context=archiveContext(id,D,items)
+ if(!context.counts.some(x=>x[1]))return
+ put(root,'h3','この名義の資料構成')
+ const grid=put(root,'div');grid.className='archiveContextGrid'
+ for(const [name,count,target] of context.counts){
+  if(!count)continue
+  const b=btn(grid,'',()=>{const panel=$(target);if(target.endsWith('Panel'))panel.open=true;panel.scrollIntoView({block:'start'})})
+  put(b,'strong',String(count));put(b,'span',name)
+ }
+}
+function renderArchiveNetwork(id){
+ const root=$('relationMap');root.replaceChildren()
+ const branches=archiveBranches(id,D.entity_links)
+ if(!branches.length)return
+ put(root,'h3','関係図')
+ put(root,'div',caption(id)).className='networkRoot'
+ const select=put(root,'select');select.setAttribute('aria-label','関係の種類')
+ select.add(new Option('全関係',''))
+ for(const pred of [...new Set(branches.flatMap(x=>x.edges.map(e=>e.predicate)))].sort())select.add(new Option(relationWords[pred]||pred,pred))
+ const grid=put(root,'div');grid.className='networkEdges'
+ function show(limit=12){
+  grid.replaceChildren()
+  const shown=branches.filter(x=>!select.value||x.edges.some(e=>e.predicate===select.value))
+  for(const branch of shown.slice(0,limit)){
+   const node=put(grid,'div');node.className='networkEdge'
+   btn(node,caption(branch.id),()=>openNode(branch.id))
+   for(const edge of branch.edges.filter(e=>!select.value||e.predicate===select.value)){
+    put(node,'small',relationDescription(edge,id));a(node,'出典',edge.source_url)
+   }
+   const beyond=archiveBranches(branch.id,D.entity_links).filter(x=>x.id!==id).length
+   if(beyond)put(node,'small','さらに '+beyond+' 名義・作品へ')
+  }
+  if(shown.length>limit)btn(grid,'続きを表示（'+shown.length+'件）',()=>show(limit+12))
+ }
+ select.onchange=()=>show();show()
+}
+function renderSharedDocuments(id){
+ const root=$('relatedDocuments');root.replaceChildren()
+ const shared=sharedArchiveDocuments(id,D.documents,D.reading)
+ if(!shared.length)return
+ put(root,'h3','同じ資料に登場する名義')
+ for(const x of shared.slice(0,20)){
+  const row=put(root,'article');a(row,x.title,x.url)
+  for(const other of x.others)btn(row,caption(other),()=>openNode(other))
+ }
+ if(shared.length>20)put(root,'small','先頭20件を表示。全件は文献タブから確認できます。')
+}
 function openNode(id,record=true){
  if(record&&current!==id){
   const prior=snapshot()
@@ -517,7 +586,7 @@ function openNode(id,record=true){
   let other=x.subject_id===id?x.object_id:x.subject_id,line=put($('graph'),'article')
   btn(line,label(other),()=>openNode(other));put(line,'small',relationDescription(x,id));a(line,'出典',x.source_url)
  }
- renderRelationPaths(id)
+ renderRelationPaths(id);renderArchiveNetwork(id);renderSharedDocuments(id);renderArchiveContext(id)
  $('graphTitle').textContent='関連する人と作品　'+links.length
  $('graphPanel').hidden=!links.length
  $('readTitle').textContent='読み物と文献　'+$('reading').children.length
