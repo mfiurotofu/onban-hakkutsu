@@ -2,6 +2,7 @@
 import csv
 import re
 import sys
+from credits import credit
 from registry import fold, registry, resolve, matches, pattern
 from pathlib import Path
 
@@ -20,21 +21,46 @@ def table(name):
         return list(csv.DictReader(f))
 
 
-def index():
-    videos, titles, candidates = map(load, ('videos', 'titles', 'candidates'))
-    if not videos or not videos.keys() == titles.keys() == candidates.keys():
+def sources():
+    by_name = {}
+    ids = set()
+    for row in table('sources'):
+        name, cid = row['channel'], row['channel_id']
+        if not re.fullmatch(r'UC[0-9a-zA-Z_-]{22}', cid) or cid in ids:
+            raise ValueError('Invalid or duplicate channel ID: ' + cid)
+        if not name or name in by_name or not row['section'].strip():
+            raise ValueError('Invalid or duplicate channel: ' + name)
+        by_name[name] = row
+        ids.add(cid)
+    return by_name
+
+
+def raw_posts():
+    # Preserve the historical exports. Only their file layouts differ.
+    first, titles = load('videos'), load('titles')
+    if not first or first.keys() != titles.keys():
         raise ValueError('Inconsistent video IDs')
-    for key, row in load('expansion').items():
+    for key, row in first.items():
+        yield {**row, 'original_title': titles[key]['original_title']}
+    for filename in ('expansion', 'updates'):
+        yield from load(filename).values()
+
+
+def index():
+    channels = sources()
+    videos, titles, candidates = {}, {}, {}
+    for row in raw_posts():
+        key, name, title = row['video_id'], row['channel'], row['original_title']
         if key in videos:
             raise ValueError('Duplicate ID: ' + key)
-        titles[key] = videos[key] = row
-        candidates[key] = {'section': row['section']}
-    for row in load('updates').values():
-        key = row['video_id']
-        if key in videos:
-            raise ValueError(key)
-        videos[key] = titles[key] = row
-        candidates[key] = {'section': row['section']}
+        if name not in channels or not title.strip():
+            raise ValueError('Unknown channel or missing title: ' + key)
+        videos[key] = dict(channels[name], video_id=key, original_title=title,
+                           position=row.get('position',''), published=row.get('published',''),
+                           duration_seconds=row.get('duration_seconds',''))
+        titles[key] = dict(video_id=key, original_title=title)
+        candidates[key] = dict(section=channels[name]['section'],
+                               artist_candidate=credit(name,title) or '')
     archive = {}
     for row in table('archive'):
         key = row['identifier']

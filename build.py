@@ -10,7 +10,7 @@ from credits import candidate_index
 def catalog():
     videos, titles, _, archive = index()
     d = registry()
-    rows = [[k,v['channel'],v.get('section','初回8組'),titles[k]['original_title']]
+    rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}
     if not refs.keys() <= videos.keys():

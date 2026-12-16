@@ -22,8 +22,8 @@ def norm(s):
 
 
 def names():
-    with (ROOT / 'data/candidates.csv').open(encoding='utf8') as f:
-        return sorted({norm(r['artist_candidate']) for r in csv.DictReader(f)} - {''})
+    from search import index
+    return sorted({norm(r['artist_candidate']) for r in index()[2].values()} - {''})
 
 
 def query(terms, field):
@@ -85,7 +85,7 @@ def run(job):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('terms', nargs='*', help='Search a single name or list of aliases')
-    p.add_argument('--catalog', action='store_true', help='Batch search original candidate credits')
+    p.add_argument('--catalog', action='store_true', help='Batch search candidate credits from all channels')
     args = p.parse_args()
     if not args.catalog and not args.terms:
         p.error('Specify a name or --catalog')
