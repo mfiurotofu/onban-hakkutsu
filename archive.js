@@ -30,7 +30,7 @@ function archiveContext(id,data,items){
  const media=items.filter(x=>x[7].includes(id))
  const docs=[...data.documents,...data.reading].filter(x=>x.entity_id===id)
  const relations=archiveBranches(id,data.entity_links)
- return {counts:[['音源・作品資料',media.length,'results'],['文献・読み物',docs.length,'readPanel'],['関連名義・作品',relations.length,'graphPanel']]}
+ return {counts:[['音源・作品資料',media.length,'results'],['文献・読み物',docs.length,'readPanel'],['関連名義・作品',relations.length,'graphPanel'],['地理記録',[...(data.entity_places||[]),...(data.work_places||[])].filter(x=>(x.entity_id||x.work_id)===id).length,'placePanel']]}
 }
 
 // Fixed, deterministic radial positions; no centrality or popularity ranking.
