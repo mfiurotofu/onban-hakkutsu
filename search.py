@@ -121,5 +121,10 @@ if __name__ == '__main__':
         videos, _, _, archive = index()
         print(len(videos), 'YouTube IDs OK,', len(archive), 'Internet Archive IDs OK')
     else:
-        for result in find(args.terms, args.source, args.relation):
-            print(*result, sep='\t')
+        from resolve_url import parse_url, resolve
+        if args.terms and parse_url(' '.join(args.terms)):
+            for result in resolve(' '.join(args.terms)):
+                print(*result, sep='\t')
+        else:
+            for result in find(args.terms, args.source, args.relation):
+                print(*result, sep='\t')

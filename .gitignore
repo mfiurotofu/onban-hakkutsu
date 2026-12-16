@@ -3,3 +3,7 @@ __pycache__/
 /index.html
 /reports/
 /.weekly/
+.ext-cache/
+.filter-cache/
+.web-cache/
+/.place-cache/
