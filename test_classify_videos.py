@@ -45,6 +45,20 @@ class ClassifyTests(unittest.TestCase):
     def test_normal_track_is_keep(self):
         self.assertEqual(self.verdict('或る名義 – 或る曲 [1987]', 213)[0], 'keep')
 
+    def test_trailers_are_documents(self):
+        self.assertEqual(
+            self.verdict('Trailer for a Trio Sonata op.63')[0], 'document')
+        self.assertEqual(self.verdict('新作の予告編')[0], 'document')
+
+    def test_streamed_music_is_document_plain_stream_is_not(self):
+        v, r = self.verdict(
+            'Label || Sean Khan - Palmares Fantasy (feat. Hermeto '
+            'Pascoal) Live Stream', 1800)
+        self.assertEqual(v, 'document')
+        self.assertIn('streamed-music', r)
+        self.assertEqual(self.verdict('或る店 のライブ配信', 3600)[0],
+                         'exclude_candidate')
+
 
 if __name__ == '__main__':
     unittest.main()

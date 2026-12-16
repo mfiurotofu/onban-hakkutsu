@@ -6,6 +6,10 @@ This tool *proposes* a verdict per video from the title and the
 duration only (both already in the local tables; no API calls):
 
 - keep              music, or nothing suspicious found
+- document          reference material, not a digging target:
+                    trailers of works, and music premiered or
+                    presented through a stream (kept in the index
+                    as 文献， excluded from Dig)
 - review            weak signals only (very long/short, talk words
                     that also occur in music programmes, ...)
 - exclude_candidate strong non-music signals (stream archives,
@@ -40,8 +44,11 @@ STREAM_WORDS = ['ライブ配信', '生配信', '生放送', '配信アーカイ
 # Strong non-music wording.
 NONMUSIC_WORDS = ['ゲーム実況', '実況プレイ', '記者会見', '講演会',
                   'シンポジウム', 'インタビュー', 'interview',
-                  'documentary', 'ドキュメンタリー', '予告編',
-                  'trailer', 'ニュース速報', 'news report']
+                  'documentary', 'ドキュメンタリー',
+                  'ニュース速報', 'news report']
+# Reference material: about a work, or a work delivered through a
+# stream. Indexed as documents, never digging targets.
+DOCUMENT_WORDS = ['trailer', '予告編']
 # Words that occur in non-music uploads but also in music
 # programmes; alone they only earn a review.
 REVIEW_WORDS = ['雑談', 'トーク', 'talk show', 'ポッドキャスト',
@@ -63,8 +70,15 @@ def classify(title, duration):
     reasons = []
     if has(text, DJ_WORDS) or ' dj ' in text or text.startswith(' dj'):
         return 'keep', ['dj']
+    document = has(text, DOCUMENT_WORDS)
+    if document:
+        return 'document', ['document:' + w for w in document]
     stream = has(text, STREAM_WORDS)
     if stream:
+        music = has(text, MUSIC_WORDS)
+        if music or 'feat.' in text or ' - ' in title or ' – ' in title:
+            return 'document', (['stream:' + w for w in stream]
+                                + ['streamed-music'])
         reasons += ['stream:' + w for w in stream]
     nonmusic = has(text, NONMUSIC_WORDS)
     if nonmusic:
