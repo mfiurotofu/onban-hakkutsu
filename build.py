@@ -2,6 +2,8 @@
 from pathlib import Path
 import json
 import sys
+from urllib.parse import urlsplit
+from datetime import date
 from registry import registry, ROOT, unique
 from search import index, table
 from credits import candidate_index
@@ -10,6 +12,21 @@ from credits import candidate_index
 def catalog():
     videos, titles, _, archive = index()
     d = registry()
+    ids = {x['entity_id']: x for x in d['entities']}
+    for name in ('external_links','link_pages'):
+        path = ROOT / (name + '.csv')
+        d[name] = table('v1/' + name) if path.exists() else []
+        for row in d[name]:
+            u = urlsplit(row['url'])
+            if row['entity_id'] not in ids or u.scheme not in ('http','https') or not u.hostname or u.username or u.password:
+                raise ValueError((name, row))
+            date.fromisoformat(row['checked_at'])
+            if name == 'link_pages':
+                if ids[row['entity_id']]['entity_type'] not in ('work','track') or row['mode'] not in ('supplement','replace'):
+                    raise ValueError((name, row))
+            elif row['purpose'] not in ('buy','listen','database','search') or row['kind'] not in ('direct','search'):
+                raise ValueError((name, row))
+    unique(d['link_pages'], 'entity_id')
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}

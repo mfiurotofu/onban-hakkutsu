@@ -225,6 +225,11 @@ nav{gap:12px;border-top:0;margin-bottom:20px}
 #digPick{padding:8px 0}#digPick:empty{display:none}
 #atlasCount{display:block;margin:8px 0}
 @media(max-width:700px){header{margin:0 0 12px;padding:17px 0 13px}nav{gap:0;background:var(--white);color:var(--ink);border-top:1px solid var(--line)}nav .active{color:var(--red);border-color:var(--red)}nav button:hover{background:#eeece3}.record{grid-template-columns:minmax(0,1fr) 44px;gap:8px}.record .title{font-size:16px}}
+#nodeContents{display:flex;flex-wrap:wrap;gap:4px;position:static;border:0;margin:8px 0;padding:0;background:transparent}
+#nodeContents button{font-size:13px;padding:5px 8px;min-height:36px;border:1px solid var(--line);border-radius:3px;margin:0;color:var(--pine);flex:none}
+#out{margin-top:14px}#out h3{margin:0 0 8px;font-size:16px}#queries{display:block}
+#queries section{border-top:1px solid var(--line);padding:8px 0}#queries h4{font-size:13px;margin:0;color:var(--sub)}
+#queries a{padding:8px 6px 8px 0;margin-right:10px;line-height:1.3}#queries small{display:block}
 </style></head>
 <body><div class="wrap">
 <header><div class="mark">
@@ -259,11 +264,11 @@ nav{gap:12px;border-top:0;margin-bottom:20px}
 <button id="all">条件を解除</button></div>
 <div id="applied"></div><div id="hint" role="status"></div>
 <div id="columns"><div id="side" hidden>
-<div id="trail"></div><div id="root"></div>
+<div id="trail"></div><div id="root"></div><nav id="nodeContents" aria-label="この名義の目次"></nav>
 <details id="readPanel"><summary id="readTitle">読み物</summary><div id="reading"></div></details>
 <details id="graphPanel"><summary id="graphTitle">関連する人と作品</summary><div id="graph"></div>
 <small>所属歴には歴代メンバーを含みます。同時在籍や共演は各出典をご確認ください。</small></details>
-<details id="out"><summary>外部サイトで検索</summary><div id="queries"></div></details></div>
+<section id="out"><h3>外部リンク</h3><div id="queries"></div></section></div>
 <div><div class="bar"><h2 id="results">音盤検索</h2><div id="count" aria-live="polite"></div></div>
 <div id="list"></div><div id="empty" hidden></div><button id="more">続きを表示</button><button id="top">検索欄へ ↑</button></div></div>
 </main>
@@ -425,6 +430,54 @@ const relationWords={member_of:'所属',performed_on:'演奏・参加',composed:
 function relationDescription(x,id){
  return [(x.subject_id===id?'→':'←')+' '+(relationWords[x.predicate]||x.predicate||'関係'),x.detail,[x.valid_from,x.valid_to].filter(Boolean).join(' – ')].filter(Boolean).join(' · ')
 }
+function outboundGroups(e){
+ const q=encodeURIComponent(e.display_name.replace(/[『』]/g,''))
+ const groups={buy:[],listen:[],database:[],search:[]}
+ const add=(group,name,url,kind='search',note='')=>{if(/^https?:\/\//i.test(url||''))groups[group].push({name,url,kind,note})}
+ const web=(site)=>'https://www.google.com/search?q='+q+'%20'+encodeURIComponent('site:'+site)
+ const named=['person','group','work','track','candidate'].includes(e.entity_type)
+ if(!named)return groups
+ const releaseIds=D.releases.filter(x=>x.release_group_id===e.entity_id).map(x=>x.release_group_mbid).filter(Boolean)
+ const confirmed=(D.external_links||[]).filter(x=>x.entity_id===e.entity_id&&x.checked_at)
+ const shops=[['Bandcamp','https://bandcamp.com/search?q='+q],['OTOTOY',web('ototoy.jp')],['mora',web('mora.jp')],['レコチョク',web('recochoku.jp')],['iTunes',web('music.apple.com')],['タワーレコード',web('tower.jp')],['HMV',web('hmv.co.jp')],['ディスクユニオン',web('diskunion.net')],['Amazon','https://www.amazon.co.jp/s?k='+q],['公式ショップ','https://www.google.com/search?q='+q+'%20official%20shop']]
+ const streams=[['YouTube','https://www.youtube.com/results?search_query='+q],['SoundCloud','https://soundcloud.com/search?q='+q],['Spotify','https://open.spotify.com/search/'+q],['Apple Music','https://music.apple.com/jp/search?term='+q]]
+ const addService=(group,name,url,kind='search')=>{
+  const known=confirmed.filter(x=>x.purpose===group&&x.service===name&&x.kind==='direct')
+  if(known.length){for(const x of known)add(group,name,x.url,'direct','確認 '+x.checked_at)}
+  else add(group,name,url,kind)
+ }
+ for(const [name,url] of shops)addService('buy',name,url)
+ addService('listen',...streams[0])
+ const page=(D.link_pages||[]).find(x=>x.entity_id===e.entity_id&&x.checked_at&&['supplement','replace'].includes(x.mode))
+ if(page)add('listen',page.service+'（外部配信一覧）',page.url,'direct','確認 '+page.checked_at)
+ if(page?.mode!=='replace')for(const [name,url] of streams.slice(1))addService('listen',name,url)
+ addService('database','Discogs',e.discogs_id?'https://www.discogs.com/artist/'+e.discogs_id:'https://www.discogs.com/search/?q='+q,e.discogs_id?'direct':'search')
+ if(releaseIds.length){for(const id of new Set(releaseIds))add('database','MusicBrainz','https://musicbrainz.org/release-group/'+id,'direct')}
+ else addService('database','MusicBrainz',e.mbid?'https://musicbrainz.org/artist/'+e.mbid:'https://musicbrainz.org/search?query='+q+'&type=artist',e.mbid?'direct':'search')
+ addService('database','Wikipedia','https://ja.wikipedia.org/w/index.php?search='+q)
+ if(e.wikidata_id)add('database','Wikidata','https://www.wikidata.org/wiki/'+e.wikidata_id,'direct')
+ addService('database','Internet Archive','https://archive.org/search?query='+q)
+ addService('database','Last.fm','https://www.last.fm/search?q='+q)
+ for(const [t,term] of [['公式','公式 official'],['ファンサイト','ファンサイト'],['ブログ','感想 ブログ'],['note','site:note.com'],['RYM','site:rateyourmusic.com'],['Album of the Year','site:albumoftheyear.org']])addService('search',t,'https://www.google.com/search?q='+q+'%20'+encodeURIComponent(term))
+ for(const x of confirmed)if(groups[x.purpose]&&!groups[x.purpose].some(y=>y.url===x.url)&&!(page?.mode==='replace'&&x.purpose==='listen'&&x.service!=='YouTube'))add(x.purpose,x.service,x.url,x.kind,'確認 '+x.checked_at)
+ return groups
+}
+function renderOutbound(e){
+ const root=$('queries');root.replaceChildren()
+ const groups=outboundGroups(e)
+ for(const [key,name] of [['buy','買う'],['listen','聴く（配信）'],['database','データベース'],['search','探す']]){
+  if(!groups[key].length)continue
+  const section=put(root,'section');put(section,'h4',name)
+  for(const x of groups[key]){const link=a(section,x.name+(x.kind==='search'?'で検索':' ↗'),x.url);if(link&&x.note)link.title=x.note}
+ }
+ $('out').hidden=!root.children.length
+}
+function renderNodeContents(){
+ const root=$('nodeContents');root.replaceChildren()
+ for(const [title,id,visible] of [['資料','results',hits.length>0],['読み物と文献','readPanel',!$('readPanel').hidden],['関連する人と作品','graphPanel',!$('graphPanel').hidden],['外部リンク','out',!$('out').hidden]]){
+  if(visible)btn(root,title,()=>{const section=$(id);if(id.endsWith('Panel'))section.open=true;section.scrollIntoView({block:'start'})})
+ }
+}
 function openNode(id,record=true){
  if(record&&current!==id){
   const prior=snapshot()
@@ -441,46 +494,17 @@ function openNode(id,record=true){
  put(r,'strong',caption(id));put(r,'div',e.labels.slice(1).join(' / '))
  if(e.entity_type==='candidate')put(r,'small',e.channel+' の原題から自動抽出。表記が同じ投稿をまとめています。本人・作品は未確認です。')
  else if(e.status==='provisional')put(r,'small','仮登録 · 名義の同定は未確定です。')
- if(e.discogs_id)a(r,'Discogs ↗','https://www.discogs.com/artist/'+e.discogs_id)
- if(e.mbid)a(r,'MusicBrainz ↗','https://musicbrainz.org/artist/'+e.mbid)
- if(e.entity_type==='person'||e.entity_type==='group'){
-  const q=encodeURIComponent(e.display_name),more=put(r,'div');more.style.display='none'
-  a(r,'Bandcampで検索','https://bandcamp.com/search?q='+q)
-  a(r,'Internet Archiveで検索','https://archive.org/search?query='+q)
-  a(more,'SoundCloud ↗','https://soundcloud.com/search?q='+q)
-  a(more,'YouTube ↗','https://www.youtube.com/results?search_query='+q)
-  a(more,'Libre.fm ↗','https://libre.fm/music/'+q)
-  a(more,'Spotify ↗','https://open.spotify.com/search/'+q)
-  a(more,'Apple Music ↗','https://music.apple.com/jp/search?term='+q)
-  a(more,'Last.fm ↗','https://www.last.fm/music/'+q)
-  btn(r,'ほかの聴き方',()=>{more.style.display=more.style.display==='none'?'':'none'})
- }
  if(e.entity_type==='work'){
-  const rels=D.releases.filter(x=>x.release_group_id===id)
-  const mbid=(rels.find(x=>x.release_group_mbid)||{}).release_group_mbid||''
-  const alb=mbid?D.albums.find(x=>x.release_group===mbid):null
-  if(mbid)a(r,'MusicBrainz ↗','https://musicbrainz.org/release-group/'+mbid)
-  for(let x of rels){
+  for(const x of D.releases.filter(x=>x.release_group_id===id)){
    const bits=[x.label,x.catalog_no,x.release_date,x.release_country].filter(Boolean).join(' · ')
    if(bits)put(r,'div',bits)
    if(x.note)put(r,'small',x.note)
-   if(x.source_url)a(r,'出典',x.source_url)
+   if(x.source_url)a(r,'盤情報の出典',x.source_url)
   }
-  const title=e.display_name.replace(/[『』]/g,'')
-  const q=encodeURIComponent((alb?label(alb.entity_id)+' ':'')+title),more=put(r,'div');more.style.display='none'
-  a(r,'Bandcampで検索','https://bandcamp.com/search?q='+q)
-  a(r,'Internet Archiveで検索','https://archive.org/search?query='+q)
-  a(more,'YouTube ↗','https://www.youtube.com/results?search_query='+q)
-  a(more,'SoundCloud ↗','https://soundcloud.com/search?q='+q)
-  a(more,'Spotify ↗','https://open.spotify.com/search/'+q)
-  a(more,'Apple Music ↗','https://music.apple.com/jp/search?term='+q)
-  btn(r,'ほかの聴き方',()=>{more.style.display=more.style.display==='none'?'':'none'})
  }
- btn(r,'資料へ ↓',()=>$('results').scrollIntoView())
  btn(r,'原題・説明で再検索',()=>{current='';trail=[];side('');filter(true)})
  for(let x of [...D.documents,...D.reading])if(x.entity_id===id)showReading($('reading'),x,false)
- $('out').open=false
- for(let [t,q] of [['公式','公式 official'],['ファンサイト','ファンサイト'],['ブログ','感想 ブログ'],['note','site:note.com'],['RYM','site:rateyourmusic.com/artist/'],['Album of the Year','site:albumoftheyear.org']])a($('queries'),t,'https://www.google.com/search?q='+encodeURIComponent(label(id)+' '+q))
+ renderOutbound(e)
  let links=D.entity_links.filter(x=>[x.subject_id,x.object_id].includes(id)).sort((a,b)=>Number(a.predicate==='member_of')-Number(b.predicate==='member_of'))
  for(let x of links){
   let other=x.subject_id===id?x.object_id:x.subject_id,line=put($('graph'),'article')
@@ -497,7 +521,7 @@ function openNode(id,record=true){
  const locations=geo.filter(x=>(x.entity_id||x.work_id)===id)
  if(locations.length){const section=put(r,'div');put(section,'strong','関連する場所');for(const pid of new Set(locations.map(x=>x.place_id))){const p=places.get(pid);if(p)btn(section,p.display_name,()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=pid;draw()})}}
  $('q').value=label(id);for(let k of ['area','ch','src'])$(k).value=''
- filter(false);if(record)$('trail').scrollIntoView({block:'start'})
+ filter(false);renderNodeContents();if(record)$('trail').scrollIntoView({block:'start'})
 }
 function observation(row,metric=$('metric').value||'views'){
  const id=row[6]
@@ -625,7 +649,7 @@ function filter(free=loose){
  for(const p of urlResult?.placeMatches||[])btn(s,p.display_name+'（場所）',()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw();$('locations').scrollIntoView({block:'start'})})
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source?'検索結果':'全資料'
- $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':' · 台帳掲載'):'')
+ $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':' · 確認済み'):'')
  const active=[b,c,source].filter(Boolean)
  $('applied').replaceChildren()
  for(let k of ['area','ch','src'])if($(k).value)btn($('applied'),$(k).value+' ×',()=>{$(k).value='';filter()})
