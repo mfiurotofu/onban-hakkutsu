@@ -183,6 +183,7 @@ nav button:hover{background:#30304a}
 .bar{padding:9px 0}
 }
 @media(max-width:360px){.press{right:-82px}.record{grid-template-columns:46px minmax(0,1fr) 44px;gap:7px}}
+.creditSource{display:block;font-size:11px;font-weight:400}
 .nameSearch{display:flex;gap:6px}
 #nameQuery{flex:1;width:0}
 #nameCount{font-size:13px;margin:8px 0}
@@ -218,7 +219,7 @@ nav button:hover{background:#30304a}
 <label id="sourceLabel">資料の種類<select id="src"><option value="">全資料</option><option>YouTube</option><option>Internet Archive</option><option>MusicBrainz</option><option>参考盤あり</option></select></label>
 </div></details>
 <details id="entry"><summary>名義から</summary><section id="directory">
-<div class="nameSearch"><input id="nameQuery" type="search" autocomplete="off" aria-label="名義・別名で絞り込む" placeholder="名義・別名で絞り込む"><select id="nameType" aria-label="索引の種類"><option value="">すべて</option><option value="person">人物</option><option value="group">楽団</option><option value="rest">作品ほか</option></select></div>
+<div class="nameSearch"><input id="nameQuery" type="search" autocomplete="off" aria-label="名義・別名で絞り込む" placeholder="名義・別名で絞り込む"><select id="nameType" aria-label="索引の種類"><option value="">登録全件</option><option value="candidate">原題候補</option><option value="person">人物</option><option value="group">楽団</option><option value="rest">作品ほか</option></select></div>
 <div id="nameCount" role="status"></div><div id="seeds"></div></section></details>
 <button id="all">条件を解除</button></div>
 <div id="applied"></div><div id="hint" role="status"></div>
@@ -252,13 +253,26 @@ function words(s){return s.trim().split(/\s+/).map(norm).filter(Boolean)}
 function has(text,k){let i=text.indexOf(k);while(i>=0){if(!/^[a-z]+$/.test(k)||!/[a-z]/.test(text.charAt(i-1)+text.charAt(i+k.length)))return true;i=text.indexOf(k,i+1)}return false}
 const entities=new Map(D.entities.map(e=>[e.entity_id,e]))
 const label=id=>entities.get(id).display_name
-const types={group:'楽団',person:'人物',work:'作品',track:'曲',other:'その他'}
+const types={candidate:'原題候補',group:'楽団',person:'人物',work:'作品',track:'曲',other:'その他'}
 const caption=id=>label(id)+'（'+types[entities.get(id).entity_type]+'）'
 const exact=v=>D.entities.filter(e=>e.labels.some(n=>norm(n)===norm(v)))
 const archiveByUrl=new Map(D.ia.map(x=>[x.url,x]))
+const byVideo=new Map()
+for(const {video_id,entity_id} of D.video_ids){
+ if(!byVideo.has(video_id))byVideo.set(video_id,[])
+ byVideo.get(video_id).push(entity_id)
+}
+// Candidate keys are local to this build. Never add them to the alias resolver.
+const tentative=D.credits.map(([name,channel,ids],i)=>{
+ const id='credit-'+i
+ const e={entity_id:id,display_name:name,entity_type:'candidate',labels:[name],channel,total:ids.length,term:norm(name)}
+ entities.set(id,e)
+ for(const video of ids)byVideo.set(video,[id])
+ return e
+}).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name,'ja'))
 const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+x.subjects+' '+x.note,'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
 ...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id)]]),
-...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,D.video_ids.filter(x=>x.video_id===id).map(x=>x.entity_id)])]
+...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,byVideo.get(id)||[]])]
 items.forEach(x=>x.push(words(x[1]+' '+x[3]).join(' ')+' '+norm(x[1])+' '+norm(x[3])))
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]))
 let current='',trail=[],hits=[],pos=0,mode='explore'
@@ -307,7 +321,7 @@ function refreshSaved(row){
 const fields=['q','nameQuery','nameType','area','ch','src','metric','limit','limitMode','era','kind','medium','genre']
 const panels=['filters','entry','readPanel','graphPanel','out']
 function snapshot(){
- return {directoryY:$('seeds').scrollTop,expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
+ return {directoryLimit,directoryY:$('seeds').scrollTop,expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
 }
 function restore(v){
  change(v.mode)
@@ -315,7 +329,7 @@ function restore(v){
  else{current='';side('')}
  fields.forEach((k,i)=>$(k).value=v.values[i])
  panels.forEach((k,i)=>$(k).open=v.opens[i])
- renderDirectory();$('seeds').scrollTop=v.directoryY
+ renderDirectory(v.directoryLimit);$('seeds').scrollTop=v.directoryY
  $('tape').checked=v.tape
  $('area').disabled=$('ch').disabled=$('tape').disabled=mode==='dig'&&$('metric').value==='ratings'
  filter(v.loose);while(pos<v.pos&&pos<hits.length)more()
@@ -385,6 +399,8 @@ function openNode(id,record=true){
  btn($('trail'),'← '+(prior.current?label(prior.current):tabs[prior.mode]+'に戻る'),()=>restore(trail.pop()))
 }
  put(r,'strong',caption(id));put(r,'div',e.labels.slice(1).join(' / '))
+ if(e.entity_type==='candidate')put(r,'small',e.channel+' の原題から自動抽出。表記が同じ投稿をまとめています。本人・作品は未確認です。')
+ else if(e.status==='provisional')put(r,'small','仮登録 · 名義の同定は未確定です。')
  if(e.discogs_id)a(r,'Discogs ↗','https://www.discogs.com/artist/'+e.discogs_id)
  if(e.mbid)a(r,'MusicBrainz ↗','https://musicbrainz.org/artist/'+e.mbid)
  btn(r,'資料へ ↓',()=>$('results').scrollIntoView())
@@ -472,7 +488,7 @@ function filter(free=loose){
  for(let e of candidates)btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source?'検索結果':'全資料'
- $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?' · 名義照合済み':'')
+ $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':' · 台帳掲載'):'')
  const active=[b,c,source].filter(Boolean)
  $('applied').replaceChildren()
  for(let k of ['area','ch','src'])if($(k).value)btn($('applied'),$(k).value+' ×',()=>{$(k).value='';filter()})
@@ -560,14 +576,26 @@ function draw(){
  if(!$('locations').children.length)put($('locations'),'p','条件に合う資料はありません')
 }
 $('era').onchange=$('kind').onchange=draw;draw()
+let directoryLimit=80
 const directory=D.entities.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,'ja'))
-function renderDirectory(){
+function renderDirectory(limit=80){
+ directoryLimit=limit
  const kind=$('nameType').value
  const tokens=words($('nameQuery').value)
  const list=$('seeds')
  list.replaceChildren()
  let count=0
- for(const e of directory){
+ const provisional=kind==='candidate'
+ for(const e of provisional?tentative:directory){
+  if(provisional){
+   if(!tokens.every(t=>e.term.includes(t)))continue
+   if(++count>limit)continue
+   const row=btn(list,'',()=>openNode(e.entity_id))
+   const block=put(row,'span',e.display_name)
+   put(block,'span',e.channel).className='creditSource'
+   put(row,'small',e.total+' 本')
+   continue
+  }
   const type=e.entity_type
   if(kind&&(kind==='rest'?['person','group'].includes(type):kind!==type))continue
   if(!tokens.every(t=>e.labels.some(name=>norm(name).includes(t))))continue
@@ -575,11 +603,16 @@ function renderDirectory(){
   put(row,'small',types[type]||'その他')
   count++
  }
- $('nameCount').textContent=count?count+' 件':'一致する名義がありません'
+ if(provisional&&count>limit)btn(list,'続きを表示',()=>{
+  const y=list.scrollTop
+  renderDirectory(limit+80)
+  list.scrollTop=y
+ })
+ $('nameCount').textContent=count?count.toLocaleString()+' 件'+(provisional?' · 原題から自動抽出（未確認）':''):'一致する名義がありません'
  list.scrollTop=0
 }
-$('nameQuery').oninput=renderDirectory
-$('nameType').onchange=renderDirectory
+$('nameQuery').oninput=()=>renderDirectory()
+$('nameType').onchange=()=>renderDirectory()
 renderDirectory()
 $('top').onclick=()=>{$('q').focus();globalThis.scrollTo?.(0,0)}; $('all').onclick=reset
 // Some IMEs emit a final input after compositionend. Commit only once.

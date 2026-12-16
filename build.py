@@ -4,6 +4,7 @@ import json
 import sys
 from registry import registry, ROOT, unique
 from search import index, table
+from credits import candidate_index
 
 
 def catalog():
@@ -17,6 +18,7 @@ def catalog():
     for name, key, ids in [('video_ids','video_id',videos),('archive_ids','identifier',archive)]:
         if any(x[key] not in ids for x in d[name]):
             raise ValueError(name)
+    d['credits'] = candidate_index(rows, {x['video_id'] for x in d['video_ids']})
     metrics = {}
     for path in sorted(ROOT.glob('views-*.csv')):
         for key,row in unique(table('v1/'+path.stem),'video_id').items():

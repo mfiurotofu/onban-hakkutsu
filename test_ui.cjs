@@ -63,5 +63,12 @@ assert.deepEqual(searchCatalog(frozen,new Set()).hits,original)
 assert.equal($('q').value,'Haco')
 const savedQuery={...frozen,mode:'saved',q:''}
 assert.deepEqual(searchCatalog(savedQuery,new Set([sample[2]])).hits,[sample])
+$('nameType').value='candidate'
+$('nameQuery').value='本多信介'
+renderDirectory()
+$('seeds').children[0].onclick()
+assert.equal(entities.get(current).entity_type,'candidate')
+assert(hits.length && hits.every(row=>row[4]===entities.get(current).channel))
+assert.equal(hits.length,entities.get(current).total)
 console.log('UI logic OK')
 `)
