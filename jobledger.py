@@ -8,6 +8,8 @@
 ledger.csv は追記専用の実行記録:
   tool, subject_kind, subject_id, source, query, outcome, detail, at
   outcome は candidates / none / partial / error / stopped。
+  再開で「完了」扱いになるのは candidates と none だけ:
+  partial は残りを取り直す対象（重複は安定キーで弾く）。
 proposals はジョブごとに即座に追記し、安定キーで重複を弾く。
 """
 
@@ -17,7 +19,7 @@ from pathlib import Path
 
 LEDGER_FIELDS = ['tool', 'subject_kind', 'subject_id', 'source',
                  'query', 'outcome', 'detail', 'at']
-DONE_OUTCOMES = ('candidates', 'none', 'partial')
+DONE_OUTCOMES = ('candidates', 'none')
 
 
 def proposal_id(source, subject_id, external_id):
