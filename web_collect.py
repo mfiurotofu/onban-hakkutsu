@@ -32,8 +32,10 @@ from ext_match import Fetcher, RateStopped
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / '.web-cache'
-FIELDS = ['source', 'page_name', 'item_type', 'title', 'track_title',
-          'duration_seconds', 'published', 'url', 'status']
+FIELDS = ['source', 'page_name', 'item_type', 'release_id', 'artist',
+          'title', 'track_title', 'track_id', 'track_position',
+          'track_url', 'duration_seconds', 'published', 'url', 'note',
+          'status']
 
 
 def bandcamp_releases(html_text, base_url):
@@ -56,9 +58,15 @@ def bandcamp_release(html_text, url):
             album = data.get('name', '')
             artist = (data.get('byArtist') or {}).get('name', '')
             published = data.get('datePublished', '')
-            for t in (data.get('track') or {}).get('itemListElement', []):
+            for pos, t in enumerate(
+                    (data.get('track') or {}).get('itemListElement', []),
+                    start=1):
                 item = t.get('item') or {}
-                tracks.append((item.get('name', ''), ''))
+                tracks.append(dict(
+                    title=item.get('name', ''), duration='',
+                    track_id=str(item.get('@id', '') or ''),
+                    position=pos,
+                    track_url=item.get('@id', '') or ''))
     if not tracks:
         m = re.search(r'data-tralbum="([^"]+)"', html_text)
         if m:
@@ -69,10 +77,15 @@ def bandcamp_release(html_text, url):
                 data = {}
             album = album or (data.get('current') or {}).get('title', '')
             artist = artist or data.get('artist', '')
-            for t in data.get('trackinfo', []):
+            for pos, t in enumerate(data.get('trackinfo', []), start=1):
                 dur = t.get('duration')
-                tracks.append((t.get('title', ''),
-                               str(int(dur)) if dur else ''))
+                link = t.get('title_link') or ''
+                tracks.append(dict(
+                    title=t.get('title', ''),
+                    duration=str(int(dur)) if dur else '',
+                    track_id=str(t.get('track_id') or t.get('id') or ''),
+                    position=pos,
+                    track_url=(url.rstrip('/') + link) if link else ''))
     return album, artist, published, tracks
 
 
@@ -116,19 +129,27 @@ def collect(source_row, fetcher, limit):
             html_text = fetcher.fetch_text(source, release_url)
             album, artist, published, tracks = bandcamp_release(
                 html_text, release_url)
+            release_id = release_url.rstrip('/').split('/')[-1]
             if not tracks:
                 rows.append(dict(source=source, page_name=name,
-                                 item_type='release', title=album or url,
-                                 track_title='', duration_seconds='',
+                                 item_type='release', release_id=release_id,
+                                 artist=artist, title=album or url,
+                                 track_title='', track_id='',
+                                 track_position='', track_url='',
+                                 duration_seconds='',
                                  published=published, url=release_url,
-                                 status='unreviewed'))
-            for title, dur in tracks:
+                                 note='', status='unreviewed'))
+            for t in tracks:
                 rows.append(dict(source=source, page_name=name,
-                                 item_type='track',
-                                 title=album, track_title=title,
-                                 duration_seconds=dur,
+                                 item_type='track', release_id=release_id,
+                                 artist=artist, title=album,
+                                 track_title=t['title'],
+                                 track_id=t['track_id'],
+                                 track_position=t['position'],
+                                 track_url=t['track_url'],
+                                 duration_seconds=t['duration'],
                                  published=published, url=release_url,
-                                 status='unreviewed'))
+                                 note='', status='unreviewed'))
     elif source == 'soundcloud':
         page = fetcher.fetch_text(source, url)
         user = soundcloud_user(page)
@@ -145,6 +166,8 @@ def collect(source_row, fetcher, limit):
                f"{user['id']}/tracks?" + urlencode(
                    {'client_id': cid, 'limit': 200}))
         tracks = []
+        partial = ''
+        pages = 0
         for _ in range(10):  # api-v2 may answer an empty first page
             if 'client_id=' not in api:
                 api += ('&' if '?' in api else '?') + 'client_id=' + cid
@@ -153,19 +176,30 @@ def collect(source_row, fetcher, limit):
             except Exception as exc:
                 if tracks:
                     notes.append(f'tracks: 途中まで取得（{exc}）')
+                    partial = 'partial: fetch stopped mid-way'
                     break
                 raise
+            pages += 1
             tracks += data.get('collection', [])
             api = data.get('next_href')
             if not api:
                 break
-        for t in tracks:
+        else:
+            if api:
+                partial = 'partial: page cap (10) reached, more remain'
+                notes.append('tracks: ページ上限で打ち切り（部分取得）')
+        for pos, t in enumerate(tracks, start=1):
             rows.append(dict(
                 source=source, page_name=name, item_type='track',
+                release_id='', artist=(t.get('user') or {}).get(
+                    'username', ''),
                 title=t.get('title', ''), track_title=t.get('title', ''),
+                track_id=str(t.get('id', '')), track_position=pos,
+                track_url=t.get('permalink_url', ''),
                 duration_seconds=str(int(t.get('duration', 0) / 1000)),
                 published=(t.get('created_at') or '')[:10],
-                url=t.get('permalink_url', ''), status='unreviewed'))
+                url=t.get('permalink_url', ''), note=partial,
+                status='unreviewed'))
     return rows, notes
 
 
@@ -180,27 +214,38 @@ def main(argv=None, fetcher=None):
         sources = list(csv.DictReader(stream))
     if args.source != 'all':
         sources = [s for s in sources if s['source'] == args.source]
+    import time as _time
+    from jobledger import Ledger, append_rows
     fetcher = fetcher or Fetcher(cache_dir=CACHE)
-    out_rows = []
-    for row in sources:
-        try:
-            rows, notes = collect(row, fetcher, args.limit)
-        except RateStopped as exc:
-            rows, notes = [], [f'停止: {exc}']
-        except Exception as exc:
-            rows, notes = [], [f'error: {exc}']
-        print(f"{row['source']} {row['name']}: {len(rows)}件 "
-              + '; '.join(notes))
-        out_rows += rows
     CACHE.mkdir(parents=True, exist_ok=True)
     out = CACHE / 'queue.csv'
-    exists = out.exists()
-    with out.open('a', encoding='utf8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
-        if not exists:
-            writer.writeheader()
-        writer.writerows(out_rows)
-    print(f'queue: {len(out_rows)}件 → {out}（全て unreviewed）')
+    ledger = Ledger(CACHE / 'ledger.csv')
+    total = 0
+    for row in sources:
+        stamp = _time.strftime('%Y-%m-%dT%H:%M:%S%z')
+        outcome, detail = 'candidates', ''
+        try:
+            rows, notes = collect(row, fetcher, args.limit)
+            if any('部分取得' in n or '途中まで' in n for n in notes):
+                outcome = 'partial'
+            elif not rows:
+                outcome = 'none'
+            detail = '; '.join(notes)
+        except RateStopped as exc:
+            rows, notes = [], [f'停止: {exc}']
+            outcome, detail = 'stopped', str(exc)
+        except Exception as exc:
+            rows, notes = [], [f'error: {exc}']
+            outcome, detail = 'error', str(exc)
+        print(f"{row['source']} {row['name']}: {len(rows)}件 "
+              + '; '.join(notes))
+        total += append_rows(
+            out, FIELDS, rows,
+            key_of=lambda r: (r['source'], r['url'], r['track_id'],
+                              r['track_title']))
+        ledger.record('web_collect', 'page', row['url'], row['source'],
+                      row['name'], outcome, detail, stamp)
+    print(f'queue: {total}件 追記 → {out}（全て unreviewed）')
     return 0
 
 

@@ -42,9 +42,10 @@ RELATIONS = {
     "P551": "residence",
 }
 
-FIELDS = ["entity_id", "entity_name", "wikidata_id", "qid_basis",
-          "relation", "place_qid", "place_name", "lat", "lon",
-          "precision_guess", "source_url", "status"]
+FIELDS = ["proposal_id", "entity_id", "entity_name", "wikidata_id",
+          "qid_basis", "relation", "place_qid", "place_name", "lat",
+          "lon", "precision_guess", "source_url", "review_state",
+          "review_note", "retrieved_at"]
 
 
 def load_cache():
@@ -169,6 +170,7 @@ def proposals_for(fetcher, entity_id, name, known_qid=""):
     if not pairs:
         return []
     places = wb_entities(fetcher, sorted({pq for _, pq in pairs}))
+    from jobledger import proposal_id
     rows = []
     for relation, pq in pairs:
         pe = places.get(pq)
@@ -176,13 +178,17 @@ def proposals_for(fetcher, entity_id, name, known_qid=""):
             continue
         lat, lon = claim_coord(pe)
         rows.append({
-            "entity_id": entity_id, "entity_name": name, "wikidata_id": qid,
+            "proposal_id": proposal_id("wikidata-place", entity_id,
+                                       f"{relation}:{pq}"),
+            "entity_id": entity_id, "entity_name": name,
+            "wikidata_id": qid,
             "qid_basis": "confirmed" if known_qid else "search",
             "relation": relation, "place_qid": pq,
             "place_name": label_of(pe), "lat": lat, "lon": lon,
             "precision_guess": precision_guess(pe, label_of(pe)),
             "source_url": f"https://www.wikidata.org/wiki/{qid}",
-            "status": "unreviewed",
+            "review_state": "unreviewed", "review_note": "",
+            "retrieved_at": "",
         })
     return rows
 
@@ -209,9 +215,6 @@ def main():
     args = ap.parse_args()
 
     entities = read_entities()
-    if args.resume:
-        done = already_proposed()
-        entities = [e for e in entities if e["entity_id"] not in done]
     if args.limit:
         entities = entities[:args.limit]
     print(f"対象: {len(entities)} 件")
@@ -219,25 +222,39 @@ def main():
         print("dry-run: 通信しません")
         return
 
+    import time as _time
+    from jobledger import Ledger, append_rows
+    CACHE_DIR.mkdir(exist_ok=True)
+    ledger = Ledger(CACHE_DIR / "ledger.csv")
+    if args.resume:
+        done = ledger.done("place_refs", "wikidata")
+        entities = [e for e in entities
+                    if ("entity", e["entity_id"]) not in done]
+        print(f"再開: 残り {len(entities)} 件")
     fetcher = Fetcher(load_cache())
-    new_rows = []
+    total = 0
     for e in entities:
+        stamp = _time.strftime("%Y-%m-%dT%H:%M:%S%z")
         rows = proposals_for(fetcher, e["entity_id"], e["display_name"],
                              e.get("wikidata_id", ""))
+        for r in rows:
+            r["retrieved_at"] = stamp
+        total += append_rows(
+            PROPOSALS, FIELDS, rows,
+            key_of=lambda r: (r["entity_id"], r["relation"],
+                              r["place_qid"]))
+        ledger.record("place_refs", "entity", e["entity_id"], "wikidata",
+                      e["display_name"],
+                      "candidates" if rows else "none",
+                      f"{len(rows)} rows", stamp)
         if rows:
             print(f"  {e['display_name']}: {len(rows)} 件")
-            new_rows.extend(rows)
         if fetcher.stopped:
+            ledger.record("place_refs", "entity", e["entity_id"],
+                          "wikidata", e["display_name"], "stopped",
+                          "rate stopped", stamp)
             break
-
-    CACHE_DIR.mkdir(exist_ok=True)
-    exists = PROPOSALS.exists()
-    with open(PROPOSALS, "a", encoding="utf8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
-        if not exists:
-            w.writeheader()
-        w.writerows(new_rows)
-    print(f"候補 {len(new_rows)} 件 → {PROPOSALS}")
+    print(f"候補 {total} 件 追記 → {PROPOSALS}")
 
 
 if __name__ == "__main__":

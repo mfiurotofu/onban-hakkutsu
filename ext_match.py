@@ -54,9 +54,19 @@ REQUIRES_ENV = {'discogs': ('DISCOGS_TOKEN',),
                 'lastfm': ('LASTFM_API_KEY',),
                 'geonames': ('GEONAMES_USERNAME',)}
 
-PROPOSAL_FIELDS = ['subject_kind', 'subject_id', 'display_name', 'source',
-                   'external_id', 'candidate_name', 'score', 'evidence',
-                   'url', 'status', 'fetched_at']
+PROPOSAL_FIELDS = ['proposal_id', 'subject_kind', 'subject_id',
+                   'display_name', 'source', 'external_id', 'id_kind',
+                   'candidate_name', 'query_used', 'score',
+                   'match_features', 'source_record_url',
+                   'review_state', 'review_note', 'retrieved_at']
+
+ID_KINDS = {'musicbrainz': 'musicbrainz-id', 'wikidata': 'wikidata-qid',
+            'discogs': 'discogs-artist-id', 'deezer': 'deezer-artist-id',
+            'itunes': 'apple-artist-id', 'viaf': 'viaf-person-id',
+            'openlibrary': 'openlibrary-author-id',
+            'ndl': 'ndl-bibliographic-record',
+            'spotify': 'spotify-artist-id', 'lastfm': 'lastfm-page',
+            'nominatim': 'osm-object', 'geonames': 'geonames-id'}
 
 
 class RateStopped(Exception):
@@ -170,7 +180,11 @@ def search_names(entity, names):
 
 
 def score(query, candidate_name, type_ok=True):
-    """Name/type score in 0..100. Exact folded match dominates."""
+    """Name/type heuristic in 0..100. Exact folded match dominates.
+
+    This is a sorting hint for review, NOT an identity probability:
+    a score of 100 means the names match exactly, nothing more.
+    """
     q, c = fold(query), fold(candidate_name)
     if not q or not c:
         return 0
@@ -220,12 +234,22 @@ def plan(entities, names, places, sources, album_entity_ids=()):
 
 
 def _row(kind, subject_id, display, source, external_id, name, s,
-         evidence, url):
-    return dict(subject_kind=kind, subject_id=subject_id,
+         evidence, url, query='', note=''):
+    from jobledger import proposal_id
+    return dict(proposal_id=proposal_id(source, subject_id, external_id),
+                subject_kind=kind, subject_id=subject_id,
                 display_name=display, source=source,
-                external_id=external_id, candidate_name=name, score=s,
-                evidence=evidence, url=url, status='unreviewed',
-                fetched_at='')
+                external_id=external_id,
+                id_kind=ID_KINDS.get(source, source),
+                candidate_name=name, query_used=query, score=s,
+                match_features=evidence, source_record_url=url,
+                review_state='unreviewed', review_note=note,
+                retrieved_at='')
+
+
+PLACEY = ('city', 'town', 'village', 'municipality', 'commune',
+          'prefecture', '市', '町', '村', '県', '都市')
+WORKY = ('album', 'song', 'film', 'novel', 'アルバム', '楽曲', '映画')
 
 
 def _simple(kind, subject_id, display, source, query, items, id_of,
@@ -235,9 +259,17 @@ def _simple(kind, subject_id, display, source, query, items, id_of,
         s = score(query, name_of(item))
         if s < 50:
             continue
+        note = ''
+        if source == 'wikidata' and kind == 'entity':
+            desc = (evidence_of(item) or '').casefold()
+            if any(w in desc for w in PLACEY + WORKY):
+                # A place or a work wearing a person's name is not a
+                # person candidate; keep it visible but marked.
+                s = min(s, 50)
+                note = 'type-mismatch? description suggests place/work'
         rows.append(_row(kind, subject_id, display, source, id_of(item),
                          name_of(item), s, evidence_of(item),
-                         url_of(item)))
+                         url_of(item), query=query, note=note))
     return rows
 
 
@@ -253,19 +285,21 @@ def fetch_rows(fetcher, job, q):
         data = fetcher.fetch(source, url)
         rows = []
         for item in data.get(key, []):
-            type_ok = (item.get('type') in ('Person', 'Group', None)
+            cand_name = item.get('title') or item.get('name', '')
+            type_ok = (item.get('type') in ('Person', 'Group')
                        if subtype == 'artist' else True)
-            s = score(q, item.get('name', ''), type_ok)
+            s = score(q, cand_name, type_ok)
             if s < 50:
                 continue
             rows.append(_row(
                 kind, subject_id, display, source, item['id'],
-                item.get('name', ''), s,
+                cand_name, s,
                 '; '.join(x for x in [item.get('type') or '',
                                       item.get('country') or '',
                                       item.get('disambiguation') or '']
                           if x),
-                f"https://musicbrainz.org/{subtype}/{item['id']}"))
+                f"https://musicbrainz.org/{subtype}/{item['id']}",
+                query=q))
         return rows
     if source == 'wikidata':
         url = 'https://www.wikidata.org/w/api.php?' + urlencode(
@@ -350,7 +384,9 @@ def fetch_rows(fetcher, job, q):
             rows.append(_row(kind, subject_id, display, source,
                              item['link'].rstrip('/').split('/')[-1],
                              item['author'] or item['title'], s,
-                             item['title'], item['link']))
+                             item['title'], item['link'], query=q,
+                             note='NDL bibliographic record id — '
+                                  'not a person authority id'))
         return rows
     if source == 'spotify':
         if not fetcher.spotify_token:
@@ -406,7 +442,8 @@ def fetch_rows(fetcher, job, q):
                 f"lat {item.get('lat', '')}, lon {item.get('lon', '')}; "
                 f"{item.get('class', '')}/{item.get('type', '')}",
                 'https://www.openstreetmap.org/'
-                f"{item.get('osm_type', '')}/{item.get('osm_id', '')}"))
+                f"{item.get('osm_type', '')}/{item.get('osm_id', '')}",
+                query=q))
         return rows
     if source == 'geonames':
         url = 'https://secure.geonames.org/searchJSON?' + urlencode(
@@ -428,15 +465,25 @@ def fetch_rows(fetcher, job, q):
 
 
 def run_job(fetcher, job):
+    """Try every name variant and merge the candidates.
+
+    Stopping at the first variant that yields anything (the old
+    behaviour) drops candidates only other spellings find. Rows are
+    deduped by external_id, keeping the best score and the query
+    that produced it.
+    """
     queries = job[4] if isinstance(job[4], tuple) else (job[4],)
+    best = {}
     for q in queries:
-        rows = fetch_rows(fetcher, job, q)
-        if rows:
-            return rows
-    return []
+        for row in fetch_rows(fetcher, job, q):
+            key = row['external_id']
+            if key not in best or row['score'] > best[key]['score']:
+                best[key] = row
+    return sorted(best.values(), key=lambda r: -r['score'])
 
 
 def done_keys(path):
+    """Legacy proposals-presence check (kept for compatibility)."""
     if not path.exists():
         return set()
     with path.open(encoding='utf8', newline='') as stream:
@@ -469,8 +516,16 @@ def main(argv=None, fetcher=None):
                 sources,
                 album_entity_ids={r['entity_id'] for r in read('albums')})
     out = CACHE / 'proposals.csv'
+    from jobledger import Ledger, append_rows
+    ledger = Ledger(CACHE / 'ledger.csv')
     if args.resume:
-        done = done_keys(out)
+        # Resume from the job ledger: a subject is done only when a
+        # job finished (candidates / none / partial). Having rows in
+        # proposals.csv alone does not prove the job completed.
+        done = set()
+        for source in sources:
+            done |= {(source, sid) for (_k, sid)
+                     in ledger.done('ext_match', source)}
         jobs = [j for j in jobs if (j[3], j[1]) not in done]
     estimate = sum(MIN_INTERVAL[j[3]] for j in jobs)
     print(f'jobs: {len(jobs)}（最速でも約{estimate / 60:.1f}分。'
@@ -484,27 +539,37 @@ def main(argv=None, fetcher=None):
     if args.limit:
         jobs = jobs[:args.limit]
     fetcher = fetcher or Fetcher()
-    stamp = time.strftime('%Y-%m-%dT%H:%M:%S%z')
-    rows, failures = [], []
+    CACHE.mkdir(parents=True, exist_ok=True)
+    total, failures = 0, []
     for job in jobs:
+        kind, subject_id, _display, source = job[0], job[1], job[2], job[3]
+        queries = job[4] if isinstance(job[4], tuple) else (job[4],)
+        stamp = time.strftime('%Y-%m-%dT%H:%M:%S%z')
         try:
-            for row in run_job(fetcher, job):
-                row['fetched_at'] = stamp
-                rows.append(row)
+            rows = run_job(fetcher, job)
+            for row in rows:
+                row['retrieved_at'] = stamp
+            # Persist each job's rows immediately: an interruption
+            # loses at most the job in flight, never the whole run.
+            total += append_rows(
+                out, PROPOSAL_FIELDS, rows,
+                key_of=lambda r: (r['source'], r['subject_id'],
+                                  r['external_id']))
+            ledger.record('ext_match', kind, subject_id, source,
+                          '|'.join(queries),
+                          'candidates' if rows else 'none',
+                          f'{len(rows)} rows', stamp)
         except RateStopped as exc:
             failures.append(str(exc))
+            ledger.record('ext_match', kind, subject_id, source,
+                          '|'.join(queries), 'stopped', str(exc), stamp)
             print(f'停止: {exc}（このソースは今回ここまで）',
                   file=sys.stderr)
         except Exception as exc:  # keep the queue going on a single bad job
-            failures.append(f'{job[3]} {job[1]}: {exc}')
-    CACHE.mkdir(parents=True, exist_ok=True)
-    exists = out.exists()
-    with out.open('a', encoding='utf8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=PROPOSAL_FIELDS)
-        if not exists:
-            writer.writeheader()
-        writer.writerows(rows)
-    print(f'proposals: {len(rows)}件 → {out}（全て unreviewed）')
+            failures.append(f'{source} {subject_id}: {exc}')
+            ledger.record('ext_match', kind, subject_id, source,
+                          '|'.join(queries), 'error', str(exc), stamp)
+    print(f'proposals: {total}件 追記 → {out}（全て unreviewed）')
     print(f'live requests: {fetcher.live_requests}')
     if failures:
         print('failures/stops:', *failures, sep='\n  ', file=sys.stderr)

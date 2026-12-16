@@ -57,3 +57,26 @@ python3 ext_match.py --resume                  # proposals.csv にある分を�
 ## 候補のスコア
 
 名前の折りたたみ一致（registry.fold）を主とし、種別が合えば加点する単純なものです。スコアは「当たりっぽさ」であって同定ではありません。50未満は提案に載せません。確定は出典を見て人間が行います。Wikidata のように同名の地名・自治体が並ぶソースでは、evidence（説明文）を見て選ぶ前提です。
+
+## レビュー対応 (2026-12-17, PR #6 レビュー 6376252661)
+
+- **score は同一性の確率ではない。** 名前照合の粗い目安（並べ替え用）で
+  しかなく、100 点は「名前が完全一致した」以上の意味を持たない。
+  同定は必ず人間が根拠（match_features）を見て決める。
+- **ジョブ台帳**: 各道具は `.ext-cache/ledger.csv` 等に
+  tool / subject / source / query / outcome（candidates・none・
+  partial・error・stopped）/ at を追記する。再開は台帳の完了
+  記録で判定し、候補の有無だけでは完了扱いにしない。提案は
+  ジョブごとに即時追記され、中断で失うのは実行中の1件だけ。
+- **proposals.csv の列契約**: proposal_id（安定キー）, subject_kind,
+  subject_id, source, external_id, id_kind, candidate_name,
+  query_used, score, match_features, source_record_url,
+  review_state, review_note, retrieved_at。id_kind は ID の種類を
+  明示する（例: NDL は ndl-bibliographic-record = 書誌レコードの
+  ID であり、人物典拠 ID ではない）。
+- **listen_links の目的軸**: kind（direct/search/buy）と access
+  （open/free/subscription）とは別に purpose（database / buy /
+  listen）を各行に持つ。サイトの組分けは purpose が正。
+- **resolve_url の区別**: classify() が unsupported /
+  parsed_only（形は分かるが未収録）/ resolved（確認済みデータで
+  解決）を分ける。公開側は resolved のみ。

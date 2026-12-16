@@ -24,7 +24,8 @@ class WebCollectTests(unittest.TestCase):
     def test_bandcamp_release_parse(self):
         album, artist, pub, tracks = wc.bandcamp_release(BC_ALBUM, 'u')
         self.assertEqual((album, artist, pub), ('Alb', 'Art', '1971'))
-        self.assertEqual([t[0] for t in tracks], ['T1', 'T2'])
+        self.assertEqual([t['title'] for t in tracks], ['T1', 'T2'])
+        self.assertEqual([t['position'] for t in tracks], [1, 2])
 
     def test_soundcloud_user(self):
         user = wc.soundcloud_user(SC_PAGE)

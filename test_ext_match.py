@@ -98,7 +98,7 @@ class ExtMatchTests(unittest.TestCase):
             'Masami Shinoda', 'artist'))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['external_id'], 'mb-1')
-        self.assertEqual(rows[0]['status'], 'unreviewed')
+        self.assertEqual(rows[0]['review_state'], 'unreviewed')
 
     def test_search_names_orders_variants(self):
         entity = {'entity_id': 'e1', 'display_name': '篠田昌已'}
@@ -193,7 +193,40 @@ class ExtMatchTests(unittest.TestCase):
             'place', 'plc-0001', 'Lagos', 'nominatim',
             ('Lagos',), ''))
         self.assertEqual(rows[0]['external_id'], 'city/42')
-        self.assertIn('6.5', rows[0]['evidence'])
+        self.assertIn('6.5', rows[0]['match_features'])
+
+    def test_musicbrainz_work_uses_title(self):
+        payload = {'release-groups': [
+            {'id': 'rg-1', 'title': 'London Scene',
+             'primary-type': 'Album', 'disambiguation': ''}]}
+        fetcher, _ = self.fetcher(payload)
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0008', 'Fela\'s London Scene', 'musicbrainz',
+            ('London Scene',), 'release-group'))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['candidate_name'], 'London Scene')
+
+    def test_wikidata_place_description_marked(self):
+        payload = {'search': [
+            {'id': 'Q9', 'label': 'Shinoda', 'description': 'city in Japan',
+             'concepturi': 'https://www.wikidata.org/wiki/Q9'}]}
+        fetcher, _ = self.fetcher(payload)
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0001', '篠田', 'wikidata',
+            ('Shinoda',), 'artist'))
+        self.assertEqual(len(rows), 1)
+        self.assertIn('type-mismatch', rows[0]['review_note'])
+
+    def test_run_job_merges_variants(self):
+        payload = {'artists': [
+            {'id': 'mb-1', 'name': 'Masami Shinoda', 'type': 'Person',
+             'country': 'JP', 'disambiguation': ''}]}
+        fetcher, _ = self.fetcher(payload)
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0001', '篠田昌已', 'musicbrainz',
+            ('Masami Shinoda', 'Shinoda Masami'), 'artist'))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['query_used'], 'Masami Shinoda')
 
     def test_plan_places_and_gating(self):
         places = [{'place_id': 'p1', 'display_name': 'Lagos',

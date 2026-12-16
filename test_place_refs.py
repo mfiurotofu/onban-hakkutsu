@@ -44,7 +44,8 @@ def test_proposals_for_extracts_birthplace_with_coords():
     assert r["place_name"] == "東京"
     assert r["lat"] == "35.68" and r["lon"] == "139.69"
     assert r["qid_basis"] == "confirmed"
-    assert r["status"] == "unreviewed"
+    assert r["review_state"] == "unreviewed"
+    assert r["proposal_id"].startswith("p-")
     assert r["source_url"] == "https://www.wikidata.org/wiki/Q111"
 
 

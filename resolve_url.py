@@ -139,6 +139,20 @@ def resolve(text):
                 yield ('場所', p['place_id'], p['display_name'])
 
 
+def classify(text):
+    """'unsupported' / 'parsed_only' / 'resolved' for a pasted link.
+
+    Parsing a URL only proves its shape is recognised; it does not
+    prove the item is in the data. The public site resolves from
+    confirmed data only — a parsed_only link belongs to the review
+    queue, not to a public answer (review P2).
+    """
+    if not parse_url(text):
+        return 'unsupported'
+    return 'resolved' if any(True for _ in resolve(text)) \
+        else 'parsed_only'
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
@@ -148,7 +162,12 @@ def main(argv=None):
     for row in results:
         print(*row, sep='\t')
     if not results:
-        print('見つかりませんでした（未収録か、対応していないリンクです）')
+        state = classify(' '.join(argv))
+        if state == 'unsupported':
+            print('対応していないリンクです')
+        else:
+            print('リンクの形は分かりましたが、未収録でした'
+                  '（確認済みデータに無いため、公開側では解決しません）')
     return 0
 
 

@@ -31,8 +31,20 @@ from registry import read
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '.web-cache' / 'outlinks.csv'
-FIELDS = ['entity_id', 'display_name', 'service', 'kind', 'url',
-          'priority', 'access', 'tier', 'status']
+FIELDS = ['entity_id', 'display_name', 'service', 'kind', 'purpose',
+          'url', 'priority', 'access', 'tier', 'status']
+
+# Purpose is its own axis (review P2): what the link is FOR, apart
+# from how it is reached (kind: direct/search/buy) and what it
+# costs (access: open/free/subscription). The site groups by this:
+# database (Discogs / MusicBrainz / IA / Last.fm / Libre.fm),
+# buy (Bandcamp), listen (streaming searches).
+PURPOSE = {'bandcamp': 'buy', 'internetarchive': 'database',
+           'soundcloud': 'listen', 'youtube': 'listen',
+           'discogs': 'database', 'musicbrainz': 'database',
+           'librefm': 'database', 'deezer': 'listen',
+           'spotify': 'listen', 'applemusic': 'listen',
+           'lastfm': 'database'}
 
 # service -> (priority, access). Open first, closed services kept.
 SERVICE_ORDER = {'bandcamp': (1, 'open'),
@@ -57,7 +69,8 @@ def links_for(entity, bandcamp_pages):
         priority, access = SERVICE_ORDER[service]
         rows.append(dict(entity_id=entity['entity_id'],
                          display_name=name, service=service,
-                         kind=kind, url=url, priority=priority,
+                         kind=kind, purpose=PURPOSE[service],
+                         url=url, priority=priority,
                          access=access, status='unreviewed'))
 
     page = bandcamp_pages.get(entity['entity_id']) or \
