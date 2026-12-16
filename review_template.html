@@ -2,16 +2,18 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音盤発掘室・審査台</title><style>
 :root{color-scheme:light dark;--line:#8887}*{box-sizing:border-box}body{font:15px/1.6 system-ui,sans-serif;margin:0 auto;max-width:1050px;padding:20px}h1{font-size:26px;margin:0}p{margin:6px 0 16px}button,input,select,textarea{font:inherit;padding:8px;min-height:42px}button{cursor:pointer}input,textarea{max-width:100%}a{overflow-wrap:anywhere}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}article{border-top:1px solid var(--line);padding:16px 0}h2{font-size:17px;margin:0}dl{display:grid;grid-template-columns:minmax(90px,160px) minmax(0,1fr);gap:3px 10px;margin:8px 0}dt{opacity:.75}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}textarea{width:100%;min-height:60px}.status{font-size:13px}label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}#query{flex:1;min-width:150px}button[aria-pressed=true]{outline:2px solid currentColor}summary{cursor:pointer;padding:8px 0}#missing{overflow-wrap:anywhere}#pages{margin:16px 0}#notice{min-height:1.6em}
-</style></head><body>
+#compare{margin:12px 0;border:1px solid var(--line);padding:12px}#compare[hidden]{display:none}#compareGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}#compareGrid section{border:1px solid var(--line);padding:10px}#compareGrid h3{font-size:15px;margin:0}#compareGrid dl{grid-template-columns:1fr;gap:2px}#compareGrid dt{font-size:12px}#compareGrid dd{margin-bottom:7px}</style></head><body>
 <h1>審査台</h1><p>未確認の収集候補を比較して、採用候補・却下・保留を記録するローカル専用画面。本表への自動反映はしません。</p>
 <div class="toolbar"><input id="query" type="search" placeholder="名義・タイトル・ID・出典を検索" aria-label="候補を検索"><select id="kind" aria-label="候補の種類"><option value="">全種類</option></select><select id="state" aria-label="審査状態"><option value="">全状態</option><option value="unreviewed" selected>未確認</option><option value="accepted">採用候補</option><option value="rejected">却下</option><option value="held">保留</option></select></div>
 <div class="toolbar"><button id="export">判定をJSONで保存</button><label>判定を読み込む<input type="file" id="import" accept=".json,application/json"></label></div>
 <div id="notice" role="status"></div><div id="summary" role="status"></div><details><summary>まだ生成されていない候補ファイル</summary><div id="missing"></div></details>
+<div class="toolbar"><label>対象グループ <select id="subject"><option value="">すべて</option></select></label><button id="clearSelected">選択解除</button><button id="compareSelected">選択候補を比較</button><span id="selectedCount" role="status"></span></div>
+<section id="compare" hidden><h2>選択した候補の比較</h2><div id="compareGrid"></div><div class="toolbar"><select id="batchState" aria-label="一括判定"><option value="held">保留</option><option value="rejected">却下</option><option value="unreviewed">未確認に戻す</option></select><button id="batchApply">選択候補に適用</button></div><small>採用候補は個別に確認してください。一括操作は比較欄に表示された候補だけを対象にし、既存メモを保持します。</small></section>
 <div id="results"></div><div id="pages" class="toolbar"><button id="prev">前へ</button><span id="page"></span><button id="next">次へ</button></div>
 <script>
 const D=/*PROPOSALS*/;
 const $=id=>document.getElementById(id),storageKey='onban-review-v1',states={unreviewed:'未確認',accepted:'採用候補',rejected:'却下',held:'保留'};
-let decisions=Object.create(null),page=0;
+let decisions=Object.create(null),page=0,selected=new Set();
 const itemIds=new Set(D.items.map(x=>x.id));
 function validDecision(v){return v&&Object.hasOwn(states,v.state)&&typeof v.note==='string'}
 function loadDecisions(values){if(!values||typeof values!=='object'||Array.isArray(values))throw Error('不正な判定データ');for(const [id,v] of Object.entries(values))if(itemIds.has(id)&&validDecision(v))decisions[id]={state:v.state,note:v.note}}
@@ -20,30 +22,71 @@ function save(){try{localStorage.setItem(storageKey,JSON.stringify(decisions));$
 function put(p,t,s=''){const e=document.createElement(t);e.textContent=s;p.append(e);return e}
 function status(item){return decisions[item.id]?.state||'unreviewed'}
 function title(f){return [f.display_name||f.entity_name||f.artist||f.page_name||f.channel,f.candidate_name||f.place_name||f.track_title||f.title||f.service].filter(Boolean).join(' → ')||'名称なし'}
+function subjectKey(item){
+ const f=item.fields
+ const subject=f.subject_id||f.entity_id||f.video_id||f.release_id||f.url||item.id
+ return JSON.stringify([item.kind,f.subject_kind||'',subject])
+}
+function subjectLabel(item){
+ const f=item.fields
+ return item.kind+' / '+(f.display_name||f.entity_name||f.artist||f.page_name||f.title||f.video_id||f.subject_id||item.id)
+}
+function renderComparison(){
+ const root=$('compareGrid');root.replaceChildren()
+ const rows=D.items.filter(x=>selected.has(x.id))
+ $('selectedCount').textContent=rows.length+' 件選択'
+ $('compareSelected').disabled=!rows.length
+ $('clearSelected').disabled=!rows.length
+ $('batchApply').disabled=!rows.length
+ if(!rows.length)$('compare').hidden=true
+ if($('compare').hidden)return
+ for(const item of rows){
+  const box=put(root,'section');put(box,'h3',title(item.fields));put(box,'p',states[status(item)])
+  const dl=put(box,'dl')
+  for(const [key,value] of Object.entries(item.fields)){
+   if(!value)continue
+   put(dl,'dt',key);const dd=put(dl,'dd')
+   if(/^https?:\/\/[^\s]+$/i.test(value)){const link=put(dd,'a',value);link.href=value;link.target='_blank';link.rel='noopener noreferrer'}else dd.textContent=value
+  }
+ }
+}
 function render(){
- const q=$('query').value.normalize('NFKC').toLowerCase(),k=$('kind').value,s=$('state').value;
+ const q=$('query').value.normalize('NFKC').toLowerCase(),k=$('kind').value,s=$('state').value,subject=$('subject').value;
  const counts={};for(const x of D.items)counts[status(x)]=(counts[status(x)]||0)+1;
- const hits=D.items.filter(x=>(!k||x.kind===k)&&(!s||status(x)===s)&&(!q||Object.values(x.fields).join(' ').normalize('NFKC').toLowerCase().includes(q)));
+ const hits=D.items.filter(x=>(!k||x.kind===k)&&(!subject||subjectKey(x)===subject)&&(!s||status(x)===s)&&(!q||Object.values(x.fields).join(' ').normalize('NFKC').toLowerCase().includes(q)));
  const max=Math.max(0,Math.ceil(hits.length/30)-1);page=Math.min(max,page);
  $('summary').textContent=hits.length+' 件表示対象 / 全 '+D.items.length+' 件 · '+Object.keys(states).map(k=>states[k]+' '+(counts[k]||0)).join(' / ');
  $('results').replaceChildren();
  for(const item of hits.slice(page*30,page*30+30)){
   const f=item.fields,p=put($('results'),'article');
+  const sel=put(p,'label'),check=put(sel,'input');check.type='checkbox';check.checked=selected.has(item.id);put(sel,'span','比較に追加');check.onchange=()=>{if(check.checked){if(selected.size>=6){check.checked=false;$('notice').textContent='比較は一度に6件までです。';return}selected.add(item.id)}else selected.delete(item.id);renderComparison()};
   put(p,'div',item.kind+' · '+states[status(item)]).className='status';put(p,'h2',title(f));
   const dl=put(p,'dl');for(const [key,value] of Object.entries(f)){if(!value)continue;put(dl,'dt',key);const dd=put(dl,'dd');if(/^https?:\/\/[^\s]+$/i.test(value)){const a=put(dd,'a',value);a.href=value;a.target='_blank';a.rel='noopener noreferrer'}else dd.textContent=value}
   const note=put(p,'textarea');note.placeholder='審査理由・出典の補足';note.setAttribute('aria-label','審査メモ');note.value=decisions[item.id]?.note||'';
   note.oninput=()=>{decisions[item.id]={state:status(item),note:note.value};save()};
   const actions=put(p,'div');actions.className='toolbar';
   for(const [key,label] of Object.entries(states)){
-   const b=put(actions,'button',label);b.setAttribute('aria-pressed',String(status(item)===key));b.onclick=()=>{decisions[item.id]={state:key,note:note.value};save();render()};
+   const b=put(actions,'button',label);b.setAttribute('aria-pressed',String(status(item)===key));b.onclick=()=>{decisions[item.id]={state:key,note:note.value};save();selected.delete(item.id);render()};
   }
  }
  if(!hits.length)put($('results'),'p','一致する候補はありません。');
  $('page').textContent=(page+1)+' / '+(max+1);$('prev').disabled=page===0;$('next').disabled=page===max;
+ renderComparison();
 }
 for(const k of new Set(D.items.map(x=>x.kind)))$('kind').add(new Option(k,k));
 $('missing').textContent=D.missing.join('、')||'なし';
-for(const id of ['query','kind','state'])$(id).oninput=()=>{page=0;render()};
+const subjects=new Map();for(const item of D.items){const key=subjectKey(item);if(!subjects.has(key))subjects.set(key,{label:subjectLabel(item),count:0});subjects.get(key).count++}
+for(const [key,v] of [...subjects].filter(([,v])=>v.count>1).sort((a,b)=>a[1].label.localeCompare(b[1].label,'ja')))$('subject').add(new Option(v.label+' ('+v.count+')',key))
+for(const id of ['query','kind','state','subject'])$(id).oninput=()=>{page=0;selected.clear();$('compare').hidden=true;render()};
+$('clearSelected').onclick=()=>{selected.clear();render()};
+$('compareSelected').onclick=()=>{$('compare').hidden=false;renderComparison()};
+$('batchApply').onclick=()=>{
+ if($('compare').hidden||!selected.size)return
+ const next=$('batchState').value
+ if(!['held','rejected','unreviewed'].includes(next))return
+ for(const id of selected)decisions[id]={state:next,note:decisions[id]?.note||''}
+ selected.clear();save();render()
+};
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
 $('export').onclick=()=>{const records=D.items.filter(x=>Object.hasOwn(decisions,x.id)).map(x=>({...x,decision:decisions[x.id]}));const blob=new Blob([JSON.stringify({version:1,decisions,records},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='onban-review-decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('import').onchange=async()=>{try{const file=$('import').files[0];if(!file)return;const data=JSON.parse(await file.text());if(data.version!==1)throw Error('未対応の形式');loadDecisions(data.decisions);save();render()}catch(e){$('notice').textContent='読み込み失敗: '+e.message}finally{$('import').value=''}};
