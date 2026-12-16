@@ -1,0 +1,32 @@
+name: Artist candidate review
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ui/search-continuity']
+    paths: ['.github/workflows/artist-match.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Match public MusicBrainz snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://data.metabrainz.org/pub/musicbrainz/data/json-dumps
+          date=$(curl -fsSL --retry 2 "$base/LATEST" | tr -d '[:space:]')
+          [[ "$date" =~ ^[0-9]{8}-[0-9]{6}$ ]]
+          echo "$base/$date/artist.tar.xz" > source.txt
+          curl -fsSL --retry 2 -o artist.tar.xz "$base/$date/artist.tar.xz"
+          tar -xJOf artist.tar.xz mbdump/artist | python3 match_artists.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artist-candidates
+          path: |
+            matches.csv
+            source.txt
