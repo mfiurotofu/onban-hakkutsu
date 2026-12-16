@@ -1,0 +1,50 @@
+import unittest
+
+import classify_videos as cv
+
+
+class ClassifyTests(unittest.TestCase):
+    def verdict(self, title, duration=''):
+        return cv.classify(title, duration)
+
+    def test_stream_archive_is_exclude_candidate(self):
+        v, r = self.verdict('ライブ配信 アーカイブ', 7200)
+        self.assertEqual(v, 'exclude_candidate')
+        self.assertTrue(any(x.startswith('stream:') for x in r))
+
+    def test_plain_live_concert_is_music(self):
+        v, _ = self.verdict('8½ – LIVE 1985-1987', 3000)
+        self.assertEqual(v, 'keep')
+        v, _ = self.verdict('某バンド ライブ音源 1982', 2400)
+        self.assertEqual(v, 'keep')
+
+    def test_dj_always_kept_even_streamed(self):
+        v, r = self.verdict('DJ Old Rat — live stream set', 5400)
+        self.assertEqual(v, 'keep')
+        self.assertEqual(r, ['dj'])
+        v, _ = self.verdict(
+            '[1993] Takeharu Kunimoto – Special Back-Track For D.J. '
+            '(House/New Jack Swing) [Full Remix EP]', 2303)
+        self.assertEqual(v, 'keep')
+
+    def test_interview_and_game_commentary_excluded(self):
+        self.assertEqual(self.verdict('作曲家インタビュー')[0],
+                         'exclude_candidate')
+        self.assertEqual(self.verdict('レトロゲーム実況 その3')[0],
+                         'exclude_candidate')
+
+    def test_talk_words_are_review_not_exclude(self):
+        self.assertEqual(self.verdict('深夜の雑談と音楽')[0], 'review')
+        self.assertEqual(self.verdict('某ポッドキャスト 第12回')[0], 'review')
+
+    def test_duration_only_is_review(self):
+        self.assertEqual(self.verdict('無題の音源', 5 * 3600)[0], 'review')
+        self.assertEqual(self.verdict('Full Album 10 hours', 10 * 3600)[0], 'keep')
+        self.assertEqual(self.verdict('断片', 12)[0], 'review')
+
+    def test_normal_track_is_keep(self):
+        self.assertEqual(self.verdict('或る名義 – 或る曲 [1987]', 213)[0], 'keep')
+
+
+if __name__ == '__main__':
+    unittest.main()

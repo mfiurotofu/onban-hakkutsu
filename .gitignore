@@ -4,3 +4,4 @@ __pycache__/
 /reports/
 /.weekly/
 .ext-cache/
+.filter-cache/
