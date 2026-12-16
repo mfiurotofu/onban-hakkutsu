@@ -13,6 +13,12 @@ const check=(condition,t)=>{if(!condition)throw Error(t)}
 const fit=()=>check(document.body.scrollWidth<=innerWidth+1,'horizontal overflow')
 fit()
 check(document.querySelector('#list').getBoundingClientRect().top < (innerWidth<=700 ? 360 : 530),'results below fold')
+for(const record of document.querySelectorAll('.record')){
+ const title=record.querySelector('.title')
+ const meta=record.querySelector('.meta')
+ check(title.getBoundingClientRect().bottom<=meta.getBoundingClientRect().top,'title before context')
+ check(title.offsetHeight>=44,'title touch height')
+}
 const q=$('q')
 const first=$('list').firstElementChild
 q.dispatchEvent(new CompositionEvent('compositionstart'))

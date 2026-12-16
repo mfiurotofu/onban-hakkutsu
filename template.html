@@ -66,11 +66,12 @@ h2{font-size:21px;letter-spacing:.04em}
 .record{display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:16px;padding:19px 0;border-bottom:1px solid var(--line);align-items:start}
 .disc{width:52px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--paper) 0 4%,var(--label) 5% 32%,#142622 33% 38%,transparent 39%),repeating-radial-gradient(circle,#20342f 0 1px,#41514a 1.5px 2px,#1a302b 2px 3px);display:grid;place-items:center;margin-top:3px}
 .meta{flex-wrap:wrap;gap:4px 11px;line-height:1.45}
-.record .title{text-wrap:balance}
+.record .title{text-wrap:pretty;min-height:44px;line-height:1.48}
+.meta .credit{display:inline-block;max-width:100%;vertical-align:top;overflow-wrap:anywhere}
 .meta .note{display:block;text-wrap:pretty}
 .meta b{font:700 12px var(--mono);color:var(--red);letter-spacing:.02em}
-.record .title{display:block;font-size:18px;font-weight:680;line-height:1.48;padding:5px 0;text-decoration:none;color:var(--ink)}
-.record .title:after{content:' ↗';font-size:15px;color:var(--red)}
+.record .title{display:block;font-size:18px;font-weight:680;padding:8px 0;text-decoration:none;color:var(--ink)}
+.record .title:after{content:'\00a0↗';font-size:15px;color:var(--red)}
 .record .title:hover{text-decoration:underline}
 .save{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--pine)}
 .save[aria-pressed=true]{color:var(--white);background:var(--pine)}
@@ -434,21 +435,32 @@ function filter(free=loose){
 }
 function medium(t){return t.match(/cassette|\btape\b|\bDIY\b|self[- ]released|private press|カセット|自主制作/i)?.[0]}
 function idsForRow(row){return row[7]}
+function renderMetadata(parent,source,archive,description){
+ const meta=put(parent,'div')
+ meta.className='meta'
+ put(meta,'b',source)
+ if(!archive){
+  put(meta,'span',description.replaceAll('|',' / ')).dir='auto'
+  return
+ }
+ const info=put(meta,'span')
+ put(info,'span',archive.relation+' · ')
+ archive.subjects.split('|').forEach((name,index)=>{
+  if(index)put(info,'span',' / ')
+  const credit=put(info,'bdi',name)
+  credit.className='credit'
+ })
+ if(archive.note)put(info,'span',archive.note).className='note'
+}
 function more(){
  for(let row of hits.slice(pos,pos+25)){
   let [src,t,u,desc,c,b,id]=row
   const outer=put($('list'),'article');outer.className='record'
   let disc=put(outer,'div');disc.className='disc'
   disc.style.setProperty('--label',c?'#e65b32':id||src==='Internet Archive'?'#e4b344':'#6fb1a3')
-  let el=put(outer,'div'),meta=put(el,'div');meta.className='meta'
-  put(meta,'b',src)
-  const archive=archiveByUrl.get(u)
-  if(archive){
-   const info=put(meta,'span')
-   put(info,'span',archive.relation+' · '+archive.subjects.replaceAll('|',' / ')+' ')
-   if(archive.note)put(info,'span',archive.note).className='note'
-  }else put(meta,'span',(c?desc:desc.split('　')[0]).replaceAll('|',' / '))
+  let el=put(outer,'div')
   const title=a(el,t,u);title.className='title';title.dir='auto'
+  renderMetadata(el,src,archiveByUrl.get(u),c?desc:desc.split('　')[0])
   if(!c&&desc.includes('　'))put(el,'small',desc.slice(desc.indexOf('　')+1))
   const save=btn(outer,'',()=>toggleSave(save,row));save.className='save';saveLabel(save,row)
   if(mode==='dig'){
