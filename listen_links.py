@@ -32,7 +32,7 @@ from registry import read
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '.web-cache' / 'outlinks.csv'
 FIELDS = ['entity_id', 'display_name', 'service', 'kind', 'url',
-          'priority', 'access', 'status']
+          'priority', 'access', 'tier', 'status']
 
 # service -> (priority, access). Open first, closed services kept.
 SERVICE_ORDER = {'bandcamp': (1, 'open'),
@@ -83,7 +83,19 @@ def links_for(entity, bandcamp_pages):
     add('applemusic', 'search',
         f'https://music.apple.com/jp/search?term={q}')
     add('lastfm', 'search', f'https://www.last.fm/music/{q}')
-    return sorted(rows, key=lambda r: r['priority'])
+    rows = sorted(rows, key=lambda r: r['priority'])
+    # Display tiers, so the page is not a wall of links: Bandcamp
+    # and Internet Archive are always primary; the third primary
+    # slot goes to a direct ID link when one exists, else to the
+    # next service by priority. Everything else sits behind one
+    # "more ways to listen" tap — convenience loses nothing,
+    # Spotify stays one tap away, just not on the front row.
+    direct = next((r for r in rows if r['kind'] == 'direct'), None)
+    primary_ids = {id(rows[0]), id(rows[1])}
+    primary_ids.add(id(direct) if direct else id(rows[2]))
+    for row in rows:
+        row['tier'] = 'primary' if id(row) in primary_ids else 'more'
+    return rows
 
 
 def bandcamp_pages():

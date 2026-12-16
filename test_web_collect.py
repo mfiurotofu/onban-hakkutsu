@@ -71,6 +71,18 @@ class ListenLinksTests(unittest.TestCase):
         self.assertEqual(libre['access'], 'open')
         self.assertEqual(libre['url'], 'https://libre.fm/music/Cassiber')
 
+    def test_tiers(self):
+        e = {'entity_id': 'e1', 'display_name': 'Cassiber',
+             'discogs_id': '123', 'mbid': ''}
+        rows = ll.links_for(e, {})
+        primary = [r['service'] for r in rows if r['tier'] == 'primary']
+        self.assertEqual(len(primary), 3)
+        self.assertIn('bandcamp', primary)
+        self.assertIn('internetarchive', primary)
+        self.assertIn('discogs', primary)
+        spotify = next(r for r in rows if r['service'] == 'spotify')
+        self.assertEqual(spotify['tier'], 'more')
+
 
 if __name__ == '__main__':
     unittest.main()
