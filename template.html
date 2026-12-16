@@ -38,11 +38,11 @@
 <div id="nameCount" role="status"></div><div id="seeds"></div></section></details>
 <button id="all">条件を解除</button></div>
 <div id="applied"></div><div id="hint" role="status"></div>
-<section id="wander" aria-label="偶然の発掘"><h3>棚をめくる</h3>
+<details id="wander" aria-label="偶然の発掘"><summary>棚をめくる</summary>
 <div id="wanderControls"><select id="drawMethod" aria-label="抽選方法"><option value="item">資料を等確率で引く</option><option value="shelf">投稿者・資料元を等確率で引く</option></select><button id="wanderDraw" type="button">一枚引く</button><button id="wanderReset" type="button">抽選をリセット</button></div>
 <small>現在の条件の中だけで抽選。好みや閲覧履歴から選びません。同じ抽選中は重複なし。</small>
 <div id="wanderPick" aria-live="polite"></div><details id="shelfBrowser"><summary>現在の棚の内訳</summary><div id="shelfIndex"></div></details>
-</section>
+</details>
 <div id="columns"><div id="side" hidden>
 <div id="trail"></div><div id="root"></div><div id="archiveContext"></div><nav id="nodeContents" aria-label="この名義の目次"></nav>
 <details id="readPanel"><summary id="readTitle">読み物</summary><div id="reading"></div><div id="relatedDocuments"></div></details>
@@ -141,7 +141,7 @@ function refreshSaved(row){
  target?.focus()
 }
 const fields=['q','nameQuery','nameType','area','ch','src','metric','limit','limitMode','era','kind','medium','genre','placeFilter','order','drawMethod']
-const panels=['filters','entry','readPanel','graphPanel','out','shelfBrowser','pathPanel','placePanel']
+const panels=['filters','entry','readPanel','graphPanel','out','shelfBrowser','pathPanel','placePanel','wander']
 function snapshot(){
  return {directoryLimit,directoryY:$('seeds').scrollTop,expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
 }
@@ -572,13 +572,15 @@ function renderMetadata(parent,source,archive,description){
  })
  if(archive.note)put(info,'span',archive.note).className='note'
 }
-const printIds=new Map(items.map((row,i)=>[row,i%5]))
+// Decorative catalogue marks, not album jackets. Stable across reordering and imports.
+function printMark(url){let hash=0;for(const c of url)hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;return hash%5}
+const printIds=new Map(items.map(row=>[row,printMark(row[2])]))
 function more(){
  for(let row of hits.slice(pos,pos+25)){
   let [src,t,u,desc,c,b,id]=row
   const outer=put($('list'),'article');outer.className='record'
   let disc=put(outer,'div');disc.className='disc'
-  disc.setAttribute('aria-hidden','true')
+  disc.setAttribute('aria-hidden','true');disc.title='索引用の抽象図形（実物のジャケットではありません）'
   disc.className+=' motif'+(printIds.get(row))
   let el=put(outer,'div')
   const title=a(el,t,u);title.className='title';title.dir='auto'
