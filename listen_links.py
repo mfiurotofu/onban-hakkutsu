@@ -13,11 +13,18 @@ where the work can be heard on subscription services or bought:
 Output is .web-cache/outlinks.csv with status=unreviewed, like the
 other tools: the site build should only render links a human has
 let through, because a name search can land on a namesake.
+
+Ordering policy (project lead, 2026-12-17): open sites first —
+Bandcamp and the Internet Archive before the subscription
+services — while still listing the closed services, because
+readers' needs differ. Each row carries `priority` (lower first)
+and `access` (open / free / subscription) so the site can sort
+and label without re-deciding the policy.
 """
 import csv
 import sys
 from pathlib import Path
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from registry import read
@@ -25,7 +32,18 @@ from registry import read
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '.web-cache' / 'outlinks.csv'
 FIELDS = ['entity_id', 'display_name', 'service', 'kind', 'url',
-          'status']
+          'priority', 'access', 'status']
+
+# service -> (priority, access). Open first, closed services kept.
+SERVICE_ORDER = {'bandcamp': (1, 'open'),
+                 'internetarchive': (2, 'open'),
+                 'soundcloud': (3, 'free'),
+                 'youtube': (4, 'free'),
+                 'discogs': (5, 'open'),
+                 'musicbrainz': (6, 'open'),
+                 'deezer': (7, 'subscription'),
+                 'spotify': (8, 'subscription'),
+                 'applemusic': (9, 'subscription')}
 
 
 def links_for(entity, bandcamp_pages):
@@ -34,29 +52,34 @@ def links_for(entity, bandcamp_pages):
     rows = []
 
     def add(service, kind, url):
+        priority, access = SERVICE_ORDER[service]
         rows.append(dict(entity_id=entity['entity_id'],
                          display_name=name, service=service,
-                         kind=kind, url=url, status='unreviewed'))
+                         kind=kind, url=url, priority=priority,
+                         access=access, status='unreviewed'))
 
-    if entity['discogs_id']:
-        add('discogs', 'direct',
-            f"https://www.discogs.com/artist/{entity['discogs_id']}")
-    if entity['mbid']:
-        add('musicbrainz', 'direct',
-            f"https://musicbrainz.org/artist/{entity['mbid']}")
     page = bandcamp_pages.get(entity['entity_id']) or \
         bandcamp_pages.get(name)
     if page:
         add('bandcamp', 'buy', page)
     else:
         add('bandcamp', 'search', f'https://bandcamp.com/search?q={q}')
-    add('spotify', 'search', f'https://open.spotify.com/search/{q}')
+    add('internetarchive', 'search',
+        'https://archive.org/search?' + urlencode({'query': name}))
+    add('soundcloud', 'search', f'https://soundcloud.com/search?q={q}')
     add('youtube', 'search',
         f'https://www.youtube.com/results?search_query={q}')
-    add('soundcloud', 'search', f'https://soundcloud.com/search?q={q}')
+    if entity['discogs_id']:
+        add('discogs', 'direct',
+            f"https://www.discogs.com/artist/{entity['discogs_id']}")
+    if entity['mbid']:
+        add('musicbrainz', 'direct',
+            f"https://musicbrainz.org/artist/{entity['mbid']}")
+    add('deezer', 'search', f'https://www.deezer.com/search/{q}')
+    add('spotify', 'search', f'https://open.spotify.com/search/{q}')
     add('applemusic', 'search',
         f'https://music.apple.com/jp/search?term={q}')
-    return rows
+    return sorted(rows, key=lambda r: r['priority'])
 
 
 def bandcamp_pages():

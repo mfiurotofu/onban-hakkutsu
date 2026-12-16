@@ -44,6 +44,20 @@ class ListenLinksTests(unittest.TestCase):
         self.assertIn(('bandcamp', 'buy'),
                       {(r['service'], r['kind']) for r in rows})
 
+    def test_open_first_ordering(self):
+        e = {'entity_id': 'e1', 'display_name': 'Cassiber',
+             'discogs_id': '123', 'mbid': 'abc'}
+        rows = ll.links_for(e, {})
+        services = [r['service'] for r in rows]
+        self.assertEqual(services[0], 'bandcamp')
+        self.assertLess(services.index('internetarchive'),
+                        services.index('spotify'))
+        self.assertLess(services.index('soundcloud'),
+                        services.index('applemusic'))
+        self.assertEqual(rows[0]['access'], 'open')
+        spotify = next(r for r in rows if r['service'] == 'spotify')
+        self.assertEqual(spotify['access'], 'subscription')
+
 
 if __name__ == '__main__':
     unittest.main()
