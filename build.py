@@ -58,6 +58,7 @@ def catalog():
 
 if __name__=='__main__':
     html=Path(__file__).with_name('template.html').read_text(encoding='utf8')
+    html=html.replace('/*ARCHIVE_STYLE*/',Path(__file__).with_name('archive.css').read_text(encoding='utf8'))
     html=html.replace('/*OUTBOUND_MODULE*/',Path(__file__).with_name('outbound.js').read_text(encoding='utf8'))
     html=html.replace('/*EXPLORATION_MODULE*/',Path(__file__).with_name('exploration.js').read_text(encoding='utf8'))
     html=html.replace('/*ARCHIVE_MODULE*/',Path(__file__).with_name('archive.js').read_text(encoding='utf8'))

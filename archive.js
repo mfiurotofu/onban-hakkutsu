@@ -32,3 +32,8 @@ function archiveContext(id,data,items){
  const relations=archiveBranches(id,data.entity_links)
  return {counts:[['音源・作品資料',media.length,'results'],['文献・読み物',docs.length,'readPanel'],['関連名義・作品',relations.length,'graphPanel']]}
 }
+
+// Fixed, deterministic radial positions; no centrality or popularity ranking.
+function networkPositions(count){
+ return Array.from({length:count},(_,i)=>{const a=2*Math.PI*i/count-Math.PI/2;return {x:320+240*Math.cos(a),y:195+156*Math.sin(a)}})
+}

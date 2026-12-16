@@ -149,5 +149,8 @@ assert.deepEqual(sharedArchiveDocuments('a',[{entity_id:'a',url:'u',title:'Book'
 openNode('ent-0001')
 assert($('relationMap').children.length>0)
 assert($('archiveContext').children.length>0)
+assert.equal(networkPositions(0).length,0)
+assert.equal(networkPositions(12).length,12)
+assert(networkPositions(12).every(p=>p.x>=66&&p.x<=574&&p.y>=17&&p.y<=373))
 console.log('UI logic OK')
 `)
