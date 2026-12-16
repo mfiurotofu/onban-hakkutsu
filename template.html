@@ -479,6 +479,55 @@ function metricChange(){
  filter()
 }
 $('metric').onchange=metricChange
+// URL lookup is local only: pasted links are never fetched.
+function parseCatalogueURL(input){
+ const raw=input.trim(),id=/^[A-Za-z0-9_-]{11}$/
+ if(id.test(raw)&&D.rows.some(r=>r[0]===raw))return {service:'youtube',key:raw}
+ const candidate=raw.match(/^https?:\/\/[^\s<>"']+$/i)?.[0]
+ if(!candidate)return null
+ let u;try{u=new URL(candidate)}catch{return {service:'unsupported'}}
+ if(u.username||u.password||u.port)return {service:'unsupported'}
+ const host=u.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\./,'')
+ const path=u.pathname.replace(/\/+$/,'')
+ let m,key
+ if(['youtu.be','youtube.com','music.youtube.com','youtube-nocookie.com'].includes(host)){
+  key=host==='youtu.be'?path.slice(1):path==='/watch'?u.searchParams.get('v'):path.match(/^\/(?:shorts|live|embed)\/([^/]+)$/)?.[1]
+  if(id.test(key||''))return {service:'youtube',key}
+ }else if(host==='archive.org'){
+  m=path.match(/^\/details\/([A-Za-z0-9_.-]+)(?:\/.*)?$/)
+  if(m)return {service:'archive',key:m[1]}
+ }else if(host==='discogs.com'){
+  m=path.match(/^\/(?:[a-z]{2}\/)?(artist|release)\/(\d+)(?:-[^/]+)?$/)
+  if(m)return {service:'discogs',kind:m[1],key:m[2]}
+ }else if(host==='musicbrainz.org'){
+  m=path.match(/^\/(artist|release-group)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i)
+  if(m)return {service:'musicbrainz',kind:m[1].toLowerCase(),key:m[2].toLowerCase()}
+ }else if(host==='wikidata.org'){
+  m=path.match(/^\/(?:wiki|entity)\/(Q\d+)$/i)
+  if(m)return {service:'wikidata',key:m[1].toUpperCase()}
+ }
+ return {service:'unsupported'}
+}
+function lookupCatalogueURL(input){
+ const query=parseCatalogueURL(input)
+ if(!query)return null
+ const {service,kind,key}=query
+ const entityMatches=D.entities.filter(e=>
+  service==='discogs'&&kind==='artist'&&e.discogs_id===key||
+  service==='musicbrainz'&&kind==='artist'&&e.mbid===key||
+  service==='wikidata'&&e.wikidata_id===key)
+ const urls=new Set()
+ if(service==='youtube')urls.add('https://youtu.be/'+key)
+ if(service==='archive')urls.add('https://archive.org/details/'+key)
+ if(service==='musicbrainz'&&kind==='release-group')urls.add('https://musicbrainz.org/release-group/'+key)
+ if(service==='discogs'&&kind==='release'){
+  for(const [id,ref] of Object.entries(D.refs)){
+   const parsed=parseCatalogueURL(ref[0]||'')
+   if(parsed?.service==='discogs'&&parsed.kind===kind&&parsed.key===key)urls.add('https://youtu.be/'+id)
+  }
+ }
+ return {matching:items.filter(row=>urls.has(row[2])),entityMatches,unsupported:service==='unsupported'}
+}
 let loose=false
 function readCriteria(free){
  return {
@@ -491,9 +540,10 @@ function readCriteria(free){
 // The catalog is fixed for the lifetime of this offline file. No DOM reads here.
 function searchCatalog(criteria,saved){
  const {mode,current,free,q,area:b,channel:c,source,metric,tape,limitMode,limit}=criteria
- const tokens=words(q),same=q?exact(q):[]
+ const urlResult=!current&&q?lookupCatalogueURL(q):null
+ const tokens=words(q),same=q&&!urlResult?exact(q):[]
  const suggest=q&&!current&&mode==='explore'
- const candidates=!suggest?[]:same.length?same:D.entities.filter(e=>
+ const candidates=!suggest?[]:urlResult?urlResult.entityMatches:same.length?same:D.entities.filter(e=>
   tokens.every(t=>e.labels.some(x=>has(words(x).join(' ')+' '+norm(x),t))))
  const ambiguous=!!suggest&&same.length>1&&!free
  let groups=same.length===1?[same[0].labels.map(norm)]:tokens.map(t=>{const m=exact(t);return m.length===1?m[0].labels.map(norm):[t]})
@@ -501,7 +551,7 @@ function searchCatalog(criteria,saved){
   const [src,t,u,desc,ch,area,id,ids,text]=row
   if(mode==='saved'&&!saved.has(u))return false
   if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
-  if(current?!ids.includes(current):!groups.every(g=>g.some(k=>has(text,k))))return false
+  if(current?!ids.includes(current):urlResult?!urlResult.matching.includes(row)&&!ids.some(id=>urlResult.entityMatches.some(e=>e.entity_id===id)):!groups.every(g=>g.some(k=>has(text,k))))return false
   if(mode!=='dig')return true
   if(metric==='ratings'){if(src!=='MusicBrainz')return false}
   else if(!ch||tape&&!medium(t))return false
@@ -510,7 +560,7 @@ function searchCatalog(criteria,saved){
   return limitMode==='missing'?!m:m&&m[0]<=limit
  })
  if(mode==='dig')hits.sort((a,b)=>(observation(a,metric)?.[0]??Infinity)-(observation(b,metric)?.[0]??Infinity))
- return {hits,ambiguous,candidates:candidates.slice(0,12)}
+ return {hits,ambiguous,candidates:candidates.slice(0,12),urlResult}
 }
 function filter(free=loose){
  loose=free
@@ -519,7 +569,7 @@ function filter(free=loose){
  const {q,area:b,channel:c,source}=criteria
  const result=searchCatalog(criteria,bookmarks)
  hits=result.hits
- const {ambiguous,candidates}=result
+ const {ambiguous,candidates,urlResult}=result
  $('limit').disabled=criteria.limitMode==='missing'
  const s=$('suggest')
  s.replaceChildren()
@@ -535,7 +585,7 @@ function filter(free=loose){
  $('empty').hidden=hits.length>0;$('empty').replaceChildren()
  if(!hits.length){
   const blank=mode==='saved'&&!bookmarks.size
-  put($('empty'),'p',blank?'曲名の右にあるしおりを押すと、ここで読み返せます。':ambiguous?'同じ表記の名義があります。上の候補から選んでください。':current?'この名義に直接紐付いた資料はありません。':'該当する資料がありません。')
+  put($('empty'),'p',blank?'曲名の右にあるしおりを押すと、ここで読み返せます。':ambiguous?'同じ表記の名義があります。上の候補から選んでください。':current?'この名義に直接紐付いた資料はありません。':urlResult?.unsupported?'この形式のURLは公開台帳でまだ逆引きできません。':urlResult&&candidates.length?'上の名義候補から選択できます。':urlResult?'対応形式ですが、現在の台帳・絞り込み条件に一致する資料がありません。':'該当する資料がありません。')
   if(blank)btn($('empty'),'音盤検索へ',()=>switchTab('explore'))
   else if(!ambiguous)btn($('empty'),current?'原題・説明を検索':'条件を解除',()=>{if(current){current='';trail=[];side('');filter(true)}else reset()})
  }
