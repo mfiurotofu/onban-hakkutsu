@@ -240,6 +240,7 @@ nav button:hover{background:#30304a}
 <section id="atlas" hidden><h2>世界地図</h2>
 <label>記録年 <select id="era"><option value="">全年代</option></select></label>
 <label>関係 <select id="kind"><option value="">すべて</option></select></label>
+<label>場所 <select id="placeFilter"><option value="">すべて</option></select></label>
 <div id="chart"><img id="land" width="1440" height="720" style="height:auto" alt="音楽の場所。番号と詳細は下の一覧に対応"></div>
 <small>正距円筒図法・陸地 Natural Earth（QGIS経由）／都市代表点 GeoNames · CC BY 4.0。座標未照合の資料は一覧のみ。記録年から活動期間や発売国は推定しません。</small>
 <div id="locations"></div></section>
@@ -526,7 +527,8 @@ function lookupCatalogueURL(input){
    if(parsed?.service==='discogs'&&parsed.kind===kind&&parsed.key===key)urls.add('https://youtu.be/'+id)
   }
  }
- return {matching:items.filter(row=>urls.has(row[2])),entityMatches,unsupported:service==='unsupported'}
+ const placeMatches=service==='wikidata'?D.places.filter(p=>p.wikidata_id===key):[]
+ return {matching:items.filter(row=>urls.has(row[2])),entityMatches,placeMatches,unsupported:service==='unsupported'}
 }
 let loose=false
 function readCriteria(free){
@@ -574,6 +576,7 @@ function filter(free=loose){
  const s=$('suggest')
  s.replaceChildren()
  for(let e of candidates)btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
+ for(const p of urlResult?.placeMatches||[])btn(s,p.display_name+'（場所）',()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw();$('locations').scrollIntoView({block:'start'})})
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source?'検索結果':'全資料'
  $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':' · 台帳掲載'):'')
@@ -585,7 +588,7 @@ function filter(free=loose){
  $('empty').hidden=hits.length>0;$('empty').replaceChildren()
  if(!hits.length){
   const blank=mode==='saved'&&!bookmarks.size
-  put($('empty'),'p',blank?'曲名の右にあるしおりを押すと、ここで読み返せます。':ambiguous?'同じ表記の名義があります。上の候補から選んでください。':current?'この名義に直接紐付いた資料はありません。':urlResult?.unsupported?'この形式のURLは公開台帳でまだ逆引きできません。':urlResult&&candidates.length?'上の名義候補から選択できます。':urlResult?'対応形式ですが、現在の台帳・絞り込み条件に一致する資料がありません。':'該当する資料がありません。')
+  put($('empty'),'p',blank?'曲名の右にあるしおりを押すと、ここで読み返せます。':ambiguous?'同じ表記の名義があります。上の候補から選んでください。':current?'この名義に直接紐付いた資料はありません。':urlResult?.unsupported?'この形式のURLは公開台帳でまだ逆引きできません。':urlResult&&(candidates.length||urlResult.placeMatches.length)?'上の名義・場所候補から選択できます。':urlResult?'対応形式ですが、現在の台帳・絞り込み条件に一致する資料がありません。':'該当する資料がありません。')
   if(blank)btn($('empty'),'音盤検索へ',()=>switchTab('explore'))
   else if(!ambiguous)btn($('empty'),current?'原題・説明を検索':'条件を解除',()=>{if(current){current='';trail=[];side('');filter(true)}else reset()})
  }
@@ -638,32 +641,43 @@ function more(){
  }
  pos+=25;$('more').hidden=pos>=hits.length;$('top').hidden=hits.length<7
 }
-const geo=[...D.entity_places,...D.work_places],kinds={active:'活動',born:'出生',recorded_at:'録音'}
+const geo=[...D.entity_places,...D.work_places],kinds={active:'活動',born:'出生',formed:'結成',residence:'居住',raised:'生育',based:'拠点',recorded_at:'録音',mixed_at:'ミックス'}
 const places=new Map(D.places.map(p=>[p.place_id,p]))
-const decade=x=>x.period_label.slice(0,3)+'0年代'
-options('era',geo.map(decade));options('kind',geo.map(x=>kinds[x.place_relation]))
+const decade=x=>/^\d{4}/.test(x.period_label||'')?x.period_label.slice(0,3)+'0年代':'年代不明'
+const relationLabel=x=>kinds[x.place_relation]||x.place_relation||'関係不明'
+options('era',geo.map(decade));options('kind',geo.map(relationLabel))
+for(const p of D.places.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,'ja'))) $('placeFilter').add(new Option(p.display_name,p.place_id))
+function inPlace(p,selected){
+ const seen=new Set()
+ while(p&&!seen.has(p.place_id)){
+  if(p.place_id===selected)return true
+  seen.add(p.place_id);p=places.get(p.parent_place_id)
+ }
+ return false
+}
 $('land').src='data:image/png;base64,'+D.land
 function draw(){
  let chart=$('chart');chart.replaceChildren($('land'));$('locations').replaceChildren()
  let i=0
  for(let x of geo){
-  let kind=kinds[x.place_relation]
-  if($('era').value&&decade(x)!==$('era').value||$('kind').value&&kind!==$('kind').value)continue
-  let p=places.get(x.place_id),id=x.entity_id||x.work_id,el=put($('locations'),'article')
-  let title=p.display_name+' · '+places.get(p.parent_place_id).display_name
+  let kind=relationLabel(x),p=places.get(x.place_id)
+  if(!p||$('era').value&&decade(x)!==$('era').value||$('kind').value&&kind!==$('kind').value||$('placeFilter').value&&!inPlace(p,$('placeFilter').value))continue
+  let id=x.entity_id||x.work_id,el=put($('locations'),'article')
+  let title=[p.display_name,places.get(p.parent_place_id)?.display_name].filter(Boolean).join(' · ')
   let located=p.lat!==''&&p.lon!==''&&p.precision!=='unknown'
   if(located){
    let pin=btn(chart,String(++i),()=>{el.scrollIntoView({block:'center'});el.focus()})
    pin.title=title+' · '+label(id);pin.style.left=(180+Number(p.lon))/3.6+'%';pin.style.top=(90-Number(p.lat))/1.8+'%'
   }
-  el.tabIndex=-1;put(el,'b',(located?i+'　':'未測位　')+title);put(el,'div',kind+' · '+x.period_label+' · '+({city:'都市',venue:'会場',country:'国',region:'地域'}[p.precision]||'精度不明'))
+  el.tabIndex=-1;put(el,'b',(located?i+'　':'未測位　')+title);put(el,'div',kind+' · '+(x.period_label||'時期不明')+' · '+({city:'都市',venue:'会場',country:'国',region:'地域'}[p.precision]||'精度不明'))
   btn(el,label(id),()=>openNode(id));a(el,'出典',x.source_url)
-  if(located)a(el,'座標','https://www.geonames.org/'+p.geonames_id)
-  put(el,'div',x.place_id==='plc-0001'?'1966年に活動を確認。開始年と終了年は不明。':x.note);if(x.work_id)put(el,'small','発売国 · '+(D.releases.find(r=>r.release_group_id===id)?.release_country||'未照合'))
+  if(located&&p.geonames_id)a(el,'座標出典','https://www.geonames.org/'+p.geonames_id)
+  if(located&&p.wikidata_id)a(el,'Wikidata','https://www.wikidata.org/wiki/'+p.wikidata_id)
+  if(x.note)put(el,'div',x.note);if(x.work_id)put(el,'small','発売国 · '+(D.releases.find(r=>r.release_group_id===id)?.release_country||'未照合'))
  }
  if(!$('locations').children.length)put($('locations'),'p','条件に合う資料はありません')
 }
-$('era').onchange=$('kind').onchange=draw;draw()
+$('era').onchange=$('kind').onchange=$('placeFilter').onchange=draw;draw()
 let directoryLimit=80
 const directory=D.entities.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,'ja'))
 function renderDirectory(limit=80){
