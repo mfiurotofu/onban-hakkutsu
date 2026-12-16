@@ -12,8 +12,6 @@ header{padding:26px 0}
 .mark{gap:16px}
 h1,h2,p{margin:0}
 h1{font:900 36px/1.25 "Yu Mincho",serif;letter-spacing:.08em}
-.kicker{font:700 11px/1.6 var(--mono);letter-spacing:.2em;color:var(--red)}
-#stats{white-space:pre-line;font:14px/1.7 var(--mono);color:var(--sub);text-align:right}
 nav{gap:22px;border-block:1px solid var(--pine);margin-bottom:24px}
 button,select,input,summary{font:inherit;color:inherit;cursor:pointer;min-height:44px;max-width:100%;background:transparent}
 button,summary{border:none;padding:8px 10px;font-weight:600;font-size:14px}
@@ -37,6 +35,7 @@ input[type=checkbox]{cursor:pointer;min-height:auto;width:18px;height:18px;verti
 #suggest button:hover,#seeds button:hover{background:#dad8fc}
 #tools{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:5px;border-bottom:1px solid var(--line);padding:6px 0}
 #tools details{display:contents}
+#tools details::details-content{grid-column:1/-1;min-width:0}
 summary{list-style:none;display:flex;align-items:center;gap:7px;user-select:none}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'＋';margin-left:auto}
@@ -112,7 +111,6 @@ h2{font-size:21px;letter-spacing:.04em}
 nav{gap:2px;justify-content:space-between}
 nav button{font-size:14px;padding:12px 5px}
 #columns.chosen{grid-template-columns:1fr;gap:0}
-#stats{font-size:12px}
 }
 @media(max-width:700px){
 body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -121,8 +119,6 @@ html{scroll-padding-bottom:92px}
 header{padding:16px 0}
 .mark{gap:9px}
 h1{font-size:25px}
-.kicker{font-size:9px}
-#stats{font:11px/1.6 system-ui;max-width:120px;white-space:pre-line}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--paper);z-index:3;margin:0;padding-bottom:env(safe-area-inset-bottom);border-bottom:none;gap:0}
 nav button{flex:1;min-width:0;flex-direction:column;gap:3px;padding:9px 0 6px;font-size:12px;border-top:3px solid transparent;border-bottom:none}
 .field{padding:1px 12px}
@@ -137,16 +133,13 @@ nav button{flex:1;min-width:0;flex-direction:column;gap:3px;padding:9px 0 6px;fo
 .bar{padding:12px 0 8px}
 #count{font-size:12px}
 h2{font-size:18px}
-#entry[open] #seeds{max-height:30vh;overflow:auto}
 #chart button{width:28px;height:28px}
 }
-@media(max-width:365px){#stats{display:none}#tools summary,#all{padding-inline:3px}}
+@media(max-width:365px){#tools summary,#all{padding-inline:3px}}
 :root{--paper:#f6f5f0;--ink:#161623;--pine:#292db3;--red:#3134c7;--sub:#575762;--line:#d2d2d9;--white:#fff}
-header{position:relative;isolation:isolate;overflow:hidden;background:#3435cd;color:white;margin:0 -32px;padding:26px 32px;min-height:176px}
+header{position:relative;isolation:isolate;overflow:hidden;background:#3435cd;color:white;margin:0 -32px;padding:26px 32px;min-height:144px}
 .press{position:absolute;right:0;top:0;width:auto;height:100%;z-index:-1}
-.kicker{color:#ffdc45;font:800 12px var(--mono);letter-spacing:.26em}
 h1{font:1000 clamp(38px,5vw,63px)/1.25 system-ui,sans-serif;letter-spacing:.02em;-webkit-text-stroke:1px}
-#stats{font:600 13px system-ui;color:white;text-align:left;margin-top:8px}
 nav{border-color:var(--ink);gap:24px}
 nav .active{border-color:var(--pine)}
 .field{border-radius:0;border:2px solid var(--ink);box-shadow:4px 4px 0 #171721}
@@ -178,11 +171,9 @@ nav .active{border-color:var(--pine)}
 }
 @media(max-width:840px){header{margin:0 -18px;padding-inline:18px}nav{gap:0}}
 @media(max-width:700px){
-header{min-height:124px;margin:0 -14px 16px;padding:18px 14px}
-.press{right:-75px}
-.kicker{font-size:10px}
+header{min-height:106px;margin:0 -14px 16px;padding:18px 14px}
+.press{right:-55px}
 h1{font-size:clamp(28px,8.8vw,40px);margin-top:3px}
-#stats{display:block;font-size:10px;max-width:none}
 nav{background:#161624;color:white}
 nav .active{color:#ffdc45;border-color:#ffdc45}
 nav button:hover{background:#30304a}
@@ -191,11 +182,18 @@ nav button:hover{background:#30304a}
 .record summary{font-size:12px}
 .bar{padding:9px 0}
 }
-@media(max-width:360px){.press{right:-108px}.record{grid-template-columns:46px minmax(0,1fr) 44px;gap:7px}}
+@media(max-width:360px){.press{right:-82px}.record{grid-template-columns:46px minmax(0,1fr) 44px;gap:7px}}
+.nameSearch{display:flex;gap:6px}
+#nameQuery{flex:1;width:0}
+#nameCount{font-size:13px;margin:8px 0}
+#directory #seeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1px;max-height:38vh;overflow:auto;padding:0;background:#d2d2ed}
+#directory #seeds button{background:white;color:var(--ink);border-radius:0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#directory #seeds button:is(:hover,:focus-visible){background:#3335bf;color:white;outline-offset:-3px}
+#seeds small{font-weight:400;color:inherit;flex:none;font-size:11px}
 </style></head>
 <body><div class="wrap">
 <header><div class="mark">
-<div><div class="kicker">ONBAN HAKKUTSU</div><h1>音盤発掘室</h1><div id="stats"></div></div></div>
+<h1>音盤発掘室</h1></div>
 <svg class="press" viewBox="0 0 360 180" aria-hidden="true">
 <circle cx="214" cy="107" r="162" fill="#101022"/>
 <g fill="none" stroke="#777591" stroke-width="1"><circle cx="214" cy="107" r="62"/><circle cx="214" cy="107" r="67"/><circle cx="214" cy="107" r="72"/><circle cx="214" cy="107" r="77"/><circle cx="214" cy="107" r="87"/><circle cx="214" cy="107" r="92"/><circle cx="214" cy="107" r="97"/><circle cx="214" cy="107" r="102"/><circle cx="214" cy="107" r="107"/><circle cx="214" cy="107" r="112"/><circle cx="214" cy="107" r="122"/><circle cx="214" cy="107" r="127"/><circle cx="214" cy="107" r="132"/><circle cx="214" cy="107" r="137"/><circle cx="214" cy="107" r="147"/><circle cx="214" cy="107" r="152"/><circle cx="214" cy="107" r="157"/></g>
@@ -219,7 +217,9 @@ nav button:hover{background:#30304a}
 <label>投稿者<select id="ch"><option value="">全チャンネル</option></select></label>
 <label id="sourceLabel">資料の種類<select id="src"><option value="">全資料</option><option>YouTube</option><option>Internet Archive</option><option>MusicBrainz</option><option>参考盤あり</option></select></label>
 </div></details>
-<details id="entry"><summary>名義から</summary><section id="seeds"></section></details>
+<details id="entry"><summary>名義から</summary><section id="directory">
+<div class="nameSearch"><input id="nameQuery" type="search" autocomplete="off" aria-label="名義・別名で絞り込む" placeholder="名義・別名で絞り込む"><select id="nameType" aria-label="索引の種類"><option value="">すべて</option><option value="person">人物</option><option value="group">楽団</option><option value="rest">作品ほか</option></select></div>
+<div id="nameCount" role="status"></div><div id="seeds"></div></section></details>
 <button id="all">条件を解除</button></div>
 <div id="applied"></div><div id="hint" role="status"></div>
 <div id="columns"><div id="side" hidden>
@@ -261,7 +261,6 @@ const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+
 ...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,D.video_ids.filter(x=>x.video_id===id).map(x=>x.entity_id)])]
 items.forEach(x=>x.push(words(x[1]+' '+x[3]).join(' ')+' '+norm(x[1])+' '+norm(x[3])))
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]))
-$('stats').textContent=new Set(D.rows.map(r=>r[1])).size+' チャンネル  /  '+D.rows.length.toLocaleString()+' 動画'
 let current='',trail=[],hits=[],pos=0,mode='explore'
 const tabs={explore:'音盤検索',dig:'発掘',atlas:'世界地図',library:'文献・舞台',saved:'しおり'}
 const buttons={},views={},savedKey='onban-v1-bookmarks'
@@ -305,10 +304,10 @@ function refreshSaved(row){
  const target=next?.querySelector('.save')||$('empty').querySelector?.('button')
  target?.focus()
 }
-const fields=['q','area','ch','src','metric','limit','limitMode','era','kind','medium','genre']
+const fields=['q','nameQuery','nameType','area','ch','src','metric','limit','limitMode','era','kind','medium','genre']
 const panels=['filters','entry','readPanel','graphPanel','out']
 function snapshot(){
- return {expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
+ return {directoryY:$('seeds').scrollTop,expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
 }
 function restore(v){
  change(v.mode)
@@ -316,6 +315,7 @@ function restore(v){
  else{current='';side('')}
  fields.forEach((k,i)=>$(k).value=v.values[i])
  panels.forEach((k,i)=>$(k).open=v.opens[i])
+ renderDirectory();$('seeds').scrollTop=v.directoryY
  $('tape').checked=v.tape
  $('area').disabled=$('ch').disabled=$('tape').disabled=mode==='dig'&&$('metric').value==='ratings'
  filter(v.loose);while(pos<v.pos&&pos<hits.length)more()
@@ -352,6 +352,7 @@ function side(id){
 }
 function reset(){
  current='';trail=[];side('');for(let id of ['q','src','area','ch'])$(id).value=''
+ $('nameQuery').value=$('nameType').value='';renderDirectory()
  $('filters').open=$('entry').open=false
  $('metric').value='views';loose=false;metricChange()
 }
@@ -559,7 +560,27 @@ function draw(){
  if(!$('locations').children.length)put($('locations'),'p','条件に合う資料はありません')
 }
 $('era').onchange=$('kind').onchange=draw;draw()
-for(let n of ['篠田昌已','横川理彦','メトロファルス','HONZI','大熊ワタル','戸川純','ムーンライダーズ','Fela Kuti','Mulatu Astatke','Os Mutantes','Víctor Jara','Fairuz','Umm Kulthum','Erkin Koray']){let e=exact(n)[0];if(e)btn($('seeds'),n,()=>openNode(e.entity_id))}
+const directory=D.entities.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,'ja'))
+function renderDirectory(){
+ const kind=$('nameType').value
+ const tokens=words($('nameQuery').value)
+ const list=$('seeds')
+ list.replaceChildren()
+ let count=0
+ for(const e of directory){
+  const type=e.entity_type
+  if(kind&&(kind==='rest'?['person','group'].includes(type):kind!==type))continue
+  if(!tokens.every(t=>e.labels.some(name=>norm(name).includes(t))))continue
+  const row=btn(list,e.display_name,()=>openNode(e.entity_id))
+  put(row,'small',types[type]||'その他')
+  count++
+ }
+ $('nameCount').textContent=count?count+' 件':'一致する名義がありません'
+ list.scrollTop=0
+}
+$('nameQuery').oninput=renderDirectory
+$('nameType').onchange=renderDirectory
+renderDirectory()
 $('top').onclick=()=>{$('q').focus();globalThis.scrollTo?.(0,0)}; $('all').onclick=reset
 // Some IMEs emit a final input after compositionend. Commit only once.
 let composing=false,renderedQuery=''

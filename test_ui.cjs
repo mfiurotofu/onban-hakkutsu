@@ -7,6 +7,21 @@ global.Option=function(t,v){this.value=v}
 eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+ `
 const total=D.rows.length+D.ia.length+D.albums.length
 assert.equal(items.length,total)
+assert.equal($('seeds').children.length,D.entities.length)
+for(const type of ['person','group']){
+ $('nameType').value=type
+ $('nameType').onchange()
+ assert.equal($('seeds').children.length,D.entities.filter(e=>e.entity_type===type).length)
+}
+$('nameType').value='person'
+$('nameQuery').value='Masami Shinoda'
+$('nameQuery').oninput()
+assert.equal($('seeds').children.length,1)
+$('seeds').children[0].onclick()
+assert.equal(current,'ent-0001')
+$('trail').children[0].onclick()
+assert.equal($('nameQuery').value,'Masami Shinoda')
+reset()
 assert.equal($('ch').children.length,30)
 function go(x){$('graph').children.find(l=>l.children[0]?.textContent===x).children[0].onclick()}
 function enter(q){$('q').value=q;$('q').oninput()}
