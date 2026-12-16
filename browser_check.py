@@ -12,6 +12,12 @@ probe="""
 const check=(condition,t)=>{if(!condition)throw Error(t)}
 const fit=()=>check(document.body.scrollWidth<=innerWidth+1,'horizontal overflow')
 fit()
+check(document.querySelector('#list').getBoundingClientRect().top < (innerWidth<=700 ? 360 : 530),'results below fold')
+document.querySelector('.save').click()
+buttons.saved.click()
+check(hits.length===1,'bookmark')
+document.querySelector('.save').click()
+buttons.explore.click()
 openNode('ent-0001');fit()
 buttons.atlas.click();fit()
 check(document.querySelectorAll('#chart button').length===4,'pins')

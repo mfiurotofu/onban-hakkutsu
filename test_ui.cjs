@@ -1,7 +1,7 @@
 // Minimal offline DOM smoke test. Browser layout needs separate inspection.
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const els={}
-function element(){return {children:[],value:'',style:{},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
+function element(){return {children:[],value:'',style:{setProperty(){}},setAttribute(){},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
 global.document={getElementById:id=>els[id]??=element(),createElement:element}
 global.Option=function(t,v){this.value=v}
 eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+ `
@@ -37,5 +37,9 @@ $('limit').value='0';filter();assert(hits.length>0);assert(hits.every(x=>D.metri
 delete D.metrics[hits[0][6]];$('limitMode').value='missing';filter();assert(hits.length>=1)
 $('metric').value='owners';metricChange();assert.equal(hits.length,2)
 $('metric').value='ratings';metricChange();assert.equal(hits.length,1);assert.equal(observation(hits[0])[0],980)
+buttons.explore.onclick();reset()
+const sample=hits[0];toggleSave(element(),sample);buttons.saved.onclick()
+assert.equal(hits.length,1);assert.equal(hits[0][2],sample[2]);toggleSave(element(),sample);assert.equal(hits.length,0)
+buttons.explore.onclick();enter("篠田");more();buttons.dig.onclick();buttons.explore.onclick();assert.equal($("q").value,"篠田")
 console.log('UI logic OK')
 `)
