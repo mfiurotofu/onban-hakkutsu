@@ -5,3 +5,4 @@ __pycache__/
 /.weekly/
 .ext-cache/
 .filter-cache/
+.web-cache/
