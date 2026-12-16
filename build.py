@@ -4,12 +4,13 @@ import json
 import sys
 from registry import registry, ROOT, unique
 from search import index, table
+from credits import candidate_index
 
 
 def catalog():
     videos, titles, _, archive = index()
     d = registry()
-    rows = [[k,v['channel'],v.get('section','初回8組'),titles[k]['original_title']]
+    rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}
     if not refs.keys() <= videos.keys():
@@ -17,6 +18,7 @@ def catalog():
     for name, key, ids in [('video_ids','video_id',videos),('archive_ids','identifier',archive)]:
         if any(x[key] not in ids for x in d[name]):
             raise ValueError(name)
+    d['credits'] = candidate_index(rows, {x['video_id'] for x in d['video_ids']})
     metrics = {}
     for path in sorted(ROOT.glob('views-*.csv')):
         for key,row in unique(table('v1/'+path.stem),'video_id').items():

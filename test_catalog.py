@@ -31,3 +31,16 @@ class CatalogTests(unittest.TestCase):
         self.assertFalse(list(matches(doc, ['Cassiber'], 'creator')))
         self.assertEqual(list(matches(doc, ['Cassiber'], 'all')), [('Cassiber','description')])
         self.assertIn('creator:(', query(['Cassiber'], 'creator'))
+
+    def test_uniform_import(self):
+        from sync import channels
+        from credits import credit
+        videos,titles,credits,_=index()
+        sections={name:s for _,name,s in channels()}
+        self.assertEqual(set(sections),{r['channel'] for r in videos.values()})
+        self.assertEqual(len({tuple(sorted(r)) for r in videos.values()}),1)
+        for key,row in videos.items():
+            self.assertEqual(row['section'],sections[row['channel']])
+            self.assertNotIn('初回',row['section'])
+            self.assertEqual(credits[key]['artist_candidate'],
+                             credit(row['channel'],titles[key]['original_title']) or '')

@@ -13,10 +13,36 @@ const check=(condition,t)=>{if(!condition)throw Error(t)}
 const fit=()=>check(document.body.scrollWidth<=innerWidth+1,'horizontal overflow')
 fit()
 check(document.querySelector('#list').getBoundingClientRect().top < (innerWidth<=700 ? 360 : 530),'results below fold')
-document.querySelector('.save').click()
+for(const record of document.querySelectorAll('.record')){
+ const title=record.querySelector('.title')
+ const meta=record.querySelector('.meta')
+ check(title.getBoundingClientRect().bottom<=meta.getBoundingClientRect().top,'title before context')
+ check(title.offsetHeight>=44,'title touch height')
+}
+const q=$('q')
+const first=$('list').firstElementChild
+q.dispatchEvent(new CompositionEvent('compositionstart'))
+q.value='しの'
+q.dispatchEvent(new InputEvent('input',{isComposing:true}))
+check(first===$('list').firstElementChild,'IME draft changed results')
+q.value='篠田'
+q.dispatchEvent(new CompositionEvent('compositionend'))
+q.dispatchEvent(new InputEvent('input'))
+check(hits.length>0&&first!==$('list').firstElementChild,'IME commit')
+reset()
+const saves=document.querySelectorAll('.save')
+saves[0].click()
+saves[1].click()
 buttons.saved.click()
+const second=document.querySelectorAll('.record')[1]
+const detail=second.querySelector('details')
+if(detail)detail.open=true
+document.querySelector('.save').click()
+check(document.activeElement===document.querySelector('.save'),'lost keyboard position')
+if(detail)check(document.querySelector('.record details').open,'lost expanded details')
 check(hits.length===1,'bookmark')
 document.querySelector('.save').click()
+check(document.activeElement===$('empty').querySelector('button'),'empty focus')
 buttons.explore.click()
 openNode('ent-0001');fit()
 buttons.atlas.click();fit()

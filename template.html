@@ -5,17 +5,13 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,"Noto Sans JP",sans-serif;overflow-wrap:anywhere;line-break:strict}
-body:before{content:'';display:block;height:5px;background:linear-gradient(90deg,var(--red) 15%,var(--pine) 15%)}
 .wrap{max-width:1136px;margin:auto;padding:0 32px 70px}
 header,nav,.bar,.meta,.field,.titleRow,.filters,#graph article,.namebar,.mark,.options{display:flex;align-items:center;gap:12px}
 header,.bar,.titleRow{justify-content:space-between}
 header{padding:26px 0}
 .mark{gap:16px}
-.mark svg{width:68px;height:68px;transform:rotate(-16deg)}
 h1,h2,p{margin:0}
 h1{font:900 36px/1.25 "Yu Mincho",serif;letter-spacing:.08em}
-.kicker{font:700 11px/1.6 var(--mono);letter-spacing:.2em;color:var(--red)}
-#stats{white-space:pre-line;font:14px/1.7 var(--mono);color:var(--sub);text-align:right}
 nav{gap:22px;border-block:1px solid var(--pine);margin-bottom:24px}
 button,select,input,summary{font:inherit;color:inherit;cursor:pointer;min-height:44px;max-width:100%;background:transparent}
 button,summary{border:none;padding:8px 10px;font-weight:600;font-size:14px}
@@ -25,7 +21,7 @@ nav button:last-child{margin-left:auto}
 svg{width:21px;height:21px;flex:none;vertical-align:middle}
 a{color:var(--pine);text-decoration-thickness:1px;text-underline-offset:4px}
 button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cf6c23;outline-offset:2px}
-@media(hover:hover){button:hover,summary:hover{background:#e8e8da}a:hover{color:var(--red)}}
+@media(hover:hover){button:hover,summary:hover{background:#e6e5fa}a:hover{color:var(--red)}}
 input,select{border:1px solid #9faea6;border-radius:5px;padding:8px;background:var(--white);min-width:0}
 input{cursor:text}
 input[type=checkbox]{cursor:pointer;min-height:auto;width:18px;height:18px;vertical-align:middle;accent-color:var(--pine)}
@@ -33,12 +29,13 @@ input[type=checkbox]{cursor:pointer;min-height:auto;width:18px;height:18px;verti
 .field:focus-within{box-shadow:0 0 0 3px #bfd2c9}
 #q{flex:1;border:none;outline:none;font-size:18px;min-height:50px;padding:6px 0;background:transparent}
 #q::placeholder{color:#66756d}
-#applied button{background:#e3ece4;border-radius:5px;margin:5px 5px 0 0;text-align:left}#suggest,#seeds,#queries{display:flex;flex-wrap:wrap;gap:5px}
+#applied button{background:#e8e8fa;border-radius:5px;margin:5px 5px 0 0;text-align:left}#suggest,#seeds,#queries{display:flex;flex-wrap:wrap;gap:5px}
 #suggest:not(:empty),#seeds{padding:10px 0}
-#suggest button,#seeds button{background:#e3ece4;border-radius:5px;color:var(--pine)}
-#suggest button:hover,#seeds button:hover{background:#d3e3d8}
+#suggest button,#seeds button{background:#e8e8fa;border-radius:5px;color:var(--pine)}
+#suggest button:hover,#seeds button:hover{background:#dad8fc}
 #tools{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:5px;border-bottom:1px solid var(--line);padding:6px 0}
 #tools details{display:contents}
+#tools details::details-content{grid-column:1/-1;min-width:0}
 summary{list-style:none;display:flex;align-items:center;gap:7px;user-select:none}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'＋';margin-left:auto}
@@ -64,11 +61,13 @@ h2{font-size:21px;letter-spacing:.04em}
 #count{font-variant-numeric:tabular-nums}
 #list{border-top:2px solid var(--pine)}
 .record{display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:16px;padding:19px 0;border-bottom:1px solid var(--line);align-items:start}
-.disc{width:52px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--paper) 0 4%,var(--label) 5% 32%,#142622 33% 38%,transparent 39%),repeating-radial-gradient(circle,#20342f 0 1px,#41514a 1.5px 2px,#1a302b 2px 3px);display:grid;place-items:center;margin-top:3px}
 .meta{flex-wrap:wrap;gap:4px 11px;line-height:1.45}
+.record .title{text-wrap:pretty;min-height:44px;line-height:1.48}
+.meta .credit{display:inline-block;max-width:100%;vertical-align:top;overflow-wrap:anywhere}
+.meta .note{display:block;text-wrap:pretty}
 .meta b{font:700 12px var(--mono);color:var(--red);letter-spacing:.02em}
-.record .title{display:block;font-size:18px;font-weight:680;line-height:1.48;padding:5px 0;text-decoration:none;color:var(--ink)}
-.record .title:after{content:' ↗';font-size:15px;color:var(--red)}
+.record .title{display:block;font-size:18px;font-weight:680;padding:8px 0;text-decoration:none;color:var(--ink)}
+.record .title:after{content:'\00a0↗';font-size:15px;color:var(--red)}
 .record .title:hover{text-decoration:underline}
 .save{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--pine)}
 .save[aria-pressed=true]{color:var(--white);background:var(--pine)}
@@ -112,7 +111,6 @@ h2{font-size:21px;letter-spacing:.04em}
 nav{gap:2px;justify-content:space-between}
 nav button{font-size:14px;padding:12px 5px}
 #columns.chosen{grid-template-columns:1fr;gap:0}
-#stats{font-size:12px}
 }
 @media(max-width:700px){
 body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -120,10 +118,7 @@ html{scroll-padding-bottom:92px}
 .wrap{padding:0 14px 12px}
 header{padding:16px 0}
 .mark{gap:9px}
-.mark svg{width:44px;height:44px}
 h1{font-size:25px}
-.kicker{font-size:9px}
-#stats{font:11px/1.6 system-ui;max-width:120px;white-space:pre-line}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--paper);z-index:3;margin:0;padding-bottom:env(safe-area-inset-bottom);border-bottom:none;gap:0}
 nav button{flex:1;min-width:0;flex-direction:column;gap:3px;padding:9px 0 6px;font-size:12px;border-top:3px solid transparent;border-bottom:none}
 .field{padding:1px 12px}
@@ -138,15 +133,75 @@ nav button{flex:1;min-width:0;flex-direction:column;gap:3px;padding:9px 0 6px;fo
 .bar{padding:12px 0 8px}
 #count{font-size:12px}
 h2{font-size:18px}
-#entry[open] #seeds{max-height:30vh;overflow:auto}
 #chart button{width:28px;height:28px}
 }
-@media(max-width:365px){#stats{display:none}#tools summary,#all{padding-inline:3px}}
+@media(max-width:365px){#tools summary,#all{padding-inline:3px}}
+:root{--paper:#f6f5f0;--ink:#161623;--pine:#292db3;--red:#3134c7;--sub:#575762;--line:#d2d2d9;--white:#fff}
+header{position:relative;isolation:isolate;overflow:hidden;background:#3435cd;color:white;margin:0 -32px;padding:26px 32px;min-height:144px}
+.press{position:absolute;right:0;top:0;width:auto;height:100%;z-index:-1}
+h1{font:1000 clamp(38px,5vw,63px)/1.25 system-ui,sans-serif;letter-spacing:.02em;-webkit-text-stroke:1px}
+nav{border-color:var(--ink);gap:24px}
+nav .active{border-color:var(--pine)}
+.field{border-radius:0;border:2px solid var(--ink);box-shadow:4px 4px 0 #171721}
+.field:focus-within{border-color:var(--pine);box-shadow:4px 4px 0 var(--pine)}
+#tools{margin-top:7px}
+#tools details>div,#tools details>section,#suggest button,#seeds button,#applied button{background:#e8e8fa}
+#list{border-color:var(--ink)}
+.record{grid-template-columns:88px minmax(0,1fr) 44px;gap:16px;padding:18px 0}
+.disc{display:block;position:relative;width:100%;aspect-ratio:1;align-self:start;margin-top:3px;overflow:hidden;background:#ff704d}
+.disc:before,.disc:after{content:'';position:absolute;inset:0}
+.motif0:before{background:repeating-radial-gradient(circle at 0 100%,#141426 0 5%,transparent 5% 10%)}
+.motif0:after{inset:12% 12% 58% 58%;border-radius:50%;background:#ffdf46}
+.motif1{background:#ffda42}
+.motif1:before{background:repeating-linear-gradient(120deg,#252bbf 0 8%,transparent 8% 16%);clip-path:circle(43%)}
+.motif1:after{background:#161624;clip-path:circle(11%)}
+.motif2{background:#141424}
+.motif2:before{inset:9%;background:repeating-radial-gradient(ellipse at center,#efdcec 0 3%,transparent 3% 8%);transform:skew(-19deg) scaleX(.67);border-radius:50%}
+.motif2:after{clip-path:circle(13% at 72% 72%);background:#ff583b}
+.motif3{background:conic-gradient(from 90deg,#ff704d 25%,#3037c8 0 50%,#ff704d 0 75%,#3037c8 0)}
+.motif3:before{background:#ffdd54;clip-path:polygon(0 50%,50% 0,50% 50%,100% 50%,50% 100%,50% 50%)}
+.motif4{background:repeating-linear-gradient(45deg,#171721 0 6%,#a6dbc7 6% 12%)}
+.motif4:after{background:#3535cd;clip-path:circle(29%)}
+.record .title{font-weight:800;font-size:20px;line-height:1.3;padding:3px 0 6px}
+.record summary{font-size:13px;color:var(--pine)}
+.meta b{font:700 12px system-ui;color:var(--ink)}
+.save{border:0;border-radius:0;background:#e8e8f5}
+@media(min-width:980px){
+#columns:not(.chosen) #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+}
+@media(max-width:840px){header{margin:0 -18px;padding-inline:18px}nav{gap:0}}
+@media(max-width:700px){
+header{min-height:106px;margin:0 -14px 16px;padding:18px 14px}
+.press{right:-55px}
+h1{font-size:clamp(28px,8.8vw,40px);margin-top:3px}
+nav{background:#161624;color:white}
+nav .active{color:#ffdc45;border-color:#ffdc45}
+nav button:hover{background:#30304a}
+.record{grid-template-columns:64px minmax(0,1fr) 44px;gap:10px;padding:14px 0}
+.record .title{font-size:16px}
+.record summary{font-size:12px}
+.bar{padding:9px 0}
+}
+@media(max-width:360px){.press{right:-82px}.record{grid-template-columns:46px minmax(0,1fr) 44px;gap:7px}}
+.creditSource{display:block;font-size:11px;font-weight:400}
+.nameSearch{display:flex;gap:6px}
+#nameQuery{flex:1;width:0}
+#nameCount{font-size:13px;margin:8px 0}
+#directory #seeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1px;max-height:38vh;overflow:auto;padding:0;background:#d2d2ed}
+#directory #seeds button{background:white;color:var(--ink);border-radius:0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#directory #seeds button:is(:hover,:focus-visible){background:#3335bf;color:white;outline-offset:-3px}
+#seeds small{font-weight:400;color:inherit;flex:none;font-size:11px}
 </style></head>
 <body><div class="wrap">
 <header><div class="mark">
-<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#14473f"/><path d="M8 30A24 24 0 0 1 30 8M12 30A20 20 0 0 1 30 12M16 30A16 16 0 0 1 30 16M56 34A24 24 0 0 1 34 56M52 34A20 20 0 0 1 34 52M48 34A16 16 0 0 1 34 48" fill="none" stroke="#faf6ed"/><circle cx="32" cy="32" r="11" fill="#d9552a"/><circle cx="32" cy="32" r="3" fill="#faf6ed"/></svg>
-<div><div class="kicker">ONBAN HAKKUTSU</div><h1>音盤発掘室</h1></div></div><div id="stats"></div></header>
+<h1>音盤発掘室</h1></div>
+<svg class="press" viewBox="0 0 360 180" aria-hidden="true">
+<circle cx="214" cy="107" r="162" fill="#101022"/>
+<g fill="none" stroke="#777591" stroke-width="1"><circle cx="214" cy="107" r="62"/><circle cx="214" cy="107" r="67"/><circle cx="214" cy="107" r="72"/><circle cx="214" cy="107" r="77"/><circle cx="214" cy="107" r="87"/><circle cx="214" cy="107" r="92"/><circle cx="214" cy="107" r="97"/><circle cx="214" cy="107" r="102"/><circle cx="214" cy="107" r="107"/><circle cx="214" cy="107" r="112"/><circle cx="214" cy="107" r="122"/><circle cx="214" cy="107" r="127"/><circle cx="214" cy="107" r="132"/><circle cx="214" cy="107" r="137"/><circle cx="214" cy="107" r="147"/><circle cx="214" cy="107" r="152"/><circle cx="214" cy="107" r="157"/></g>
+<circle cx="214" cy="107" r="56" fill="#ffda42"/><path d="M158 107a56 56 0 0 1 112 0" fill="#ff684c"/>
+<circle cx="214" cy="107" r="7" fill="#121220"/>
+<path d="M28 -6V50L94 116" stroke="#fcf9ed" fill="none" stroke-width="7"/><path d="M80 103l26 26" stroke="#ff684c" stroke-width="18"/>
+</svg></header>
 <nav id="nav" aria-label="展示切替"></nav>
 <main id="explore">
 <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
@@ -163,7 +218,9 @@ h2{font-size:18px}
 <label>投稿者<select id="ch"><option value="">全チャンネル</option></select></label>
 <label id="sourceLabel">資料の種類<select id="src"><option value="">全資料</option><option>YouTube</option><option>Internet Archive</option><option>MusicBrainz</option><option>参考盤あり</option></select></label>
 </div></details>
-<details id="entry"><summary>名義から</summary><section id="seeds"></section></details>
+<details id="entry"><summary>名義から</summary><section id="directory">
+<div class="nameSearch"><input id="nameQuery" type="search" autocomplete="off" aria-label="名義・別名で絞り込む" placeholder="名義・別名で絞り込む"><select id="nameType" aria-label="索引の種類"><option value="">登録全件</option><option value="candidate">原題候補</option><option value="person">人物</option><option value="group">楽団</option><option value="rest">作品ほか</option></select></div>
+<div id="nameCount" role="status"></div><div id="seeds"></div></section></details>
 <button id="all">条件を解除</button></div>
 <div id="applied"></div><div id="hint" role="status"></div>
 <div id="columns"><div id="side" hidden>
@@ -196,15 +253,28 @@ function words(s){return s.trim().split(/\s+/).map(norm).filter(Boolean)}
 function has(text,k){let i=text.indexOf(k);while(i>=0){if(!/^[a-z]+$/.test(k)||!/[a-z]/.test(text.charAt(i-1)+text.charAt(i+k.length)))return true;i=text.indexOf(k,i+1)}return false}
 const entities=new Map(D.entities.map(e=>[e.entity_id,e]))
 const label=id=>entities.get(id).display_name
-const types={group:'楽団',person:'人物',work:'作品',track:'曲',other:'その他'}
+const types={candidate:'原題候補',group:'楽団',person:'人物',work:'作品',track:'曲',other:'その他'}
 const caption=id=>label(id)+'（'+types[entities.get(id).entity_type]+'）'
 const exact=v=>D.entities.filter(e=>e.labels.some(n=>norm(n)===norm(v)))
+const archiveByUrl=new Map(D.ia.map(x=>[x.url,x]))
+const byVideo=new Map()
+for(const {video_id,entity_id} of D.video_ids){
+ if(!byVideo.has(video_id))byVideo.set(video_id,[])
+ byVideo.get(video_id).push(entity_id)
+}
+// Candidate keys are local to this build. Never add them to the alias resolver.
+const tentative=D.credits.map(([name,channel,ids],i)=>{
+ const id='credit-'+i
+ const e={entity_id:id,display_name:name,entity_type:'candidate',labels:[name],channel,total:ids.length,term:norm(name)}
+ entities.set(id,e)
+ for(const video of ids)byVideo.set(video,[id])
+ return e
+}).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name,'ja'))
 const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+x.subjects+' '+x.note,'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
 ...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id)]]),
-...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,D.video_ids.filter(x=>x.video_id===id).map(x=>x.entity_id)])]
+...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,byVideo.get(id)||[]])]
 items.forEach(x=>x.push(words(x[1]+' '+x[3]).join(' ')+' '+norm(x[1])+' '+norm(x[3])))
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]))
-$('stats').textContent=new Set(D.rows.map(r=>r[1])).size+' チャンネル\n'+D.rows.length.toLocaleString()+' 動画'
 let current='',trail=[],hits=[],pos=0,mode='explore'
 const tabs={explore:'音盤検索',dig:'発掘',atlas:'世界地図',library:'文献・舞台',saved:'しおり'}
 const buttons={},views={},savedKey='onban-v1-bookmarks'
@@ -230,13 +300,28 @@ function toggleSave(el,row){
  if(bookmarks.has(url))bookmarks.delete(url);else bookmarks.add(url)
  try{localStorage.setItem(savedKey,JSON.stringify([...bookmarks]));durable=true}catch{durable=false}
  saveLabel(el,row)
- if(mode==='saved'){let end=pos;filter();while(pos<end&&pos<hits.length)more()}
+ if(mode==='saved')refreshSaved(row)
  $('hint').textContent=durable?'':'保存領域を使えないため、しおりはこの画面を閉じるまで有効です。'
 }
-const fields=['q','area','ch','src','metric','limit','limitMode','era','kind','medium','genre']
+function refreshSaved(row){
+ const index=hits.indexOf(row)
+ const end=pos
+ const expanded=new Set(Array.from($('list').children)
+  .filter(el=>el.querySelector?.('details[open]')).map(el=>el.querySelector('.title').href))
+ filter()
+ while(pos<end&&pos<hits.length)more()
+ const rows=$('list').children
+ for(const el of rows){
+  if(expanded.has(el.querySelector('.title').href))el.querySelector('details').open=true
+ }
+ const next=rows[Math.min(index,rows.length-1)]
+ const target=next?.querySelector('.save')||$('empty').querySelector?.('button')
+ target?.focus()
+}
+const fields=['q','nameQuery','nameType','area','ch','src','metric','limit','limitMode','era','kind','medium','genre']
 const panels=['filters','entry','readPanel','graphPanel','out']
 function snapshot(){
- return {expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
+ return {directoryLimit,directoryY:$('seeds').scrollTop,expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
 }
 function restore(v){
  change(v.mode)
@@ -244,6 +329,7 @@ function restore(v){
  else{current='';side('')}
  fields.forEach((k,i)=>$(k).value=v.values[i])
  panels.forEach((k,i)=>$(k).open=v.opens[i])
+ renderDirectory(v.directoryLimit);$('seeds').scrollTop=v.directoryY
  $('tape').checked=v.tape
  $('area').disabled=$('ch').disabled=$('tape').disabled=mode==='dig'&&$('metric').value==='ratings'
  filter(v.loose);while(pos<v.pos&&pos<hits.length)more()
@@ -280,6 +366,7 @@ function side(id){
 }
 function reset(){
  current='';trail=[];side('');for(let id of ['q','src','area','ch'])$(id).value=''
+ $('nameQuery').value=$('nameType').value='';renderDirectory()
  $('filters').open=$('entry').open=false
  $('metric').value='views';loose=false;metricChange()
 }
@@ -312,6 +399,8 @@ function openNode(id,record=true){
  btn($('trail'),'← '+(prior.current?label(prior.current):tabs[prior.mode]+'に戻る'),()=>restore(trail.pop()))
 }
  put(r,'strong',caption(id));put(r,'div',e.labels.slice(1).join(' / '))
+ if(e.entity_type==='candidate')put(r,'small',e.channel+' の原題から自動抽出。表記が同じ投稿をまとめています。本人・作品は未確認です。')
+ else if(e.status==='provisional')put(r,'small','仮登録 · 名義の同定は未確定です。')
  if(e.discogs_id)a(r,'Discogs ↗','https://www.discogs.com/artist/'+e.discogs_id)
  if(e.mbid)a(r,'MusicBrainz ↗','https://musicbrainz.org/artist/'+e.mbid)
  btn(r,'資料へ ↓',()=>$('results').scrollIntoView())
@@ -335,8 +424,8 @@ function openNode(id,record=true){
  $('q').value=label(id);for(let k of ['area','ch','src'])$(k).value=''
  filter(false);if(record)$('trail').scrollIntoView({block:'start'})
 }
-function observation(row){
- const metric=$('metric').value||'views', id=row[6]
+function observation(row,metric=$('metric').value||'views'){
+ const id=row[6]
  if(metric==='views')return D.metrics[id]
  let key=metric==='owners'?D.refs[id]?.[0]?.split('/').pop():row[2].split('/').pop()
  const x=D.observations.find(x=>x.metric===metric&&x.subject===key)
@@ -353,34 +442,53 @@ function metricChange(){
 }
 $('metric').onchange=metricChange
 let loose=false
-function filter(free=loose){
- loose=free
- $('limit').disabled=$('limitMode').value==='missing'
- const q=$('q').value.trim(),tokens=words(q),same=q?exact(q):[],s=$('suggest')
- s.replaceChildren()
- if(q&&!current&&mode==='explore'){
-  let candidates=same.length?same:D.entities.filter(e=>tokens.every(t=>e.labels.some(x=>has(words(x).join(' ')+' '+norm(x),t))))
-  for(let e of candidates.slice(0,12))btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
-  if(same.length>1&&!free)btn(s,'全文検索に切替',()=>filter(true))
+function readCriteria(free){
+ return {
+  mode,current,free,q:$('q').value.trim(),
+  area:$('area').value,channel:$('ch').value,source:$('src').value,
+  metric:$('metric').value||'views',tape:$('tape').checked,
+  limitMode:$('limitMode').value,limit:Number($('limit').value)
  }
- const ambiguous=!current&&same.length>1&&!free&&mode==='explore'
+}
+// The catalog is fixed for the lifetime of this offline file. No DOM reads here.
+function searchCatalog(criteria,saved){
+ const {mode,current,free,q,area:b,channel:c,source,metric,tape,limitMode,limit}=criteria
+ const tokens=words(q),same=q?exact(q):[]
+ const suggest=q&&!current&&mode==='explore'
+ const candidates=!suggest?[]:same.length?same:D.entities.filter(e=>
+  tokens.every(t=>e.labels.some(x=>has(words(x).join(' ')+' '+norm(x),t))))
+ const ambiguous=!!suggest&&same.length>1&&!free
  let groups=same.length===1?[same[0].labels.map(norm)]:tokens.map(t=>{const m=exact(t);return m.length===1?m[0].labels.map(norm):[t]})
- const c=$('ch').value,b=$('area').value,source=$('src').value
- hits=ambiguous?[]:items.filter(row=>{
+ const hits=ambiguous?[]:items.filter(row=>{
   const [src,t,u,desc,ch,area,id,ids,text]=row
-  if(mode==='saved'&&!bookmarks.has(u))return false
+  if(mode==='saved'&&!saved.has(u))return false
   if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
   if(current?!ids.includes(current):!groups.every(g=>g.some(k=>has(text,k))))return false
   if(mode!=='dig')return true
-  if($('metric').value==='ratings'){if(src!=='MusicBrainz')return false}
-  else if(!ch||$('tape').checked&&!medium(t))return false
-  if($('metric').value==='owners'&&!D.refs[id]?.[0]?.includes('/release/'))return false
-  let m=observation(row)
-  return $('limitMode').value==='missing'?!m:m&&m[0]<=Number($('limit').value)
+  if(metric==='ratings'){if(src!=='MusicBrainz')return false}
+  else if(!ch||tape&&!medium(t))return false
+  if(metric==='owners'&&!D.refs[id]?.[0]?.includes('/release/'))return false
+  let m=observation(row,metric)
+  return limitMode==='missing'?!m:m&&m[0]<=limit
  })
- if(mode==='dig')hits.sort((a,b)=>(observation(a)?.[0]??Infinity)-(observation(b)?.[0]??Infinity))
+ if(mode==='dig')hits.sort((a,b)=>(observation(a,metric)?.[0]??Infinity)-(observation(b,metric)?.[0]??Infinity))
+ return {hits,ambiguous,candidates:candidates.slice(0,12)}
+}
+function filter(free=loose){
+ loose=free
+ const criteria=readCriteria(free)
+ renderedQuery=$('q').value
+ const {q,area:b,channel:c,source}=criteria
+ const result=searchCatalog(criteria,bookmarks)
+ hits=result.hits
+ const {ambiguous,candidates}=result
+ $('limit').disabled=criteria.limitMode==='missing'
+ const s=$('suggest')
+ s.replaceChildren()
+ for(let e of candidates)btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
+ if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source?'検索結果':'全資料'
- $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?' · 名義照合済み':'')
+ $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':' · 台帳掲載'):'')
  const active=[b,c,source].filter(Boolean)
  $('applied').replaceChildren()
  for(let k of ['area','ch','src'])if($(k).value)btn($('applied'),$(k).value+' ×',()=>{$(k).value='';filter()})
@@ -397,15 +505,34 @@ function filter(free=loose){
 }
 function medium(t){return t.match(/cassette|\btape\b|\bDIY\b|self[- ]released|private press|カセット|自主制作/i)?.[0]}
 function idsForRow(row){return row[7]}
+function renderMetadata(parent,source,archive,description){
+ const meta=put(parent,'div')
+ meta.className='meta'
+ put(meta,'b',source)
+ if(!archive){
+  put(meta,'span',description.replaceAll('|',' / ')).dir='auto'
+  return
+ }
+ const info=put(meta,'span')
+ put(info,'span',archive.relation+' · ')
+ archive.subjects.split('|').forEach((name,index)=>{
+  if(index)put(info,'span',' / ')
+  const credit=put(info,'bdi',name)
+  credit.className='credit'
+ })
+ if(archive.note)put(info,'span',archive.note).className='note'
+}
+const printIds=new Map(items.map((row,i)=>[row,i%5]))
 function more(){
  for(let row of hits.slice(pos,pos+25)){
   let [src,t,u,desc,c,b,id]=row
   const outer=put($('list'),'article');outer.className='record'
   let disc=put(outer,'div');disc.className='disc'
-  disc.style.setProperty('--label',c?'#e65b32':id||src==='Internet Archive'?'#e4b344':'#6fb1a3')
-  let el=put(outer,'div'),meta=put(el,'div');meta.className='meta'
-  put(meta,'b',src);put(meta,'span',(c?desc:desc.split('　')[0]).replaceAll('|',' / '))
+  disc.setAttribute('aria-hidden','true')
+  disc.className+=' motif'+(printIds.get(row))
+  let el=put(outer,'div')
   const title=a(el,t,u);title.className='title';title.dir='auto'
+  renderMetadata(el,src,archiveByUrl.get(u),c?desc:desc.split('　')[0])
   if(!c&&desc.includes('　'))put(el,'small',desc.slice(desc.indexOf('　')+1))
   const save=btn(outer,'',()=>toggleSave(save,row));save.className='save';saveLabel(save,row)
   if(mode==='dig'){
@@ -449,9 +576,61 @@ function draw(){
  if(!$('locations').children.length)put($('locations'),'p','条件に合う資料はありません')
 }
 $('era').onchange=$('kind').onchange=draw;draw()
-for(let n of ['篠田昌已','横川理彦','メトロファルス','HONZI','大熊ワタル','戸川純','ムーンライダーズ','Fela Kuti','Mulatu Astatke','Os Mutantes','Víctor Jara','Fairuz','Umm Kulthum','Erkin Koray']){let e=exact(n)[0];if(e)btn($('seeds'),n,()=>openNode(e.entity_id))}
+let directoryLimit=80
+const directory=D.entities.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,'ja'))
+function renderDirectory(limit=80){
+ directoryLimit=limit
+ const kind=$('nameType').value
+ const tokens=words($('nameQuery').value)
+ const list=$('seeds')
+ list.replaceChildren()
+ let count=0
+ const provisional=kind==='candidate'
+ for(const e of provisional?tentative:directory){
+  if(provisional){
+   if(!tokens.every(t=>e.term.includes(t)))continue
+   if(++count>limit)continue
+   const row=btn(list,'',()=>openNode(e.entity_id))
+   const block=put(row,'span',e.display_name)
+   put(block,'span',e.channel).className='creditSource'
+   put(row,'small',e.total+' 本')
+   continue
+  }
+  const type=e.entity_type
+  if(kind&&(kind==='rest'?['person','group'].includes(type):kind!==type))continue
+  if(!tokens.every(t=>e.labels.some(name=>norm(name).includes(t))))continue
+  const row=btn(list,e.display_name,()=>openNode(e.entity_id))
+  put(row,'small',types[type]||'その他')
+  count++
+ }
+ if(provisional&&count>limit)btn(list,'続きを表示',()=>{
+  const y=list.scrollTop
+  renderDirectory(limit+80)
+  list.scrollTop=y
+ })
+ $('nameCount').textContent=count?count.toLocaleString()+' 件'+(provisional?' · 原題から自動抽出（未確認）':''):'一致する名義がありません'
+ list.scrollTop=0
+}
+$('nameQuery').oninput=()=>renderDirectory()
+$('nameType').onchange=()=>renderDirectory()
+renderDirectory()
 $('top').onclick=()=>{$('q').focus();globalThis.scrollTo?.(0,0)}; $('all').onclick=reset
-$('q').oninput=()=>{current='';trail=[];side('');$('entry').open=false;filter(false)}
+// Some IMEs emit a final input after compositionend. Commit only once.
+let composing=false,renderedQuery=''
+function applyInput(event){
+ if(composing||event?.isComposing)return
+ current='';trail=[];side('');$('entry').open=false
+ filter(false)
+}
+$('q').oncompositionstart=()=>{composing=true}
+$('q').oncompositionend=()=>{
+ composing=false
+ const value=$('q').value
+ queueMicrotask(()=>{if(!composing&&$('q').value===value&&value!==renderedQuery)applyInput()})
+}
+$('q').oninput=event=>{
+ if(!event||$('q').value!==renderedQuery)applyInput(event)
+}
 for(let k of ['area','ch','src','limitMode','tape'])$(k).onchange=()=>filter()
 $('limit').oninput=()=>filter();$('more').onclick=more;change('explore');reset()
 </script></body></html>

@@ -7,6 +7,21 @@ global.Option=function(t,v){this.value=v}
 eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+ `
 const total=D.rows.length+D.ia.length+D.albums.length
 assert.equal(items.length,total)
+assert.equal($('seeds').children.length,D.entities.length)
+for(const type of ['person','group']){
+ $('nameType').value=type
+ $('nameType').onchange()
+ assert.equal($('seeds').children.length,D.entities.filter(e=>e.entity_type===type).length)
+}
+$('nameType').value='person'
+$('nameQuery').value='Masami Shinoda'
+$('nameQuery').oninput()
+assert.equal($('seeds').children.length,1)
+$('seeds').children[0].onclick()
+assert.equal(current,'ent-0001')
+$('trail').children[0].onclick()
+assert.equal($('nameQuery').value,'Masami Shinoda')
+reset()
 assert.equal($('ch').children.length,30)
 function go(x){$('graph').children.find(l=>l.children[0]?.textContent===x).children[0].onclick()}
 function enter(q){$('q').value=q;$('q').oninput()}
@@ -41,5 +56,19 @@ buttons.explore.onclick();reset()
 const sample=hits[0];toggleSave(element(),sample);buttons.saved.onclick()
 assert.equal(hits.length,1);assert.equal(hits[0][2],sample[2]);toggleSave(element(),sample);assert.equal(hits.length,0)
 buttons.explore.onclick();enter("篠田");more();buttons.dig.onclick();buttons.explore.onclick();assert.equal($("q").value,"篠田")
+const frozen=Object.freeze(readCriteria(false))
+const original=hits.slice()
+enter('Haco')
+assert.deepEqual(searchCatalog(frozen,new Set()).hits,original)
+assert.equal($('q').value,'Haco')
+const savedQuery={...frozen,mode:'saved',q:''}
+assert.deepEqual(searchCatalog(savedQuery,new Set([sample[2]])).hits,[sample])
+$('nameType').value='candidate'
+$('nameQuery').value='本多信介'
+renderDirectory()
+$('seeds').children[0].onclick()
+assert.equal(entities.get(current).entity_type,'candidate')
+assert(hits.length && hits.every(row=>row[4]===entities.get(current).channel))
+assert.equal(hits.length,entities.get(current).total)
 console.log('UI logic OK')
 `)

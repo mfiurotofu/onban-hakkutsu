@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from xml.etree import ElementTree as ET
-from search import table, index
+from search import table, index, sources as channel_registry
 from ia_collect import query, matches
 
 HERE = Path(__file__).resolve().parent
@@ -18,13 +18,8 @@ FIELDS = 'video_id channel section original_title published'.split()
 
 
 def channels():
-    sources = [('UC'+r['投稿一覧'].split('list=UU')[1],r['チャンネル'],'初回8組')
-               for r in table('channels')]
-    sources += [(r['videos'].split('/channel/')[1].split('/')[0],r['channel'],r['section'])
-                for r in table('guide')]
-    if any(not re.fullmatch('UC[0-9a-zA-Z_-]{22}',c) for c,_,_ in sources):
-        raise ValueError('Invalid channel ID')
-    return sources
+    return [(r['channel_id'],r['channel'],r['section'])
+            for r in channel_registry().values()]
 
 
 def request(url):
