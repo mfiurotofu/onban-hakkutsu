@@ -58,6 +58,19 @@ class ListenLinksTests(unittest.TestCase):
         spotify = next(r for r in rows if r['service'] == 'spotify')
         self.assertEqual(spotify['access'], 'subscription')
 
+    def test_librefm_before_lastfm(self):
+        e = {'entity_id': 'e1', 'display_name': 'Cassiber',
+             'discogs_id': '', 'mbid': ''}
+        rows = ll.links_for(e, {})
+        services = [r['service'] for r in rows]
+        self.assertLess(services.index('librefm'),
+                        services.index('lastfm'))
+        self.assertLess(services.index('librefm'),
+                        services.index('spotify'))
+        libre = next(r for r in rows if r['service'] == 'librefm')
+        self.assertEqual(libre['access'], 'open')
+        self.assertEqual(libre['url'], 'https://libre.fm/music/Cassiber')
+
 
 if __name__ == '__main__':
     unittest.main()

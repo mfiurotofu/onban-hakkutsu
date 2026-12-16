@@ -41,9 +41,11 @@ SERVICE_ORDER = {'bandcamp': (1, 'open'),
                  'youtube': (4, 'free'),
                  'discogs': (5, 'open'),
                  'musicbrainz': (6, 'open'),
-                 'deezer': (7, 'subscription'),
-                 'spotify': (8, 'subscription'),
-                 'applemusic': (9, 'subscription')}
+                 'librefm': (7, 'open'),
+                 'deezer': (8, 'subscription'),
+                 'spotify': (9, 'subscription'),
+                 'applemusic': (10, 'subscription'),
+                 'lastfm': (11, 'free')}
 
 
 def links_for(entity, bandcamp_pages):
@@ -75,10 +77,12 @@ def links_for(entity, bandcamp_pages):
     if entity['mbid']:
         add('musicbrainz', 'direct',
             f"https://musicbrainz.org/artist/{entity['mbid']}")
+    add('librefm', 'search', f'https://libre.fm/music/{q}')
     add('deezer', 'search', f'https://www.deezer.com/search/{q}')
     add('spotify', 'search', f'https://open.spotify.com/search/{q}')
     add('applemusic', 'search',
         f'https://music.apple.com/jp/search?term={q}')
+    add('lastfm', 'search', f'https://www.last.fm/music/{q}')
     return sorted(rows, key=lambda r: r['priority'])
 
 
