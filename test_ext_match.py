@@ -16,6 +16,8 @@ class FakeOpener:
 
     def __call__(self, request):
         self.calls += 1
+        if isinstance(self.payload, bytes):
+            return self.status, {}, self.payload
         return self.status, {}, json.dumps(self.payload).encode()
 
 
@@ -136,6 +138,72 @@ class ExtMatchTests(unittest.TestCase):
             'entity', 'ent-0001', '篠田昌已', 'musicbrainz',
             ('Masami Shinoda', '篠田昌已'), 'artist'))
         self.assertEqual([r['external_id'] for r in rows], ['mb-9'])
+
+    def test_deezer_and_itunes_rows(self):
+        fetcher, _ = self.fetcher({'data': [
+            {'id': 123, 'name': 'Cassiber', 'nb_fan': 42,
+             'link': 'https://www.deezer.com/artist/123'}]})
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0004', 'カシーバー', 'deezer',
+            ('Cassiber',), 'artist'))
+        self.assertEqual(rows[0]['external_id'], '123')
+        fetcher, _ = self.fetcher({'results': [
+            {'artistId': 99, 'artistName': 'Cassiber',
+             'primaryGenreName': 'Rock', 'artistLinkUrl': 'https://x'}]})
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0004', 'カシーバー', 'itunes',
+            ('Cassiber',), 'artist'))
+        self.assertEqual(rows[0]['external_id'], '99')
+
+    def test_viaf_and_openlibrary_rows(self):
+        fetcher, _ = self.fetcher({'result': [
+            {'term': 'Shinoda, Masami', 'viafid': '12345',
+             'nametype': 'personal'}]})
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0001', '篠田昌已', 'viaf',
+            ('Shinoda, Masami',), 'artist'))
+        self.assertEqual(rows[0]['external_id'], '12345')
+        fetcher, _ = self.fetcher({'docs': [
+            {'key': '/authors/OL1A', 'name': 'Masami Shinoda',
+             'birth_date': '1958', 'top_work': 'X'}]})
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0001', '篠田昌已', 'openlibrary',
+            ('Masami Shinoda',), 'artist'))
+        self.assertEqual(rows[0]['external_id'], 'OL1A')
+
+    def test_ndl_xml_rows(self):
+        xml = ('<rss xmlns:dc="http://purl.org/dc/elements/1.1/">'
+               '<channel><item><title>或る演奏会</title>'
+               '<link>https://ndlsearch.ndl.go.jp/books/R1</link>'
+               '<dc:creator>篠田昌已</dc:creator></item></channel></rss>'
+               ).encode()
+        fetcher, _ = self.fetcher(xml)
+        rows = ext_match.run_job(fetcher, (
+            'entity', 'ent-0001', '篠田昌已', 'ndl',
+            ('篠田昌已',), 'artist'))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['candidate_name'], '篠田昌已')
+
+    def test_nominatim_place_rows(self):
+        fetcher, _ = self.fetcher([
+            {'osm_type': 'city', 'osm_id': 42,
+             'display_name': 'Lagos, Nigeria', 'lat': '6.5',
+             'lon': '3.3', 'class': 'place', 'type': 'city'}])
+        rows = ext_match.run_job(fetcher, (
+            'place', 'plc-0001', 'Lagos', 'nominatim',
+            ('Lagos',), ''))
+        self.assertEqual(rows[0]['external_id'], 'city/42')
+        self.assertIn('6.5', rows[0]['evidence'])
+
+    def test_plan_places_and_gating(self):
+        places = [{'place_id': 'p1', 'display_name': 'Lagos',
+                   'wikidata_id': '', 'geonames_id': '',
+                   'lat': '', 'lon': ''}]
+        jobs = ext_match.plan([], [], places,
+                              {'wikidata', 'nominatim', 'geonames'})
+        self.assertEqual({j[3] for j in jobs},
+                         {'wikidata', 'nominatim', 'geonames'})
+        self.assertFalse(ext_match.available('discogs'))
 
     def test_done_keys_reads_proposals(self):
         path = self.cache / 'proposals.csv'
