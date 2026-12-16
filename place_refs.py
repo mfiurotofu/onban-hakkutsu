@@ -42,9 +42,9 @@ RELATIONS = {
     "P551": "residence",
 }
 
-FIELDS = ["entity_id", "entity_name", "wikidata_id", "relation",
-          "place_qid", "place_name", "lat", "lon", "precision_guess",
-          "source_url", "status"]
+FIELDS = ["entity_id", "entity_name", "wikidata_id", "qid_basis",
+          "relation", "place_qid", "place_name", "lat", "lon",
+          "precision_guess", "source_url", "status"]
 
 
 def load_cache():
@@ -142,8 +142,8 @@ def claim_coord(entity):
 
 
 def precision_guess(place_entity, place_name):
-    """座標の粒度の粗い推測。国の項目なら country、ほかは city と置く。
-    最終判断はレビュー側。ここは候補の印でしかない。"""
+    """座標の粒度の粗い推測。国の項目なら country、それ以外は
+    unknown（レビュー側が決める。city と決め打ちしない）。"""
     for claim in (place_entity.get("claims") or {}).get("P31", []):
         try:
             qid = claim["mainsnak"]["datavalue"]["value"]["id"]
@@ -151,7 +151,7 @@ def precision_guess(place_entity, place_name):
             continue
         if qid in ("Q6256", "Q3624078", "Q3024240"):  # country 系
             return "country"
-    return "city"
+    return "unknown"
 
 
 def proposals_for(fetcher, entity_id, name, known_qid=""):
@@ -162,24 +162,23 @@ def proposals_for(fetcher, entity_id, name, known_qid=""):
     ent = ents.get(qid)
     if not ent:
         return []
-    place_qids = []
-    rel_of = {}
+    pairs = []
     for prop, relation in RELATIONS.items():
         for pq in claim_qids(ent, prop):
-            place_qids.append(pq)
-            rel_of[pq] = relation
-    if not place_qids:
+            pairs.append((relation, pq))
+    if not pairs:
         return []
-    places = wb_entities(fetcher, sorted(set(place_qids)))
+    places = wb_entities(fetcher, sorted({pq for _, pq in pairs}))
     rows = []
-    for pq in sorted(set(place_qids)):
+    for relation, pq in pairs:
         pe = places.get(pq)
         if not pe:
             continue
         lat, lon = claim_coord(pe)
         rows.append({
             "entity_id": entity_id, "entity_name": name, "wikidata_id": qid,
-            "relation": rel_of[pq], "place_qid": pq,
+            "qid_basis": "confirmed" if known_qid else "search",
+            "relation": relation, "place_qid": pq,
             "place_name": label_of(pe), "lat": lat, "lon": lon,
             "precision_guess": precision_guess(pe, label_of(pe)),
             "source_url": f"https://www.wikidata.org/wiki/{qid}",

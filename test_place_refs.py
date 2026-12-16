@@ -43,6 +43,7 @@ def test_proposals_for_extracts_birthplace_with_coords():
     assert r["relation"] == "born"
     assert r["place_name"] == "東京"
     assert r["lat"] == "35.68" and r["lon"] == "139.69"
+    assert r["qid_basis"] == "confirmed"
     assert r["status"] == "unreviewed"
     assert r["source_url"] == "https://www.wikidata.org/wiki/Q111"
 
@@ -55,7 +56,7 @@ def test_no_qid_no_rows():
 def test_precision_country():
     ent = {"claims": {"P31": [{"mainsnak": {"datavalue": {"value": {"id": "Q6256"}}}}]}}
     assert pr.precision_guess(ent, "Nigeria") == "country"
-    assert pr.precision_guess({"claims": {}}, "Lagos") == "city"
+    assert pr.precision_guess({"claims": {}}, "Lagos") == "unknown"
 
 
 if __name__ == "__main__":

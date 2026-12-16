@@ -27,10 +27,25 @@ class ClassifyTests(unittest.TestCase):
             '(House/New Jack Swing) [Full Remix EP]', 2303)
         self.assertEqual(v, 'keep')
 
-    def test_interview_and_game_commentary_excluded(self):
-        self.assertEqual(self.verdict('作曲家インタビュー')[0],
-                         'exclude_candidate')
+    def test_interview_is_document_game_commentary_excluded(self):
+        # Interviews and documentaries stay as reference material
+        # (review P1, 2026-12-17); game commentary is still excluded.
+        self.assertEqual(self.verdict('作曲家インタビュー')[0], 'document')
+        self.assertEqual(self.verdict('某楽団のドキュメンタリー')[0],
+                         'document')
         self.assertEqual(self.verdict('レトロゲーム実況 その3')[0],
+                         'exclude_candidate')
+
+    def test_dj_substring_is_not_a_dj(self):
+        # 'dj' inside another word (adjust) must not trigger the DJ rule.
+        self.assertEqual(self.verdict('Adjust Radio live stream', 3600)[0],
+                         'exclude_candidate')
+        self.assertEqual(self.verdict('或る名義 DJセット', 1800)[0], 'keep')
+
+    def test_stream_hyphen_alone_is_not_document(self):
+        # A hyphen is not evidence of music; streamed-music needs
+        # music words or feat. (review P1, 2026-12-17).
+        self.assertEqual(self.verdict('或る店 - ライブ配信', 3600)[0],
                          'exclude_candidate')
 
     def test_talk_words_are_review_not_exclude(self):

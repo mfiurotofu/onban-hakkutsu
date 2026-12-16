@@ -6,3 +6,4 @@ __pycache__/
 .ext-cache/
 .filter-cache/
 .web-cache/
+/.place-cache/

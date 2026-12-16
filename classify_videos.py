@@ -43,18 +43,19 @@ STREAM_WORDS = ['ライブ配信', '生配信', '生放送', '配信アーカイ
                 'streaming live', '24/7 stream', 'on air stream']
 # Strong non-music wording.
 NONMUSIC_WORDS = ['ゲーム実況', '実況プレイ', '記者会見', '講演会',
-                  'シンポジウム', 'インタビュー', 'interview',
-                  'documentary', 'ドキュメンタリー',
-                  'ニュース速報', 'news report']
+                  'シンポジウム', 'ニュース速報', 'news report']
 # Reference material: about a work, or a work delivered through a
-# stream. Indexed as documents, never digging targets.
-DOCUMENT_WORDS = ['trailer', '予告編']
+# stream. Interviews and documentaries are documents too — they may
+# be about music, and as unreviewed candidates the safe side is to
+# keep them as reference material, never digging targets.
+DOCUMENT_WORDS = ['trailer', '予告編', 'インタビュー', 'interview',
+                  'documentary', 'ドキュメンタリー']
 # Words that occur in non-music uploads but also in music
 # programmes; alone they only earn a review.
 REVIEW_WORDS = ['雑談', 'トーク', 'talk show', 'ポッドキャスト',
                 'podcast', 'ラジオドラマ', '朗読', '落語', 'asmr',
                 '講座', 'lecture', 'メイキング', '裏側', 'vlog']
-DJ_WORDS = ['dj', 'd.j.', 'ディージェー', 'ｄｊ']
+DJ_WORDS = ['ディージェー', 'ｄｊ']
 MUSIC_WORDS = ['full album', 'full ep', 'full lp', 'album', 'ep]',
                'single]', '7inch', '12inch', 'vinyl', 'cassette',
                'mixtape', 'mix tape', 'compilation']
@@ -64,11 +65,19 @@ def has(text, words):
     return [w for w in words if w in text]
 
 
+import re
+DJ_RE = re.compile(r'(?<![a-z])d\.?j\.?(?![a-z])')
+
+
+def is_dj(text):
+    return bool(DJ_RE.search(text)) or bool(has(text, DJ_WORDS))
+
+
 def classify(title, duration):
     """Return (verdict, reasons). duration may be '' or seconds."""
     text = ' ' + title.casefold() + ' '
     reasons = []
-    if has(text, DJ_WORDS) or ' dj ' in text or text.startswith(' dj'):
+    if is_dj(text):
         return 'keep', ['dj']
     document = has(text, DOCUMENT_WORDS)
     if document:
@@ -76,7 +85,7 @@ def classify(title, duration):
     stream = has(text, STREAM_WORDS)
     if stream:
         music = has(text, MUSIC_WORDS)
-        if music or 'feat.' in text or ' - ' in title or ' – ' in title:
+        if music or 'feat.' in text:
             return 'document', (['stream:' + w for w in stream]
                                 + ['streamed-music'])
         reasons += ['stream:' + w for w in stream]
