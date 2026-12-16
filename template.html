@@ -5,13 +5,11 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 system-ui,"Noto Sans JP",sans-serif;overflow-wrap:anywhere;line-break:strict}
-body:before{content:'';display:block;height:5px;background:linear-gradient(90deg,var(--red) 15%,var(--pine) 15%)}
 .wrap{max-width:1136px;margin:auto;padding:0 32px 70px}
 header,nav,.bar,.meta,.field,.titleRow,.filters,#graph article,.namebar,.mark,.options{display:flex;align-items:center;gap:12px}
 header,.bar,.titleRow{justify-content:space-between}
 header{padding:26px 0}
 .mark{gap:16px}
-.mark svg{width:68px;height:68px;transform:rotate(-16deg)}
 h1,h2,p{margin:0}
 h1{font:900 36px/1.25 "Yu Mincho",serif;letter-spacing:.08em}
 .kicker{font:700 11px/1.6 var(--mono);letter-spacing:.2em;color:var(--red)}
@@ -25,7 +23,7 @@ nav button:last-child{margin-left:auto}
 svg{width:21px;height:21px;flex:none;vertical-align:middle}
 a{color:var(--pine);text-decoration-thickness:1px;text-underline-offset:4px}
 button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cf6c23;outline-offset:2px}
-@media(hover:hover){button:hover,summary:hover{background:#e8e8da}a:hover{color:var(--red)}}
+@media(hover:hover){button:hover,summary:hover{background:#e6e5fa}a:hover{color:var(--red)}}
 input,select{border:1px solid #9faea6;border-radius:5px;padding:8px;background:var(--white);min-width:0}
 input{cursor:text}
 input[type=checkbox]{cursor:pointer;min-height:auto;width:18px;height:18px;vertical-align:middle;accent-color:var(--pine)}
@@ -33,10 +31,10 @@ input[type=checkbox]{cursor:pointer;min-height:auto;width:18px;height:18px;verti
 .field:focus-within{box-shadow:0 0 0 3px #bfd2c9}
 #q{flex:1;border:none;outline:none;font-size:18px;min-height:50px;padding:6px 0;background:transparent}
 #q::placeholder{color:#66756d}
-#applied button{background:#e3ece4;border-radius:5px;margin:5px 5px 0 0;text-align:left}#suggest,#seeds,#queries{display:flex;flex-wrap:wrap;gap:5px}
+#applied button{background:#e8e8fa;border-radius:5px;margin:5px 5px 0 0;text-align:left}#suggest,#seeds,#queries{display:flex;flex-wrap:wrap;gap:5px}
 #suggest:not(:empty),#seeds{padding:10px 0}
-#suggest button,#seeds button{background:#e3ece4;border-radius:5px;color:var(--pine)}
-#suggest button:hover,#seeds button:hover{background:#d3e3d8}
+#suggest button,#seeds button{background:#e8e8fa;border-radius:5px;color:var(--pine)}
+#suggest button:hover,#seeds button:hover{background:#dad8fc}
 #tools{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:5px;border-bottom:1px solid var(--line);padding:6px 0}
 #tools details{display:contents}
 summary{list-style:none;display:flex;align-items:center;gap:7px;user-select:none}
@@ -64,7 +62,6 @@ h2{font-size:21px;letter-spacing:.04em}
 #count{font-variant-numeric:tabular-nums}
 #list{border-top:2px solid var(--pine)}
 .record{display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:16px;padding:19px 0;border-bottom:1px solid var(--line);align-items:start}
-.disc{width:52px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--paper) 0 4%,var(--label) 5% 32%,#142622 33% 38%,transparent 39%),repeating-radial-gradient(circle,#20342f 0 1px,#41514a 1.5px 2px,#1a302b 2px 3px);display:grid;place-items:center;margin-top:3px}
 .meta{flex-wrap:wrap;gap:4px 11px;line-height:1.45}
 .record .title{text-wrap:pretty;min-height:44px;line-height:1.48}
 .meta .credit{display:inline-block;max-width:100%;vertical-align:top;overflow-wrap:anywhere}
@@ -123,7 +120,6 @@ html{scroll-padding-bottom:92px}
 .wrap{padding:0 14px 12px}
 header{padding:16px 0}
 .mark{gap:9px}
-.mark svg{width:44px;height:44px}
 h1{font-size:25px}
 .kicker{font-size:9px}
 #stats{font:11px/1.6 system-ui;max-width:120px;white-space:pre-line}
@@ -145,11 +141,68 @@ h2{font-size:18px}
 #chart button{width:28px;height:28px}
 }
 @media(max-width:365px){#stats{display:none}#tools summary,#all{padding-inline:3px}}
+:root{--paper:#f6f5f0;--ink:#161623;--pine:#292db3;--red:#3134c7;--sub:#575762;--line:#d2d2d9;--white:#fff}
+header{position:relative;isolation:isolate;overflow:hidden;background:#3435cd;color:white;margin:0 -32px;padding:26px 32px;min-height:176px}
+.press{position:absolute;right:0;top:0;width:auto;height:100%;z-index:-1}
+.kicker{color:#ffdc45;font:800 12px var(--mono);letter-spacing:.26em}
+h1{font:1000 clamp(38px,5vw,63px)/1.25 system-ui,sans-serif;letter-spacing:.02em;-webkit-text-stroke:1px}
+#stats{font:600 13px system-ui;color:white;text-align:left;margin-top:8px}
+nav{border-color:var(--ink);gap:24px}
+nav .active{border-color:var(--pine)}
+.field{border-radius:0;border:2px solid var(--ink);box-shadow:4px 4px 0 #171721}
+.field:focus-within{border-color:var(--pine);box-shadow:4px 4px 0 var(--pine)}
+#tools{margin-top:7px}
+#tools details>div,#tools details>section,#suggest button,#seeds button,#applied button{background:#e8e8fa}
+#list{border-color:var(--ink)}
+.record{grid-template-columns:88px minmax(0,1fr) 44px;gap:16px;padding:18px 0}
+.disc{display:block;position:relative;width:100%;aspect-ratio:1;align-self:start;margin-top:3px;overflow:hidden;background:#ff704d}
+.disc:before,.disc:after{content:'';position:absolute;inset:0}
+.motif0:before{background:repeating-radial-gradient(circle at 0 100%,#141426 0 5%,transparent 5% 10%)}
+.motif0:after{inset:12% 12% 58% 58%;border-radius:50%;background:#ffdf46}
+.motif1{background:#ffda42}
+.motif1:before{background:repeating-linear-gradient(120deg,#252bbf 0 8%,transparent 8% 16%);clip-path:circle(43%)}
+.motif1:after{background:#161624;clip-path:circle(11%)}
+.motif2{background:#141424}
+.motif2:before{inset:9%;background:repeating-radial-gradient(ellipse at center,#efdcec 0 3%,transparent 3% 8%);transform:skew(-19deg) scaleX(.67);border-radius:50%}
+.motif2:after{clip-path:circle(13% at 72% 72%);background:#ff583b}
+.motif3{background:conic-gradient(from 90deg,#ff704d 25%,#3037c8 0 50%,#ff704d 0 75%,#3037c8 0)}
+.motif3:before{background:#ffdd54;clip-path:polygon(0 50%,50% 0,50% 50%,100% 50%,50% 100%,50% 50%)}
+.motif4{background:repeating-linear-gradient(45deg,#171721 0 6%,#a6dbc7 6% 12%)}
+.motif4:after{background:#3535cd;clip-path:circle(29%)}
+.record .title{font-weight:800;font-size:20px;line-height:1.3;padding:3px 0 6px}
+.record summary{font-size:13px;color:var(--pine)}
+.meta b{font:700 12px system-ui;color:var(--ink)}
+.save{border:0;border-radius:0;background:#e8e8f5}
+@media(min-width:980px){
+#columns:not(.chosen) #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+}
+@media(max-width:840px){header{margin:0 -18px;padding-inline:18px}nav{gap:0}}
+@media(max-width:700px){
+header{min-height:124px;margin:0 -14px 16px;padding:18px 14px}
+.press{right:-75px}
+.kicker{font-size:10px}
+h1{font-size:clamp(28px,8.8vw,40px);margin-top:3px}
+#stats{display:block;font-size:10px;max-width:none}
+nav{background:#161624;color:white}
+nav .active{color:#ffdc45;border-color:#ffdc45}
+nav button:hover{background:#30304a}
+.record{grid-template-columns:64px minmax(0,1fr) 44px;gap:10px;padding:14px 0}
+.record .title{font-size:16px}
+.record summary{font-size:12px}
+.bar{padding:9px 0}
+}
+@media(max-width:360px){.press{right:-108px}.record{grid-template-columns:46px minmax(0,1fr) 44px;gap:7px}}
 </style></head>
 <body><div class="wrap">
 <header><div class="mark">
-<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#14473f"/><path d="M8 30A24 24 0 0 1 30 8M12 30A20 20 0 0 1 30 12M16 30A16 16 0 0 1 30 16M56 34A24 24 0 0 1 34 56M52 34A20 20 0 0 1 34 52M48 34A16 16 0 0 1 34 48" fill="none" stroke="#faf6ed"/><circle cx="32" cy="32" r="11" fill="#d9552a"/><circle cx="32" cy="32" r="3" fill="#faf6ed"/></svg>
-<div><div class="kicker">ONBAN HAKKUTSU</div><h1>音盤発掘室</h1></div></div><div id="stats"></div></header>
+<div><div class="kicker">ONBAN HAKKUTSU</div><h1>音盤発掘室</h1><div id="stats"></div></div></div>
+<svg class="press" viewBox="0 0 360 180" aria-hidden="true">
+<circle cx="214" cy="107" r="162" fill="#101022"/>
+<g fill="none" stroke="#777591" stroke-width="1"><circle cx="214" cy="107" r="62"/><circle cx="214" cy="107" r="67"/><circle cx="214" cy="107" r="72"/><circle cx="214" cy="107" r="77"/><circle cx="214" cy="107" r="87"/><circle cx="214" cy="107" r="92"/><circle cx="214" cy="107" r="97"/><circle cx="214" cy="107" r="102"/><circle cx="214" cy="107" r="107"/><circle cx="214" cy="107" r="112"/><circle cx="214" cy="107" r="122"/><circle cx="214" cy="107" r="127"/><circle cx="214" cy="107" r="132"/><circle cx="214" cy="107" r="137"/><circle cx="214" cy="107" r="147"/><circle cx="214" cy="107" r="152"/><circle cx="214" cy="107" r="157"/></g>
+<circle cx="214" cy="107" r="56" fill="#ffda42"/><path d="M158 107a56 56 0 0 1 112 0" fill="#ff684c"/>
+<circle cx="214" cy="107" r="7" fill="#121220"/>
+<path d="M28 -6V50L94 116" stroke="#fcf9ed" fill="none" stroke-width="7"/><path d="M80 103l26 26" stroke="#ff684c" stroke-width="18"/>
+</svg></header>
 <nav id="nav" aria-label="展示切替"></nav>
 <main id="explore">
 <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
@@ -208,7 +261,7 @@ const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+
 ...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,D.video_ids.filter(x=>x.video_id===id).map(x=>x.entity_id)])]
 items.forEach(x=>x.push(words(x[1]+' '+x[3]).join(' ')+' '+norm(x[1])+' '+norm(x[3])))
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]))
-$('stats').textContent=new Set(D.rows.map(r=>r[1])).size+' チャンネル\n'+D.rows.length.toLocaleString()+' 動画'
+$('stats').textContent=new Set(D.rows.map(r=>r[1])).size+' チャンネル  /  '+D.rows.length.toLocaleString()+' 動画'
 let current='',trail=[],hits=[],pos=0,mode='explore'
 const tabs={explore:'音盤検索',dig:'発掘',atlas:'世界地図',library:'文献・舞台',saved:'しおり'}
 const buttons={},views={},savedKey='onban-v1-bookmarks'
@@ -452,12 +505,14 @@ function renderMetadata(parent,source,archive,description){
  })
  if(archive.note)put(info,'span',archive.note).className='note'
 }
+const printIds=new Map(items.map((row,i)=>[row,i%5]))
 function more(){
  for(let row of hits.slice(pos,pos+25)){
   let [src,t,u,desc,c,b,id]=row
   const outer=put($('list'),'article');outer.className='record'
   let disc=put(outer,'div');disc.className='disc'
-  disc.style.setProperty('--label',c?'#e65b32':id||src==='Internet Archive'?'#e4b344':'#6fb1a3')
+  disc.setAttribute('aria-hidden','true')
+  disc.className+=' motif'+(printIds.get(row))
   let el=put(outer,'div')
   const title=a(el,t,u);title.className='title';title.dir='auto'
   renderMetadata(el,src,archiveByUrl.get(u),c?desc:desc.split('　')[0])
