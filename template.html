@@ -230,6 +230,20 @@ nav{gap:12px;border-top:0;margin-bottom:20px}
 #out{margin-top:14px}#out h3{margin:0 0 8px;font-size:16px}#queries{display:block}
 #queries section{border-top:1px solid var(--line);padding:8px 0}#queries h4{font-size:13px;margin:0;color:var(--sub)}
 #queries a{padding:8px 6px 8px 0;margin-right:10px;line-height:1.3}#queries small{display:block}
+#wander{margin:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+#wander h3,#shelfIndex h4,#paths h4{margin:0 0 6px;font-size:15px}
+#wanderControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#wanderControls select{flex:1 1 175px}
+#wanderControls button,#shelfIndex button,#paths button{border:1px solid var(--line);border-radius:3px;background:var(--white)}
+#wanderPick{padding:8px 0}#wanderPick:empty{display:none}
+#wanderPick article{border-left:3px solid var(--red);padding:8px 12px}
+#wanderPick a{display:block;font-weight:650}
+#shelfIndex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#shelfIndex h4{width:100%}#shelfIndex button{text-align:left}
+#paths article{border-top:1px solid var(--line);padding:10px 0}#paths article small{display:block}
+#paths article a{font-size:13px;margin-right:12px}
+#order{min-height:36px;font-size:13px}
+@media(max-width:700px){#wanderControls button{flex:1}#wanderControls select{flex-basis:100%}}
 </style></head>
 <body><div class="wrap">
 <header><div class="mark">
@@ -263,13 +277,18 @@ nav{gap:12px;border-top:0;margin-bottom:20px}
 <div id="nameCount" role="status"></div><div id="seeds"></div></section></details>
 <button id="all">条件を解除</button></div>
 <div id="applied"></div><div id="hint" role="status"></div>
+<section id="wander" aria-label="偶然の発掘"><h3>棚をめくる</h3>
+<div id="wanderControls"><select id="drawMethod" aria-label="抽選方法"><option value="item">資料を等確率で引く</option><option value="shelf">投稿者・資料元を等確率で引く</option></select><button id="wanderDraw" type="button">一枚引く</button><button id="wanderReset" type="button">抽選をリセット</button></div>
+<small>現在の条件の中だけで抽選。好みや閲覧履歴から選びません。同じ抽選中は重複なし。</small>
+<div id="wanderPick" aria-live="polite"></div><details id="shelfBrowser"><summary>現在の棚の内訳</summary><div id="shelfIndex"></div></details>
+</section>
 <div id="columns"><div id="side" hidden>
 <div id="trail"></div><div id="root"></div><nav id="nodeContents" aria-label="この名義の目次"></nav>
 <details id="readPanel"><summary id="readTitle">読み物</summary><div id="reading"></div></details>
-<details id="graphPanel"><summary id="graphTitle">関連する人と作品</summary><div id="graph"></div>
+<details id="graphPanel"><summary id="graphTitle">関連する人と作品</summary><div id="graph"></div><details id="pathPanel"><summary>もう一歩先の関係</summary><div id="paths"></div></details>
 <small>所属歴には歴代メンバーを含みます。同時在籍や共演は各出典をご確認ください。</small></details>
 <section id="out"><h3>外部リンク</h3><div id="queries"></div></section></div>
-<div><div class="bar"><h2 id="results">音盤検索</h2><div id="count" aria-live="polite"></div></div>
+<div><div class="bar"><h2 id="results">音盤検索</h2><div id="count" aria-live="polite"></div><select id="order" aria-label="資料の並び順"><option value="">既定順</option><option value="catalogue">登録順</option><option value="title">題名順</option><option value="shelf">棚・題名順</option><option value="low">指標が少ない順</option></select></div>
 <div id="list"></div><div id="empty" hidden></div><button id="more">続きを表示</button><button id="top">検索欄へ ↑</button></div></div>
 </main>
 <section id="atlas" hidden><h2>世界地図</h2>
@@ -360,8 +379,8 @@ function refreshSaved(row){
  const target=next?.querySelector('.save')||$('empty').querySelector?.('button')
  target?.focus()
 }
-const fields=['q','nameQuery','nameType','area','ch','src','metric','limit','limitMode','era','kind','medium','genre','placeFilter']
-const panels=['filters','entry','readPanel','graphPanel','out']
+const fields=['q','nameQuery','nameType','area','ch','src','metric','limit','limitMode','era','kind','medium','genre','placeFilter','order','drawMethod']
+const panels=['filters','entry','readPanel','graphPanel','out','shelfBrowser','pathPanel']
 function snapshot(){
  return {directoryLimit,directoryY:$('seeds').scrollTop,expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
 }
@@ -400,7 +419,7 @@ function change(key){
  }
  for(let k of ['atlas','library','dig'])$(k).hidden=k!==key
  $('explore').hidden=['atlas','library'].includes(key)
- $('sourceLabel').hidden=key==='dig'
+ $('sourceLabel').hidden=key==='dig';$('wander').hidden=!['explore','dig'].includes(key)
  $('hint').textContent=key==='saved'?(durable?'しおりはこのブラウザに保存されます。':'しおりはこの画面を閉じるまで有効です。'):''
 }
 function side(id){
@@ -410,7 +429,7 @@ function reset(){
  current='';trail=[];side('');for(let id of ['q','src','area','ch'])$(id).value=''
  $('nameQuery').value=$('nameType').value='';renderDirectory()
  $('filters').open=$('entry').open=false
- $('metric').value='views';loose=false;metricChange()
+ $('metric').value='views';$('order').value='';loose=false;metricChange()
 }
 function showReading(p,x,full){
  let line=put(p,'article')
@@ -427,6 +446,7 @@ function shelf(){
 }
 options('genre',D.reading.map(x=>x.category));options('medium',D.documents.map(x=>x.kind))
 $('genre').onchange=$('medium').onchange=shelf;shelf()
+/*EXPLORATION_MODULE*/
 const relationWords={member_of:'所属',performed_on:'演奏・参加',composed:'作曲',original_work_for:'原作品',thanked_in:'謝辞',selected_by:'選曲',mentioned_in:'言及',collaborated_with:'共演・協働',produced:'制作',released_by:'発売',founded:'設立'}
 function relationDescription(x,id){
  return [(x.subject_id===id?'→':'←')+' '+(relationWords[x.predicate]||x.predicate||'関係'),x.detail,[x.valid_from,x.valid_to].filter(Boolean).join(' – ')].filter(Boolean).join(' · ')
@@ -441,6 +461,23 @@ function renderOutbound(e){
   for(const x of groups[key]){const link=a(section,x.name+(x.kind==='search'?'で検索':' ↗'),x.url);if(link&&x.note)link.title=x.note}
  }
  $('out').hidden=!root.children.length
+}
+function renderRelationPaths(id){
+ const root=$('paths');root.replaceChildren();$('pathPanel').open=false
+ const paths=relationPaths(id,D.entity_links).filter(x=>entities.has(x.via)&&entities.has(x.target))
+ $('pathPanel').hidden=!paths.length
+ function show(limit){
+  root.replaceChildren()
+  put(root,'small',paths.length+' 経路 · 直接の関係を二つ連ねたもの。共演・所属を新たに推定するものではありません。')
+  for(const path of paths.slice(0,limit)){
+   const line=put(root,'article')
+   btn(line,caption(path.via),()=>openNode(path.via));put(line,'small',relationDescription(path.first,id))
+   btn(line,caption(path.target),()=>openNode(path.target));put(line,'small',relationDescription(path.second,path.via))
+   a(line,'第1の関係の出典',path.first.source_url);a(line,'第2の関係の出典',path.second.source_url)
+  }
+  if(paths.length>limit)btn(root,'続きを表示',()=>show(limit+20))
+ }
+ if(paths.length)show(20)
 }
 function renderNodeContents(){
  const root=$('nodeContents');root.replaceChildren()
@@ -480,6 +517,7 @@ function openNode(id,record=true){
   let other=x.subject_id===id?x.object_id:x.subject_id,line=put($('graph'),'article')
   btn(line,label(other),()=>openNode(other));put(line,'small',relationDescription(x,id));a(line,'出典',x.source_url)
  }
+ renderRelationPaths(id)
  $('graphTitle').textContent='関連する人と作品　'+links.length
  $('graphPanel').hidden=!links.length
  $('readTitle').textContent='読み物と文献　'+$('reading').children.length
@@ -490,7 +528,7 @@ function openNode(id,record=true){
  $('graph').scrollTop=$('reading').scrollTop=0
  const locations=geo.filter(x=>(x.entity_id||x.work_id)===id)
  if(locations.length){const section=put(r,'div');put(section,'strong','関連する場所');for(const pid of new Set(locations.map(x=>x.place_id))){const p=places.get(pid);if(p)btn(section,p.display_name,()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=pid;draw()})}}
- $('q').value=label(id);for(let k of ['area','ch','src'])$(k).value=''
+ $('q').value=label(id);for(let k of ['area','ch','src','order'])$(k).value=''
  filter(false);renderNodeContents();if(record)$('trail').scrollIntoView({block:'start'})
 }
 function observation(row,metric=$('metric').value||'views'){
@@ -577,7 +615,7 @@ function readCriteria(free){
   mode,current,free,q:$('q').value.trim(),
   area:$('area').value,channel:$('ch').value,source:$('src').value,
   metric:$('metric').value||'views',tape:$('tape').checked,
-  limitMode:$('limitMode').value,limit:Number($('limit').value)
+  limitMode:$('limitMode').value,limit:Number($('limit').value),order:$('order').value
  }
 }
 // The catalog is fixed for the lifetime of this offline file. No DOM reads here.
@@ -590,7 +628,7 @@ function searchCatalog(criteria,saved){
   tokens.every(t=>e.labels.some(x=>has(words(x).join(' ')+' '+norm(x),t))))
  const ambiguous=!!suggest&&same.length>1&&!free
  let groups=same.length===1?[same[0].labels.map(norm)]:tokens.map(t=>{const m=exact(t);return m.length===1?m[0].labels.map(norm):[t]})
- const hits=ambiguous?[]:items.filter(row=>{
+ let hits=ambiguous?[]:items.filter(row=>{
   const [src,t,u,desc,ch,area,id,ids,text]=row
   if(mode==='saved'&&!saved.has(u))return false
   if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
@@ -602,7 +640,8 @@ function searchCatalog(criteria,saved){
   let m=observation(row,metric)
   return limitMode==='missing'?!m:m&&m[0]<=limit
  })
- if(mode==='dig')hits.sort((a,b)=>(observation(a,metric)?.[0]??Infinity)-(observation(b,metric)?.[0]??Infinity))
+ const order=criteria.order||(mode==='dig'?'low':'catalogue')
+ hits=orderCatalogue(hits,order==='low'&&mode!=='dig'?'catalogue':order,row=>observation(row,metric)?.[0])
  const documents=mode==='explore'&&!current&&q&&!ambiguous&&!b&&!c&&!source
   ?[...D.documents,...D.reading].filter(x=>{
    if(urlResult)return x.url===q||x.archive_url===q||urlResult.entityMatches.some(e=>e.entity_id===x.entity_id)
@@ -623,6 +662,8 @@ function filter(free=loose){
  const docPanel=$('crossDocs');docPanel.replaceChildren();docPanel.hidden=!documents.length
  if(documents.length){put(docPanel,'h3','文献・読み物 · '+documents.length+' 件');for(const x of documents.slice(0,8))showReading(docPanel,x,true);if(documents.length>8)btn(docPanel,'全件表示',()=>{docPanel.replaceChildren();put(docPanel,'h3','文献・読み物 · '+documents.length+' 件');for(const x of documents)showReading(docPanel,x,true)})}
  $('digPick').replaceChildren();$('digShuffle').disabled=mode!=='dig'||!hits.length
+ $('order').options?.[4]&&($('order').options[4].disabled=mode!=='dig')
+ renderWander(criteria)
  $('limit').disabled=criteria.limitMode==='missing'
  const s=$('suggest')
  s.replaceChildren()
@@ -645,10 +686,37 @@ function filter(free=loose){
  }
  pos=0;$('list').replaceChildren();more()
 }
+let drawSeen=new Set(),drawSignature=''
+function renderWander(criteria){
+ const signature=JSON.stringify({...criteria,order:''})
+ if(signature!==drawSignature){drawSignature=signature;drawSeen.clear();$('wanderPick').replaceChildren()}
+ $('wanderDraw').disabled=!hits.some(row=>!drawSeen.has(row[2]))
+ const root=$('shelfIndex');root.replaceChildren()
+ const groups=shelfGroups(hits)
+ put(root,'h4',groups.size+' 棚 · '+hits.length+' 資料')
+ for(const [key,rows] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'ja'))){
+  btn(root,key+' ('+rows.length+')',()=>{const row=rows[0];if(row[4]){$('ch').value=row[4];$('src').value=''}else{$('ch').value='';$('src').value=row[0]}filter()})
+ }
+}
+function drawWander(){
+ const row=drawCatalogue(hits,$('drawMethod').value,drawSeen),root=$('wanderPick')
+ root.replaceChildren()
+ if(!row){put(root,'p','すべて引きました。リセットすると再び引けます。');return}
+ drawSeen.add(row[2]);const el=put(root,'article')
+ put(el,'small',shelfKey(row)+' · '+drawSeen.size+' 件目')
+ a(el,row[1],row[2]);for(const id of row[7])btn(el,caption(id),()=>openNode(id))
+ const mark=btn(el,'',()=>toggleSave(mark,row));saveLabel(mark,row)
+ $('wanderDraw').disabled=!hits.some(x=>!drawSeen.has(x[2]))
+}
+$('wanderDraw').onclick=drawWander
+$('wanderReset').onclick=()=>{drawSeen.clear();$('wanderPick').replaceChildren();$('wanderDraw').disabled=!hits.length}
+$('drawMethod').onchange=()=>{$('wanderReset').onclick()}
+$('order').onchange=()=>filter()
 function pickDiscovery(rows,random=Math.random){return rows.length?rows[Math.min(rows.length-1,Math.floor(random()*rows.length))]:null}
 $('digShuffle').onclick=()=>{
- const row=pickDiscovery(hits),p=$('digPick');p.replaceChildren()
- if(!row)return
+ const row=drawCatalogue(hits,$('drawMethod').value,drawSeen),p=$('digPick');p.replaceChildren()
+ if(!row){put(p,'small','すべて引きました。抽選をリセットしてください。');return}
+ drawSeen.add(row[2]);$('wanderDraw').disabled=!hits.some(x=>!drawSeen.has(x[2]))
  put(p,'small','現在の抽出条件内から無作為に選択')
  a(p,row[1],row[2])
  for(const id of row[7])btn(p,caption(id),()=>openNode(id))

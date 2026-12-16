@@ -59,5 +59,6 @@ def catalog():
 if __name__=='__main__':
     html=Path(__file__).with_name('template.html').read_text(encoding='utf8')
     html=html.replace('/*OUTBOUND_MODULE*/',Path(__file__).with_name('outbound.js').read_text(encoding='utf8'))
+    html=html.replace('/*EXPLORATION_MODULE*/',Path(__file__).with_name('exploration.js').read_text(encoding='utf8'))
     data=json.dumps(catalog(),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').write_text(html.replace('/*DATA*/',data),encoding='utf8')
