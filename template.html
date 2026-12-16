@@ -66,6 +66,8 @@ h2{font-size:21px;letter-spacing:.04em}
 .record{display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:16px;padding:19px 0;border-bottom:1px solid var(--line);align-items:start}
 .disc{width:52px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--paper) 0 4%,var(--label) 5% 32%,#142622 33% 38%,transparent 39%),repeating-radial-gradient(circle,#20342f 0 1px,#41514a 1.5px 2px,#1a302b 2px 3px);display:grid;place-items:center;margin-top:3px}
 .meta{flex-wrap:wrap;gap:4px 11px;line-height:1.45}
+.record .title{text-wrap:balance}
+.meta .note{display:block;text-wrap:pretty}
 .meta b{font:700 12px var(--mono);color:var(--red);letter-spacing:.02em}
 .record .title{display:block;font-size:18px;font-weight:680;line-height:1.48;padding:5px 0;text-decoration:none;color:var(--ink)}
 .record .title:after{content:' ↗';font-size:15px;color:var(--red)}
@@ -199,6 +201,7 @@ const label=id=>entities.get(id).display_name
 const types={group:'楽団',person:'人物',work:'作品',track:'曲',other:'その他'}
 const caption=id=>label(id)+'（'+types[entities.get(id).entity_type]+'）'
 const exact=v=>D.entities.filter(e=>e.labels.some(n=>norm(n)===norm(v)))
+const archiveByUrl=new Map(D.ia.map(x=>[x.url,x]))
 const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+x.subjects+' '+x.note,'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
 ...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id)]]),
 ...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,D.video_ids.filter(x=>x.video_id===id).map(x=>x.entity_id)])]
@@ -230,8 +233,23 @@ function toggleSave(el,row){
  if(bookmarks.has(url))bookmarks.delete(url);else bookmarks.add(url)
  try{localStorage.setItem(savedKey,JSON.stringify([...bookmarks]));durable=true}catch{durable=false}
  saveLabel(el,row)
- if(mode==='saved'){let end=pos;filter();while(pos<end&&pos<hits.length)more()}
+ if(mode==='saved')refreshSaved(row)
  $('hint').textContent=durable?'':'保存領域を使えないため、しおりはこの画面を閉じるまで有効です。'
+}
+function refreshSaved(row){
+ const index=hits.indexOf(row)
+ const end=pos
+ const expanded=new Set(Array.from($('list').children)
+  .filter(el=>el.querySelector?.('details[open]')).map(el=>el.querySelector('.title').href))
+ filter()
+ while(pos<end&&pos<hits.length)more()
+ const rows=$('list').children
+ for(const el of rows){
+  if(expanded.has(el.querySelector('.title').href))el.querySelector('details').open=true
+ }
+ const next=rows[Math.min(index,rows.length-1)]
+ const target=next?.querySelector('.save')||$('empty').querySelector?.('button')
+ target?.focus()
 }
 const fields=['q','area','ch','src','metric','limit','limitMode','era','kind','medium','genre']
 const panels=['filters','entry','readPanel','graphPanel','out']
@@ -335,8 +353,8 @@ function openNode(id,record=true){
  $('q').value=label(id);for(let k of ['area','ch','src'])$(k).value=''
  filter(false);if(record)$('trail').scrollIntoView({block:'start'})
 }
-function observation(row){
- const metric=$('metric').value||'views', id=row[6]
+function observation(row,metric=$('metric').value||'views'){
+ const id=row[6]
  if(metric==='views')return D.metrics[id]
  let key=metric==='owners'?D.refs[id]?.[0]?.split('/').pop():row[2].split('/').pop()
  const x=D.observations.find(x=>x.metric===metric&&x.subject===key)
@@ -353,32 +371,51 @@ function metricChange(){
 }
 $('metric').onchange=metricChange
 let loose=false
-function filter(free=loose){
- loose=free
- $('limit').disabled=$('limitMode').value==='missing'
- const q=$('q').value.trim(),tokens=words(q),same=q?exact(q):[],s=$('suggest')
- s.replaceChildren()
- if(q&&!current&&mode==='explore'){
-  let candidates=same.length?same:D.entities.filter(e=>tokens.every(t=>e.labels.some(x=>has(words(x).join(' ')+' '+norm(x),t))))
-  for(let e of candidates.slice(0,12))btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
-  if(same.length>1&&!free)btn(s,'全文検索に切替',()=>filter(true))
+function readCriteria(free){
+ return {
+  mode,current,free,q:$('q').value.trim(),
+  area:$('area').value,channel:$('ch').value,source:$('src').value,
+  metric:$('metric').value||'views',tape:$('tape').checked,
+  limitMode:$('limitMode').value,limit:Number($('limit').value)
  }
- const ambiguous=!current&&same.length>1&&!free&&mode==='explore'
+}
+// The catalog is fixed for the lifetime of this offline file. No DOM reads here.
+function searchCatalog(criteria,saved){
+ const {mode,current,free,q,area:b,channel:c,source,metric,tape,limitMode,limit}=criteria
+ const tokens=words(q),same=q?exact(q):[]
+ const suggest=q&&!current&&mode==='explore'
+ const candidates=!suggest?[]:same.length?same:D.entities.filter(e=>
+  tokens.every(t=>e.labels.some(x=>has(words(x).join(' ')+' '+norm(x),t))))
+ const ambiguous=!!suggest&&same.length>1&&!free
  let groups=same.length===1?[same[0].labels.map(norm)]:tokens.map(t=>{const m=exact(t);return m.length===1?m[0].labels.map(norm):[t]})
- const c=$('ch').value,b=$('area').value,source=$('src').value
- hits=ambiguous?[]:items.filter(row=>{
+ const hits=ambiguous?[]:items.filter(row=>{
   const [src,t,u,desc,ch,area,id,ids,text]=row
-  if(mode==='saved'&&!bookmarks.has(u))return false
+  if(mode==='saved'&&!saved.has(u))return false
   if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
   if(current?!ids.includes(current):!groups.every(g=>g.some(k=>has(text,k))))return false
   if(mode!=='dig')return true
-  if($('metric').value==='ratings'){if(src!=='MusicBrainz')return false}
-  else if(!ch||$('tape').checked&&!medium(t))return false
-  if($('metric').value==='owners'&&!D.refs[id]?.[0]?.includes('/release/'))return false
-  let m=observation(row)
-  return $('limitMode').value==='missing'?!m:m&&m[0]<=Number($('limit').value)
+  if(metric==='ratings'){if(src!=='MusicBrainz')return false}
+  else if(!ch||tape&&!medium(t))return false
+  if(metric==='owners'&&!D.refs[id]?.[0]?.includes('/release/'))return false
+  let m=observation(row,metric)
+  return limitMode==='missing'?!m:m&&m[0]<=limit
  })
- if(mode==='dig')hits.sort((a,b)=>(observation(a)?.[0]??Infinity)-(observation(b)?.[0]??Infinity))
+ if(mode==='dig')hits.sort((a,b)=>(observation(a,metric)?.[0]??Infinity)-(observation(b,metric)?.[0]??Infinity))
+ return {hits,ambiguous,candidates:candidates.slice(0,12)}
+}
+function filter(free=loose){
+ loose=free
+ const criteria=readCriteria(free)
+ renderedQuery=$('q').value
+ const {q,area:b,channel:c,source}=criteria
+ const result=searchCatalog(criteria,bookmarks)
+ hits=result.hits
+ const {ambiguous,candidates}=result
+ $('limit').disabled=criteria.limitMode==='missing'
+ const s=$('suggest')
+ s.replaceChildren()
+ for(let e of candidates)btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
+ if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source?'検索結果':'全資料'
  $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?' · 名義照合済み':'')
  const active=[b,c,source].filter(Boolean)
@@ -404,7 +441,13 @@ function more(){
   let disc=put(outer,'div');disc.className='disc'
   disc.style.setProperty('--label',c?'#e65b32':id||src==='Internet Archive'?'#e4b344':'#6fb1a3')
   let el=put(outer,'div'),meta=put(el,'div');meta.className='meta'
-  put(meta,'b',src);put(meta,'span',(c?desc:desc.split('　')[0]).replaceAll('|',' / '))
+  put(meta,'b',src)
+  const archive=archiveByUrl.get(u)
+  if(archive){
+   const info=put(meta,'span')
+   put(info,'span',archive.relation+' · '+archive.subjects.replaceAll('|',' / ')+' ')
+   if(archive.note)put(info,'span',archive.note).className='note'
+  }else put(meta,'span',(c?desc:desc.split('　')[0]).replaceAll('|',' / '))
   const title=a(el,t,u);title.className='title';title.dir='auto'
   if(!c&&desc.includes('　'))put(el,'small',desc.slice(desc.indexOf('　')+1))
   const save=btn(outer,'',()=>toggleSave(save,row));save.className='save';saveLabel(save,row)
@@ -451,7 +494,22 @@ function draw(){
 $('era').onchange=$('kind').onchange=draw;draw()
 for(let n of ['篠田昌已','横川理彦','メトロファルス','HONZI','大熊ワタル','戸川純','ムーンライダーズ','Fela Kuti','Mulatu Astatke','Os Mutantes','Víctor Jara','Fairuz','Umm Kulthum','Erkin Koray']){let e=exact(n)[0];if(e)btn($('seeds'),n,()=>openNode(e.entity_id))}
 $('top').onclick=()=>{$('q').focus();globalThis.scrollTo?.(0,0)}; $('all').onclick=reset
-$('q').oninput=()=>{current='';trail=[];side('');$('entry').open=false;filter(false)}
+// Some IMEs emit a final input after compositionend. Commit only once.
+let composing=false,renderedQuery=''
+function applyInput(event){
+ if(composing||event?.isComposing)return
+ current='';trail=[];side('');$('entry').open=false
+ filter(false)
+}
+$('q').oncompositionstart=()=>{composing=true}
+$('q').oncompositionend=()=>{
+ composing=false
+ const value=$('q').value
+ queueMicrotask(()=>{if(!composing&&$('q').value===value&&value!==renderedQuery)applyInput()})
+}
+$('q').oninput=event=>{
+ if(!event||$('q').value!==renderedQuery)applyInput(event)
+}
 for(let k of ['area','ch','src','limitMode','tape'])$(k).onchange=()=>filter()
 $('limit').oninput=()=>filter();$('more').onclick=more;change('explore');reset()
 </script></body></html>
