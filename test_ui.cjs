@@ -70,5 +70,50 @@ $('seeds').children[0].onclick()
 assert.equal(entities.get(current).entity_type,'candidate')
 assert(hits.length && hits.every(row=>row[4]===entities.get(current).channel))
 assert.equal(hits.length,entities.get(current).total)
+// Pasted URL lookup uses local canonical IDs, not text or network.
+buttons.explore.onclick();reset()
+const video=D.rows[0][0]
+for(const url of [
+ 'https://www.youtube.com/watch?v='+video+'&t=4',
+ 'https://youtu.be/'+video+'?si=abc',
+ 'https://www.youtube.com/shorts/'+video,
+ 'https://music.youtube.com/watch?v='+video,
+ video
+]){
+ enter(url)
+ assert.equal(hits.length,1)
+ assert.equal(hits[0][2],'https://youtu.be/'+video)
+}
+enter('https://youtube.com.evil.example/watch?v='+video)
+assert.equal(hits.length,0)
+assert.equal(lookupCatalogueURL($('q').value).unsupported,true)
+enter('https://youtu.be/ABCDEFGHIJK')
+assert.equal(hits.length,0)
+assert.equal(lookupCatalogueURL($('q').value).unsupported,false)
+const artist=D.entities.find(e=>e.discogs_id)
+enter('https://www.discogs.com/ja/artist/'+artist.discogs_id+'-Name')
+assert.equal(lookupCatalogueURL($('q').value).entityMatches[0].entity_id,artist.entity_id)
+const album=D.albums[0]
+enter('https://musicbrainz.org/release-group/'+album.release_group)
+assert.equal(hits.length,1)
+assert.equal(hits[0][1],album.title)
+const ia=D.ia[0]
+enter(ia.url+'?foo=bar')
+assert.equal(hits.length,1)
+assert.equal(hits[0][2],ia.url)
+enter('Masami Shinoda')
+assert.equal(exact('Masami Shinoda')[0].entity_id,'ent-0001')
+// Atlas handles partial dates and parentless/country places without guessing.
+assert.equal(decade({period_label:''}),'年代不明')
+assert.equal(decade({period_label:'1971年初頭'}),'1970年代')
+assert.equal(relationLabel({place_relation:'formed'}),'結成')
+assert.equal(relationLabel({place_relation:'residence'}),'居住')
+assert(inPlace(places.get('plc-0001'),'plc-0002'))
+buttons.atlas.onclick()
+$('era').value=$('kind').value=''
+$('placeFilter').value='plc-0002';draw()
+assert.equal($('locations').children.length,2)
+assert.equal($('chart').children.length,2)
+$('placeFilter').value='';draw()
 console.log('UI logic OK')
 `)
