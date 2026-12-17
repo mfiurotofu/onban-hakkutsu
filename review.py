@@ -11,6 +11,7 @@ SOURCES = {
     '地理': ('.place-cache/proposals.csv', ('entity_id','wikidata_id','relation','place_qid')),
     '音源': ('.web-cache/queue.csv', ('source','release_id','track_id','track_position','url','track_title')),
     '外部リンク': ('.web-cache/outlinks.csv', ('entity_id','service','kind','url')),
+    'URL調査': ('.research-cache/url_proposals.csv', ('input_url','candidate_kind','candidate_id')),
     '映像分類': ('.filter-cache/classification.csv', ('video_id',)),
 }
 

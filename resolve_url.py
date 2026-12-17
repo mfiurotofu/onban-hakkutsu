@@ -99,14 +99,18 @@ def resolve(text):
                    'https://youtu.be/' + key)
         return
     if service in ('bandcamp', 'soundcloud'):
+        from search import table
+        for row in table('v1/web_items'):
+            if row['url'].rstrip('/') == key:
+                yield (service, row['artist'], row['title'], '', row['url'])
         for row in _queue_rows():
             if row['url'].rstrip('/') == key:
                 yield (service, row['page_name'], row['title'],
                        row['track_title'], row['url'])
         return
     if service == 'archive':
-        from search import table
-        for row in table('archive'):
+        from search import index
+        for row in index()[3].values():
             if row['identifier'] == key:
                 link = ('https://youtu.be/' + row['youtube_id']
                         if row['youtube_id'] else '')
@@ -126,9 +130,9 @@ def resolve(text):
                        e['display_name'])
     elif service == 'musicbrainz' and key[0] == 'release-group':
         from search import table
-        for row in table('albums'):
+        for row in table('v1/albums'):
             if row['release_group'] == key[1]:
-                yield ('作品', row['name'], row['title'])
+                yield ('作品', row['entity_id'], row['title'])
     elif service == 'wikidata':
         for e in read('entities'):
             if e['wikidata_id'] == key:

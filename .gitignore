@@ -8,3 +8,5 @@ __pycache__/
 .web-cache/
 /.place-cache/
 /.review-cache/
+
+.research-cache/

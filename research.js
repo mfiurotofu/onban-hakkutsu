@@ -87,3 +87,24 @@ function renderResearchMemo(root,key,title,urls){
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='onban-research.json';link.click();URL.revokeObjectURL(url)
  })
 }
+
+function renderURLInvestigation(root,url){
+ const details=put(root,'details');put(details,'summary','未登録URLを調査する')
+ put(details,'p','公開サイトは静的索引です。未登録URLを直接取得しません。ローカル調査ツールでメタデータと照合候補を取得し、審査台へ送れます。')
+ // Quote for POSIX shells; not intended for cmd.exe.
+ const command="python3 inspect_url.py '"+url.replace(/'/g,"'\\''")+"'"
+ put(details,'code',command)
+ btn(details,'調査コマンドをコピー',()=>globalThis.navigator?.clipboard?.writeText(command))
+}
+function renderEditionComparison(root,entry){
+ const rows=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
+ if(rows.length<2)return
+ const section=put(root,'section');put(section,'h3','版・出典の比較')
+ put(section,'small','版単位の記載。異なる発売年は矛盾とは限りません。空欄は未確認。')
+ for(const field of ['release_date','label','catalog_no','release_country']){
+  const values=[...new Set(rows.map(r=>r[field]).filter(Boolean))]
+  const line=put(section,'article');put(line,'strong',({release_date:'発売時期',label:'レーベル',catalog_no:'規格番号',release_country:'発売国'}[field]))
+  if(!values.length)put(line,'small','未確認')
+  for(const value of values){const row=put(line,'div');put(row,'span',value);for(const url of new Set(rows.filter(r=>r[field]===value).map(r=>r.source_url).filter(Boolean)))a(row,'出典',url)}
+ }
+}

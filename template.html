@@ -535,6 +535,7 @@ function filter(free=loose){
  if(!hits.length){
   const blank=mode==='saved'&&!bookmarks.size
   put($('empty'),'p',blank?'曲名の右にあるしおりを押すと、ここで読み返せます。':ambiguous?'同じ表記の名義があります。上の候補から選んでください。':current?'この名義に直接紐付いた資料はありません。':urlResult?.unsupported?'この形式のURLは公開台帳でまだ逆引きできません。':urlResult&&(candidates.length||urlResult.placeMatches.length)?'上の名義・場所候補から選択できます。':urlResult?'対応形式ですが、現在の台帳・絞り込み条件に一致する資料がありません。':'該当する資料がありません。')
+  if(urlResult&&!urlResult.unsupported&&!urlResult.matching.length&&!urlResult.entityMatches.length&&!urlResult.placeMatches.length)renderURLInvestigation($('empty'),q)
   if(blank)btn($('empty'),'音盤検索へ',()=>switchTab('explore'))
   else if(!ambiguous)btn($('empty'),current?'原題・説明を検索':'条件を解除',()=>{if(current){current='';trail=[];side('');filter(true)}else reset()})
  }
