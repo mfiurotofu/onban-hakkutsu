@@ -245,5 +245,13 @@ assert.equal(discogsSourceEvidence('Potpourri',['P-MODEL'],'P-MODEL - Potpourri 
 assert.equal(discogsSourceEvidence('Potpourri',['P-MODEL'],'Potpourri',true),'登録名義・作品名一致')
 assert.equal(discogsSourceEvidence('Potpourri',['P-MODEL'],'Potpourri',false),'')
 assert.equal(discogsSourceEvidence('Potpourri',['P-MODEL'],'P-MODEL - Potpourri live',true),'')
+const discogsSample=(D.discogs_catalog||[])[0]
+if(discogsSample){
+ assert(openRecord('discogs:'+discogsSample.release_id,false))
+ const headings=$('recordDetail').children.filter(x=>x.tagName==='SECTION').map(x=>x.children[0]?.textContent)
+ assert(headings.indexOf('収録資料候補（作品・版未同定）')>=0)
+ assert(headings.indexOf('収録資料候補（作品・版未同定）')<headings.indexOf('参加者・制作クレジット'))
+ closeRecord(false)
+}
 console.log('UI logic OK')
 `)

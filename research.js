@@ -19,8 +19,7 @@ function sourceMatrix(entry){
  for(const r of D.releases||[])if(r.release_group_id===entry.work&&r.source_url)add('database',{service:'盤情報の出典',title:r.label||'版情報',url:r.source_url,note:r.note})
  return groups
 }
-function renderSourceMatrix(root,entry){
- const groups=sourceMatrix(entry)
+function renderSourceMatrix(root,entry,groups=sourceMatrix(entry)){
  for(const [key,name] of [['recordings','収録資料・音源'],['buy','購入・版元'],['listen','配信'],['database','盤・作品情報'],['reading','関連資料']]){
   const list=groups.get(key)||[];if(!list.length)continue
   const section=put(root,'section');put(section,'h3',name)
@@ -41,10 +40,10 @@ function recordOutboundGroups(entry){
  const entity=entities.get(entry.work)||{entity_id:'',entity_type:'work',display_name:entry.title}
  return outboundGroups(entity,{query:workQuery(entry),releaseIds:entry.groups})
 }
-function renderRecordSearch(root,entry){
+function renderRecordSearch(root,entry,groups=sourceMatrix(entry)){
  const section=put(root,'section');section.className='recordRelated';put(section,'h3','外部リンク')
  put(section,'small','「で検索」は検索先。掲載・作品・版の一致は未確認。登録済みの資料は上の各節に表示。')
- const shown=new Set([...sourceMatrix(entry).values()].flat().map(x=>x.url))
+ const shown=new Set([...groups.values()].flat().map(x=>x.url))
  renderOutboundGroups(section,recordOutboundGroups(entry),shown)
  for(const r of entry.rows){if(r[0]==='Internet Archive'&&r[6]){a(section,'同題YouTube投稿','https://youtu.be/'+r[6]);put(section,'small','同題のみ。版・音源の一致は未確認。')}}
 }
@@ -479,17 +478,20 @@ function openDiscogsRelease(rid,write=true){
  const root=$('recordDetail');root.replaceChildren();put(root,'small','Discogs個別盤・資料横断探索');put(root,'h2',rows[0].title);a(root,'盤の出典','https://www.discogs.com/release/'+rid)
  const ids=new Set(rows.map(r=>r.artist_id))
  const cs=(D.discogs_credits||[]).filter(c=>c.release_id===rid)
- for(const c of cs){ids.add(c.artist_id);const line=put(root,'article');put(line,'span',c.name+' · '+c.role+' '+c.tracks);const local=D.entities.filter(e=>e.discogs_id===c.artist_id);if(local.length===1)btn(line,'名義ページ',()=>openNode(local[0].entity_id));else recordAnchor(line,'関連名義の探索',{key:'discogsartist:'+c.artist_id});a(line,'出典','https://www.discogs.com/artist/'+c.artist_id)}
- const section=put(root,'section');put(section,'h3','音源・文献への導線')
+ for(const c of cs)ids.add(c.artist_id)
+ const section=put(root,'section');put(section,'h3','照合済み作品・関連文献')
  for(const m of (D.discogs_work_matches||[]).filter(x=>x.release_id===rid)){const e=records.byKey.get('work:'+m.work_id);if(e)recordAnchor(section,'作品照合済み：'+e.title,e);a(section,'照合原資料（'+m.track_count+'曲順一致）',m.source_url)}
- for(const aid of ids){for(const e of D.entities.filter(e=>e.discogs_id===aid)){for(const entry of discogsCandidates(rows[0],e.entity_id))recordAnchor(section,'題名・名義一致の資料候補：'+entry.title,entry);for(const doc of [...D.documents,...D.reading].filter(d=>d.entity_id===e.entity_id))showReading(section,doc,false)}}
+ for(const aid of ids){for(const e of D.entities.filter(e=>e.discogs_id===aid)){for(const doc of [...D.documents,...D.reading].filter(d=>d.entity_id===e.entity_id))showReading(section,doc,false)}}
  const hits=[...(discogsEvidenceIndex().byRelease.get(rid)||new Map()).values()]
  const candidates=put(root,'section');put(candidates,'h3','収録資料候補（作品・版未同定）')
  if(!hits.length)put(candidates,'p','既存音源の原題・登録名義から一致候補を得られませんでした。異表記や未収集資料は未判定です。')
  for(const hit of hits){const line=put(candidates,'article');recordAnchor(line,hit.row[1],hit.entry);put(line,'small',hit.row[0]+' · '+hit.reason);a(line,'資料元',hit.row[2])}
+ const creditSection=put(root,'section');put(creditSection,'h3','参加者・制作クレジット')
+ for(const c of cs){ids.add(c.artist_id);const line=put(creditSection,'article');put(line,'span',c.name+' · '+c.role+' '+c.tracks);const local=D.entities.filter(e=>e.discogs_id===c.artist_id);if(local.length===1)btn(line,'名義ページ',()=>openNode(local[0].entity_id));else recordAnchor(line,'関連名義の探索',{key:'discogsartist:'+c.artist_id});a(line,'出典','https://www.discogs.com/artist/'+c.artist_id)}
  const main=cs.filter(c=>c.role==='Main artist').map(c=>c.name).join(' ')||''
  const q=encodeURIComponent(main+' '+rows[0].title)
- for(const [name,url] of [['YouTube','https://www.youtube.com/results?search_query='],['Internet Archive','https://archive.org/search?query='],['Bandcamp','https://bandcamp.com/search?q=']])a(section,name+'で検索（未照合）',url+q)
+ const searches=put(root,'section');put(searches,'h3','外部で探す')
+ for(const [name,url] of [['YouTube','https://www.youtube.com/results?search_query='],['Internet Archive','https://archive.org/search?query='],['Bandcamp','https://bandcamp.com/search?q=']])a(searches,name+'で検索（未照合）',url+q)
  globalThis.scrollTo?.(0,0);return true
 }
 function openDiscogsArtist(aid,write=true){

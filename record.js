@@ -118,19 +118,19 @@ function openRecord(key,write=true){
  renderRecordArt(art,entry,row,credit)
  const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
  if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
- renderSourceMatrix(root,entry)
- renderRecordSearch(root,entry)
+ const groups=sourceMatrix(entry)
+ renderSourceMatrix(root,entry,groups)
+ renderDiscogsSourceCandidates(root,entry)
+ renderTrackList(root,entry)
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
  renderRecordRelations(root,entry,ids)
  renderWorkMatchEvidence(root,entry)
  renderSourceCredits(root,[entry.work])
- renderDiscogsSourceCandidates(root,entry)
  if(entry.work){
   const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
   if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
  }
  renderEditionComparison(root,entry)
- renderTrackList(root,entry)
  const iaRows=entry.rows.map(r=>archiveByUrl.get(r[2])).filter(Boolean)
  if(iaRows.some(x=>x.collections||x.recorded_date||x.venue||x.license_url)){
   const section=put(root,'section');put(section,'h3','Internet Archive の登録情報')
@@ -146,7 +146,8 @@ function openRecord(key,write=true){
  }
  const documents=[...D.documents,...D.reading].filter(x=>entry.work&&x.entity_id===entry.work)
  if(documents.length){const section=put(root,'section');put(section,'h3','文献・読み物');for(const x of documents)showReading(section,x,false)}
- renderResearchMemo(root,entry.key,entry.title,[...new Set([...entry.rows.map(r=>r[2]),...[...sourceMatrix(entry).values()].flat().map(x=>x.url),...documents.map(x=>x.url)])])
+ renderRecordSearch(root,entry,groups)
+ renderResearchMemo(root,entry.key,entry.title,[...new Set([...entry.rows.map(r=>r[2]),...[...groups.values()].flat().map(x=>x.url),...documents.map(x=>x.url)])])
  globalThis.scrollTo?.(0,0)
  return true
 }
