@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import TestCase
 from registry import registry, resolve
 from search import find
-from sync import scan, apply, youtube, channels, archive
+from sync import scan, apply, youtube, channels, archive, live_archive
 
 
 class MapTests(TestCase):
@@ -56,6 +56,15 @@ class ScanTests(TestCase):
         self.assertEqual(youtube('UCxx','test',page,pages=2)[1],'truncated')
         self.assertIn('pageToken=more',calls[1])
         self.assertEqual(archive(['Fela'],lambda u:'{"response":{"docs":[],"numFound":2}}')[1],'truncated')
+
+    def test_live_archive_metadata(self):
+        from urllib.parse import urlsplit, parse_qs
+        def fetch(url):
+            self.assertIn('mediatype:etree',parse_qs(urlsplit(url).query)['q'][0])
+            return json.dumps({'response':{'numFound':2,'docs':[{'identifier':'a','creator':'Fela','mediatype':'etree'},{'identifier':'b','creator':'Not Fela','mediatype':'etree'}]}})
+        docs,state=live_archive(['Fela'],fetch)
+        self.assertEqual([x['identifier'] for x in docs],['a'])
+        self.assertEqual(state,'complete')
 
     def test_partial_failure_and_replay(self):
         def fetch(cid):

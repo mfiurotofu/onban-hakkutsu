@@ -1,3 +1,17 @@
+// Evidence from titles and explicit archive media type, not a claim about release or authorization.
+function liveSearchWords(kind){return {live:'ライブ 公演 concert live recording',broadcast:'放送 radio broadcast session',boot:'ブート ブートレッグ bootleg',audience:'観客録音 soundboard audience recording'}[kind]||''}
+const liveLabels={live:'ライブ・公演記録候補',broadcast:'放送・セッション候補',boot:'ブートレッグ表記あり',audience:'観客録音・サウンドボード表記あり'}
+function liveEvidence(row,archive){
+ const text=(row[1]||'').normalize('NFKC')
+ const tags=[]
+ const audience=/\b(?:audience (?:recording|tape)|soundboard|aud tape|sbd)\b|観客録音|客席録音|サウンドボード/i.test(text)
+ const broadcast=/\b(?:radio (?:broadcast|session)|fm broadcast|bbc session|peel session|radio session|broadcast recording)\b|ラジオ放送|FM放送|放送音源|放送録音/i.test(text)
+ if(audience||broadcast||archive?.mediatype==='etree'||/\blive (?:at|in|from|recording|concert|album|set|session)\b|\b(?:full concert|concert recording|live tape)\b|ライブ(?:録音|音源|公演|盤)|ライヴ(?:録音|音源|公演|盤)|公演録音/i.test(text))tags.push('live')
+ if(broadcast)tags.push('broadcast')
+ if(/\bbootleg\b|ブートレッグ|海賊盤/i.test(text))tags.push('boot')
+ if(audience)tags.push('audience')
+ return tags
+}
 // Work identity is explicit. Unmatched uploads remain separate source records.
 function recordIndex(rows,data,entities){
  const byRow=new Map(),byKey=new Map(),workGroups=new Map()
@@ -87,6 +101,8 @@ function openRecord(key,write=true){
  if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
  const credit=put(info,'div');credit.id='recordArtCredit'
  renderRecordArt(art,entry,row,credit)
+ const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
+ if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
  if(ids.length){const section=put(root,'section');put(section,'h3','関連名義・作品');for(const id of ids)btn(section,caption(id),()=>openNode(id))}
  if(entry.work){

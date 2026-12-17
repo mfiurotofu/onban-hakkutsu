@@ -69,6 +69,16 @@ def archive(terms,fetch=request):
     return [d for d in docs if list(matches(d,terms,'creator'))], ('truncated' if resp['numFound']>len(docs) else 'complete')
 
 
+def live_archive(terms, fetch=request):
+    phrases = ' OR '.join('"' + t.replace('"',' ').replace('\\',' ') + '"' for t in terms)
+    q = 'mediatype:etree AND creator:(' + phrases + ')'
+    params = {'q':q,'rows':100,'output':'json','sort[]':'addeddate desc',
+              'fl[]':['identifier','creator','title','date','collection','mediatype','addeddate']}
+    resp = json.loads(fetch('https://archive.org/advancedsearch.php?'+urlencode(params,doseq=True)))['response']
+    docs = resp['docs']
+    return [d for d in docs if d.get('mediatype')=='etree' and list(matches(d,terms,'creator'))], ('truncated' if resp['numFound']>len(docs) else 'complete')
+
+
 def scan(sources,known,get):
     new={}
     status=[]
@@ -134,6 +144,12 @@ def main():
                 if ident not in ia and ident not in previous and re.fullmatch('[a-zA-Z0-9._-]+',ident):
                     candidates[ident]=d
             status.append(['IA '+str(i//15+1),state,len(docs)])
+            live,state=live_archive(terms[i:i+15])
+            for d in live:
+                ident=d['identifier']
+                if ident not in ia and ident not in previous and re.fullmatch('[a-zA-Z0-9._-]+',ident):
+                    candidates[ident]=dict(d, candidate_kind='live_archive')
+            status.append(['IA live '+str(i//15+1),state,len(live)])
         except (OSError,ValueError,KeyError,TypeError) as exc:
             status.append(['IA '+str(i//15+1),'error-'+type(exc).__name__,0])
     out=HERE/'reports'
