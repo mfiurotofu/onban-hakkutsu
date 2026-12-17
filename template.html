@@ -31,6 +31,7 @@
 <details id="filters"><summary id="filterTitle">絞り込み</summary><div class="filters">
 <label>地域・分類<select id="area"><option value="">すべての棚</option></select></label>
 <label>投稿者<select id="ch"><option value="">全チャンネル</option></select></label>
+<label>IAコレクション<select id="iaCollection"><option value="">すべて</option></select></label>
 <label>録音・公演<select id="recordKind"><option value="">すべて</option><option value="live">ライブ・公演記録候補</option><option value="broadcast">放送・セッション候補</option><option value="boot">ブートレッグ表記あり</option><option value="audience">観客録音・サウンドボード表記あり</option></select></label>
 <label id="sourceLabel">資料の種類<select id="src"><option value="">全資料</option><option>YouTube</option><option>Internet Archive</option><option>MusicBrainz</option><option>Bandcamp</option><option>SoundCloud</option><option>参考盤あり</option></select></label>
 </div></details>
@@ -93,7 +94,7 @@ const tentative=D.credits.map(([name,channel,ids],i)=>{
  for(const video of ids)byVideo.set(video,[id])
  return e
 }).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name,'ja'))
-const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+x.subjects+' '+x.note,'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
+const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,[x.relation,x.subjects,x.note,x.collections,x.topics,x.recorded_date,x.venue].filter(Boolean).join(' · '),'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
 ...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id)]]),
 ...(D.web_items||[]).map(x=>[x.source,x.title,x.url,[x.artist,x.release_title,x.note,...(entities.get(x.entity_id)?.labels||[])].filter(Boolean).join(' · '),'','','',x.entity_id?[x.entity_id]:[]]),
 ...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,byVideo.get(id)||[]])]
@@ -102,7 +103,7 @@ items.forEach(x=>{
  const extra=tags.map(liveSearchWords).join(' ')
  x.push(words(x[1]+' '+x[3]+' '+extra).join(' ')+' '+norm(x[1])+' '+norm(x[3])+' '+norm(extra))
 })
-options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]))
+options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]));options('iaCollection',D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))
 let current='',trail=[],hits=[],pos=0,mode='explore'
 /*RECORD_MODULE*/
 const records=recordIndex(items,D,entities)
@@ -144,7 +145,7 @@ function refreshSaved(row){
  const target=next?.querySelector('.save')||$('empty').querySelector?.('button')
  target?.focus()
 }
-const fields=['q','nameQuery','nameType','area','ch','src','recordKind','metric','limit','limitMode','era','kind','medium','genre','placeFilter','order','drawMethod']
+const fields=['q','nameQuery','nameType','area','ch','src','recordKind','iaCollection','metric','limit','limitMode','era','kind','medium','genre','placeFilter','order','drawMethod']
 const panels=['filters','entry','readPanel','graphPanel','out','shelfBrowser','pathPanel','placePanel','wander']
 function snapshot(){
  return {directoryLimit,directoryY:$('seeds').scrollTop,mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
@@ -191,7 +192,7 @@ function side(id){
  $('side').hidden=!id;$('columns').className=id?'chosen':''
 }
 function reset(){
- current='';trail=[];side('');for(let id of ['q','src','area','ch','recordKind'])$(id).value=''
+ current='';trail=[];side('');for(let id of ['q','src','area','ch','recordKind','iaCollection'])$(id).value=''
  $('nameQuery').value=$('nameType').value='';renderDirectory()
  $('filters').open=$('entry').open=false
  $('metric').value='views';$('order').value='';loose=false;metricChange()
@@ -365,7 +366,7 @@ function openNode(id,record=true){
  const locations=geo.filter(x=>(x.entity_id||x.work_id)===id)
  const loc=$('nodePlaces');loc.replaceChildren();$('placePanel').hidden=!locations.length;$('placePanel').open=false
  for(const record of locations){const p=places.get(record.place_id);if(!p)continue;const row=put(loc,'article');btn(row,p.display_name,()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw()});put(row,'small',relationLabel(record)+' · '+(record.period_label||'時期不明'));a(row,'出典',record.source_url)}
- $('q').value=label(id);for(let k of ['area','ch','src','recordKind','order'])$(k).value=''
+ $('q').value=label(id);for(let k of ['area','ch','src','recordKind','iaCollection','order'])$(k).value=''
  filter(false);renderNodeContents();if(record)$('trail').scrollIntoView({block:'start'})
 }
 function observation(row,metric=$('metric').value||'views'){
@@ -450,14 +451,14 @@ let loose=false
 function readCriteria(free){
  return {
   mode,current,free,q:$('q').value.trim(),
-  area:$('area').value,channel:$('ch').value,source:$('src').value,recordKind:$('recordKind').value,
+  area:$('area').value,channel:$('ch').value,source:$('src').value,recordKind:$('recordKind').value,iaCollection:$('iaCollection').value,
   metric:$('metric').value||'views',tape:$('tape').checked,
   limitMode:$('limitMode').value,limit:Number($('limit').value),order:$('order').value
  }
 }
 // The catalog is fixed for the lifetime of this offline file. No DOM reads here.
 function searchCatalog(criteria,saved){
- const {mode,current,free,q,area:b,channel:c,source,recordKind,metric,tape,limitMode,limit}=criteria
+ const {mode,current,free,q,area:b,channel:c,source,recordKind,iaCollection,metric,tape,limitMode,limit}=criteria
  const urlResult=!current&&q?lookupCatalogueURL(q):null
  const tokens=words(q),same=q&&!urlResult?exact(q):[]
  const suggest=q&&!current&&mode==='explore'
@@ -469,6 +470,7 @@ function searchCatalog(criteria,saved){
   const [src,t,u,desc,ch,area,id,ids,text]=row
   if(mode==='saved'&&!saved.has(u))return false
   if(recordKind&&!liveEvidence(row,archiveByUrl.get(u)).includes(recordKind))return false
+  if(iaCollection&&!(archiveByUrl.get(u)?.collections||'').split('|').includes(iaCollection))return false
   if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
   if(current?!ids.includes(current):urlResult?!urlResult.matching.includes(row)&&!ids.some(id=>urlResult.entityMatches.some(e=>e.entity_id===id)):!groups.every(g=>g.some(k=>has(text,k))))return false
   if(mode!=='dig')return true
@@ -480,7 +482,7 @@ function searchCatalog(criteria,saved){
  })
  const order=criteria.order||(mode==='dig'?'low':'catalogue')
  hits=orderCatalogue(hits,order==='low'&&mode!=='dig'?'catalogue':order,row=>observation(row,metric)?.[0])
- const documents=mode==='explore'&&!current&&q&&!ambiguous&&!b&&!c&&!source&&!recordKind
+ const documents=mode==='explore'&&!current&&q&&!ambiguous&&!b&&!c&&!source&&!recordKind&&!iaCollection
   ?[...D.documents,...D.reading].filter(x=>{
    if(urlResult)return x.url===q||x.archive_url===q||urlResult.entityMatches.some(e=>e.entity_id===x.entity_id)
    const text=[x.title,x.category,x.kind,x.credit,x.edition,...(entities.get(x.entity_id)?.labels||[])].filter(Boolean).join(' ')
@@ -493,7 +495,7 @@ function filter(free=loose){
  loose=free
  const criteria=readCriteria(free)
  renderedQuery=$('q').value
- const {q,area:b,channel:c,source,recordKind}=criteria
+ const {q,area:b,channel:c,source,recordKind,iaCollection}=criteria
  const result=searchCatalog(criteria,bookmarks)
  hits=result.hits
  const {ambiguous,candidates,urlResult,documents}=result
@@ -508,11 +510,11 @@ function filter(free=loose){
  for(let e of candidates)btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
  for(const p of urlResult?.placeMatches||[])btn(s,p.display_name+'（場所）',()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw();$('locations').scrollIntoView({block:'start'})})
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
- $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source||recordKind?'検索結果':'全資料'
+ $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source||recordKind||iaCollection?'検索結果':'全資料'
  $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':entities.get(current).status==='confirmed'?' · 確認済み':' · 暫定'):'')
- const active=[b,c,source,recordKind].filter(Boolean)
+ const active=[b,c,source,recordKind,iaCollection].filter(Boolean)
  $('applied').replaceChildren()
- for(let k of ['area','ch','src','recordKind'])if($(k).value)btn($('applied'),(k==='recordKind'?liveLabels[$(k).value]:$(k).value)+' ×',()=>{$(k).value='';filter()})
+ for(let k of ['area','ch','src','recordKind','iaCollection'])if($(k).value)btn($('applied'),(k==='recordKind'?liveLabels[$(k).value]:$(k).value)+' ×',()=>{$(k).value='';filter()})
  $('filterTitle').textContent='絞り込み'+(active.length?' ('+active.length+')':'')
  $('filterTitle').title=active.join(' / ')
  $('empty').hidden=hits.length>0||documents.length>0;$('empty').replaceChildren()
@@ -576,7 +578,8 @@ function renderMetadata(parent,source,archive,description){
   const credit=put(info,'bdi',name)
   credit.className='credit'
  })
- if(archive.note)put(info,'span',archive.note).className='note'
+ if(archive.collections)put(info,'span',' · '+archive.collections.split('|').filter(x=>!['netlabels','etree'].includes(x)).slice(0,2).join(' / '))
+ if(archive.note&&archive.relation!=='公開メタデータ・未精査')put(info,'span',archive.note).className='note'
 }
 // Decorative catalogue marks, not album jackets. Stable across reordering and imports.
 function printMark(url){let hash=0;for(const c of url)hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;return hash%5}
@@ -692,6 +695,6 @@ $('q').oncompositionend=()=>{
 $('q').oninput=event=>{
  if(!event||$('q').value!==renderedQuery)applyInput(event)
 }
-for(let k of ['area','ch','src','recordKind','limitMode','tape'])$(k).onchange=()=>filter()
+for(let k of ['area','ch','src','recordKind','iaCollection','limitMode','tape'])$(k).onchange=()=>filter()
 $('limit').oninput=()=>filter();$('more').onclick=more;change('explore');reset();syncRecordRoute();globalThis.addEventListener?.('hashchange',syncRecordRoute)
 </script></body></html>

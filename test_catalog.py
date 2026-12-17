@@ -9,6 +9,14 @@ class CatalogTests(unittest.TestCase):
         self.assertGreaterEqual(len(videos), 13071)
         self.assertIn('agp141', archive)
 
+    def test_ia_imports(self):
+        _,_,_,archive=index()
+        self.assertGreaterEqual(len(archive),385)
+        imported=[r for r in archive.values() if r.get('discovery_scope')]
+        self.assertTrue(any(r['mediatype']=='etree' for r in imported))
+        self.assertTrue(any('netlabels' in r['collections'].split('|') for r in imported))
+        self.assertTrue(all(r['relation']=='公開メタデータ・未精査' for r in imported))
+
     def test_aliases(self):
         results = list(find(['篠田昌已'], 'ia'))
         self.assertTrue(results)

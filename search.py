@@ -62,7 +62,9 @@ def index():
         candidates[key] = dict(section=channels[name]['section'],
                                artist_candidate=credit(name,title) or '')
     archive = {}
-    for row in table('archive'):
+    imported_path = Path(__file__).parent / 'data' / 'archive_imports.csv'
+    imported = table('archive_imports') if imported_path.exists() else []
+    for row in table('archive') + imported:
         key = row['identifier']
         if not re.fullmatch(r'[A-Za-z0-9_.-]+', key) or key in archive:
             raise ValueError('Invalid or duplicate archive ID: ' + key)
@@ -70,6 +72,8 @@ def index():
             raise ValueError('Mismatched URL: ' + key)
         if row['youtube_id'] and row['youtube_id'] not in videos:
             raise ValueError('Unknown YouTube ID: ' + key)
+        if not row['title'].strip():
+            raise ValueError('Missing archive title: ' + key)
         archive[key] = row
     return videos, titles, candidates, archive
 

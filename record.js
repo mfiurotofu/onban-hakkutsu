@@ -118,6 +118,19 @@ function openRecord(key,write=true){
  a(related,'Internet Archiveで探す','https://archive.org/search?query='+query)
  a(related,'MusicBrainzで探す','https://musicbrainz.org/search?query='+query+'&type=release_group')
  for(const r of entry.rows){if(r[0]==='Internet Archive'&&r[6]){a(related,'同題のYouTube投稿','https://youtu.be/'+r[6]);put(related,'small','同題の投稿。版・音源の一致は未確認。')}}
+ const iaRows=entry.rows.map(r=>archiveByUrl.get(r[2])).filter(Boolean)
+ if(iaRows.some(x=>x.collections||x.recorded_date||x.venue||x.license_url)){
+  const section=put(root,'section');put(section,'h3','Internet Archive の登録情報')
+  for(const x of iaRows){const line=put(section,'article')
+   if(x.subjects)put(line,'div','登録名義：'+x.subjects.split('|').join(' / '))
+   if(x.recorded_date)put(line,'div','IA記載日：'+x.recorded_date)
+   if(x.venue)put(line,'div','IA記載会場：'+x.venue)
+   if(x.topics)put(line,'small',x.topics)
+   for(const c of (x.collections||'').split('|').filter(c=>/^[A-Za-z0-9_.-]+$/.test(c)))a(line,c,'https://archive.org/details/'+c)
+   if(x.license_url)a(line,'IA記載ライセンス',x.license_url)
+   put(line,'small','資料元の記載。作品・公演・権利の同定は未確認。')
+  }
+ }
  const documents=[...D.documents,...D.reading].filter(x=>entry.work&&x.entity_id===entry.work)
  if(documents.length){const section=put(root,'section');put(section,'h3','文献・読み物');for(const x of documents)showReading(section,x,false)}
  const external=put(root,'section');put(external,'h3','外部データベース')
