@@ -124,7 +124,7 @@ function openRecord(key,write=true){
  renderRecordRelations(root,entry,ids)
  renderWorkMatchEvidence(root,entry)
  renderSourceCredits(root,[entry.work])
- for(const id of ids){const e=D.entities.find(x=>x.entity_id===id);if(!e?.discogs_id)continue;for(const r of (D.discogs_catalog||[]).filter(x=>x.artist_id===e.discogs_id&&discogsTitle(x.title)===discogsTitle(entry.title)))recordAnchor(root,'Discogs盤候補：'+r.title,{key:'discogs:'+r.release_id})}
+ renderDiscogsSourceCandidates(root,entry)
  if(entry.work){
   const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
   if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}

@@ -377,9 +377,86 @@ function renderWorkMatchEvidence(root,entry){
 
 function renderSourceCredits(root,ids){for(const m of (D.discogs_work_matches||[]).filter(x=>ids.includes(x.work_id)))recordAnchor(root,'Discogs照合盤（作品一致・版未同定）',{key:'discogs:'+m.release_id});const rows=(D.source_credits||[]).filter(x=>ids.includes(x.entity_id));if(!rows.length)return;const s=put(root,'section');put(s,'h3','出典別クレジット');for(const x of rows){const line=put(s,'article');put(line,'span',x.release_title+' · '+x.credited_name+' · '+x.role);const local=D.entities.filter(e=>x.source==='Discogs'&&x.external_id&&e.discogs_id===x.external_id);if(local.length===1)btn(line,caption(local[0].entity_id),()=>openNode(local[0].entity_id));else if(x.source==='Discogs'&&/^\d+$/.test(x.external_id))a(line,'名義','https://www.discogs.com/artist/'+x.external_id);a(line,'出典',x.source_url)}}
 
-function discogsTitle(s){return (s||'').normalize('NFKC').toLowerCase().trim()}
+function discogsTitle(s){return (s||'').normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ').trim()}
+// Candidate evidence only. Never infer a work or pressing from a title.
+function discogsSourceEvidence(title,artistNames,raw,linked){
+ const t=discogsTitle(title),s=discogsTitle(raw)
+ if(!t||!s)return ''
+ const variants=new Set([s])
+ // Only remove explicitly album-level descriptors, not arbitrary words or dates.
+ for(const v of [...variants])variants.add(v.replace(/\s*[\[(（](?:full album|album|フルアルバム|全曲)[\])）]\s*$/i,'').trim())
+ for(const name of artistNames.map(discogsTitle).filter(Boolean)){
+  for(const v of [...variants]){
+   for(const sep of [' - ',': ',' / ',' – ','「','『']){
+    if(v.startsWith(name+sep)){
+     const rest=v.slice(name.length+sep.length).replace(/[」』]$/,'').trim()
+     if(rest===t)return '原題の名義・作品名一致'
+    }
+   }
+  }
+ }
+ if(linked&&variants.has(t))return '登録名義・作品名一致'
+ return ''
+}
+let discogsSourceIndex=null
+function discogsEvidenceIndex(){
+ if(discogsSourceIndex)return discogsSourceIndex
+ const byArtist=new Map(),byTitle=new Map(),byRelease=new Map()
+ const unique=[...new Set(records.byKey.values())]
+ for(const entry of unique)for(const row of entry.rows){
+  if(!['YouTube','Internet Archive','Bandcamp'].includes(row[0]))continue
+  for(const id of row[7]){
+   if(!byArtist.has(id))byArtist.set(id,[])
+   byArtist.get(id).push({entry,row})
+  }
+  const raw=discogsTitle(row[1])
+  for(const sep of [' - ',': ',' / ','「','『']){
+   const i=raw.indexOf(sep)
+   if(i<0)continue
+   const name=raw.slice(0,i)
+   if(!byTitle.has(name))byTitle.set(name,[])
+   byTitle.get(name).push({entry,row})
+  }
+ }
+ const locals=new Map()
+ for(const e of D.entities)if(e.discogs_id){
+  if(!locals.has(e.discogs_id))locals.set(e.discogs_id,[])
+  locals.get(e.discogs_id).push(e)
+ }
+ const main=new Map()
+ for(const c of D.discogs_credits||[])if(c.role==='Main artist'){
+  if(!main.has(c.release_id))main.set(c.release_id,new Set())
+  main.get(c.release_id).add(c.artist_id)
+ }
+ for(const r of D.discogs_catalog||[]){
+  // Appearance credits are not evidence of the main artist.
+  if(r.role!=='Main'&&!main.get(r.release_id)?.has(r.artist_id))continue
+  const local=locals.get(r.artist_id)||[]
+  if(local.length!==1)continue
+  const e=local[0],names=[e.display_name,...(e.labels||[]),...(D.names||[]).filter(n=>n.entity_id===e.entity_id).map(n=>n.name||n.label||'')]
+  const pool=[...(byArtist.get(e.entity_id)||[]),...names.flatMap(n=>byTitle.get(discogsTitle(n))||[])]
+  if(!byRelease.has(r.release_id))byRelease.set(r.release_id,new Map())
+  const hits=byRelease.get(r.release_id)
+  for(const {entry,row} of pool){
+   const reason=discogsSourceEvidence(r.title,names,row[1],row[7].includes(e.entity_id))
+   if(reason)hits.set(row[2],{entry,row,reason})
+  }
+ }
+ const bySource=new Map()
+ for(const [rid,hits] of byRelease)for(const url of hits.keys()){
+  if(!bySource.has(url))bySource.set(url,new Set())
+  bySource.get(url).add(rid)
+ }
+ return discogsSourceIndex={byRelease,bySource}
+}
 function discogsCandidates(r,id){
- return [...records.byKey.values()].filter(e=>discogsTitle(e.title)===discogsTitle(r.title)&&e.rows.some(x=>x[7].includes(id))).filter((e,i,a)=>a.indexOf(e)===i)
+ return [...new Set([...(discogsEvidenceIndex().byRelease.get(r.release_id)||new Map()).values()].map(x=>x.entry))]
+}
+function renderDiscogsSourceCandidates(root,entry){
+ const index=discogsEvidenceIndex(),ids=new Set(entry.rows.flatMap(r=>[...(index.bySource.get(r[2])||[])]))
+ if(!ids.size)return
+ const section=put(root,'section');put(section,'h3','Discogs作品候補（未同定）')
+ for(const rid of ids){const r=(D.discogs_catalog||[]).find(x=>x.release_id===rid);if(r)recordAnchor(section,r.title+' · '+(r.year||'年不明'),{key:'discogs:'+rid})}
 }
 function renderDiscogsCatalog(root,aid,id){
  const rows=(D.discogs_catalog||[]).filter(r=>r.artist_id===aid)
@@ -406,6 +483,10 @@ function openDiscogsRelease(rid,write=true){
  const section=put(root,'section');put(section,'h3','音源・文献への導線')
  for(const m of (D.discogs_work_matches||[]).filter(x=>x.release_id===rid)){const e=records.byKey.get('work:'+m.work_id);if(e)recordAnchor(section,'作品照合済み：'+e.title,e);a(section,'照合原資料（'+m.track_count+'曲順一致）',m.source_url)}
  for(const aid of ids){for(const e of D.entities.filter(e=>e.discogs_id===aid)){for(const entry of discogsCandidates(rows[0],e.entity_id))recordAnchor(section,'題名・名義一致の資料候補：'+entry.title,entry);for(const doc of [...D.documents,...D.reading].filter(d=>d.entity_id===e.entity_id))showReading(section,doc,false)}}
+ const hits=[...(discogsEvidenceIndex().byRelease.get(rid)||new Map()).values()]
+ const candidates=put(root,'section');put(candidates,'h3','収録資料候補（作品・版未同定）')
+ if(!hits.length)put(candidates,'p','既存音源の原題・登録名義から一致候補を得られませんでした。異表記や未収集資料は未判定です。')
+ for(const hit of hits){const line=put(candidates,'article');recordAnchor(line,hit.row[1],hit.entry);put(line,'small',hit.row[0]+' · '+hit.reason);a(line,'資料元',hit.row[2])}
  const main=cs.filter(c=>c.role==='Main artist').map(c=>c.name).join(' ')||''
  const q=encodeURIComponent(main+' '+rows[0].title)
  for(const [name,url] of [['YouTube','https://www.youtube.com/results?search_query='],['Internet Archive','https://archive.org/search?query='],['Bandcamp','https://bandcamp.com/search?q=']])a(section,name+'で検索（未照合）',url+q)
