@@ -22,7 +22,7 @@ assert.equal(current,'ent-0001')
 $('trail').children[0].onclick()
 assert.equal($('nameQuery').value,'Masami Shinoda')
 reset()
-assert.equal($('ch').children.length,30)
+assert.equal($('ch').children.length,new Set(D.rows.map(r=>r[1])).size)
 function go(x){$('graph').children.find(l=>l.children[0]?.textContent===x).children[0].onclick()}
 function enter(q){$('q').value=q;$('q').oninput()}
 openNode('ent-0001');go('『COMPOSTELA』');go('Víctor Jara');assert.equal(current,'ent-0005')

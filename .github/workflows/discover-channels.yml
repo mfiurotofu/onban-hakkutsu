@@ -1,0 +1,37 @@
+name: Discover music channels
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 21 * * 2'
+permissions:
+  contents: write
+concurrency:
+  group: onban-channel-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover and stage qualified public sources
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python3 discover_channels.py --apply
+      - name: Check catalogue before publishing
+        run: python3 check.py
+      - name: Publish bounded source additions
+        run: |
+          git add data/sources.csv data/discovered_sources.csv data/updates.csv
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'onban-discovery[bot]'
+          git config user.email 'onban-discovery[bot]@users.noreply.github.com'
+          git commit -m 'Add automatically discovered music sources'
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: channel-discovery
+          path: reports/channel-discovery.json
+          if-no-files-found: ignore
