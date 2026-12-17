@@ -245,3 +245,19 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 #recordDetail section h3{line-height:1.4;margin-top:0}
 #recordDetail section a{min-height:24px}
 #recordDetail :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+
+/* Editorial pages share the catalogue's rules, cobalt and printed marks. */
+.featureDoor:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;background:var(--white);padding:6px 14px;margin:12px 0;border-left:5px solid var(--brand)}
+.featureDoor a,.folio a,#recordDetail .featureLinks a,#indexResults .featureHit{display:flex;align-items:center;min-height:44px;font-weight:700;scroll-margin-block:72px}
+#recordDetail .featureLinks a,.folio a{border-top:1px solid var(--line);padding:10px 0;margin:0}
+.folio{max-width:760px;margin:auto;padding:0 18px 60px}
+.folio .mast{background:var(--brand);color:white;padding:14px 18px;font-weight:900;font-size:24px;margin-bottom:24px}
+.folio h1{font-size:clamp(26px,5vw,42px);margin:8px 0}
+.folio p{margin:14px 0}
+.folio section{margin:26px 0}
+.folio h2{font-size:19px;margin-bottom:10px}
+
+#recordDetail .featureHero{grid-template-columns:clamp(64px,18vw,180px) minmax(0,1fr);row-gap:12px}
+.featureHero p{grid-column:1/-1;font-size:16px;color:var(--ink);max-width:45em}
+#recordArtCredit button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+#recordBack button{min-width:44px}

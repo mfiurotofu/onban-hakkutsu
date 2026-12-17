@@ -6,6 +6,10 @@ function workQuery(entry){return [...workArtists(entry.work).map(label),entry.ti
 function sourceMatrix(entry){
  const groups=new Map()
  function add(group,row){if(!groups.has(group))groups.set(group,[]);const list=groups.get(group);if(!list.some(x=>x.url===row.url))list.push(row)}
+ if(entry.provider&&entry.url){
+  add('reading',{service:entry.provider,title:'再発案内の原個票',url:entry.url,note:'書誌・収録名義の出典 · 試聴先ではありません'})
+  return groups
+ }
  for(const row of entry.rows)add(row[0]==='MusicBrainz'?'database':'recordings',{service:row[0],title:row[1],url:row[2],row,note:row[3]})
  for(const id of entry.groups)add('database',{service:'MusicBrainz',title:'作品グループ',url:'https://musicbrainz.org/release-group/'+id})
  for(const x of D.external_links||[]){
@@ -153,12 +157,18 @@ function openResearchIndex(kind,value,write=true){
 function renderResearchIndexes(criteria){
  const root=$('indexResults');root.replaceChildren();root.hidden=true
  if(criteria.mode!=='explore'||criteria.current||!criteria.q||criteria.area||criteria.channel||criteria.source||criteria.recordKind||criteria.iaCollection)return
+ const matches=featureMatches(criteria.q)
+ if(matches.length){
+  root.hidden=false
+  put(root,'h3','発掘特集の索引 · '+matches.length+' 件')
+  for(const [page,reason] of matches)recordAnchor(root,reason+' ｜ '+featureCaption(page),page).className='featureHit'
+ }
  const q=criteria.q.trim().toLowerCase()
  const labels=[...new Set((D.releases||[]).map(x=>x.label).filter(Boolean))].filter(x=>x.toLowerCase().includes(q))
  const collections=[...new Set(D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))].filter(x=>x.toLowerCase().includes(q))
  const topics=[...new Set(D.ia.flatMap(subjectTags))].filter(x=>x.toLowerCase().includes(q))
  const channels=(D.channels||[]).filter(x=>x.channel.toLowerCase().includes(q))
- if(!labels.length&&!collections.length&&!topics.length&&!channels.length)return
+ if(!labels.length&&!collections.length&&!topics.length&&!channels.length)return matches.length
  root.hidden=false;put(root,'h3','資料索引')
  if(channels.length){const line=put(root,'div');put(line,'small','YouTube投稿元');for(const ch of channels.slice(0,20))recordAnchor(line,ch.channel,{key:'channel:'+ch.channel_id})}
  for(const [kind,title,list] of [['label','レーベル表記',labels],['collection','IAコレクション',collections],['tag','IA主題表記',topics]]){
@@ -166,12 +176,13 @@ function renderResearchIndexes(criteria){
   const line=put(root,'div');put(line,'small',title)
   for(const v of list.sort().slice(0,20))recordAnchor(line,v,{key:kind+':'+v})
  }
+ return matches.length
 }
 function renderShare(root){
  btn(root,'共有',async()=>{
   const loc=globalThis.location
   if(!loc||!['http:','https:'].includes(loc.protocol))return
-  const url=loc.origin+loc.pathname+loc.search+recordHash({key:recordActive})
+  const url=loc.origin+loc.pathname+recordHash({key:recordActive})
   try{if(globalThis.navigator?.share){await navigator.share({url});return}
    if(globalThis.navigator?.clipboard){await navigator.clipboard.writeText(url);return}
   }catch{}

@@ -47,7 +47,13 @@ function recordAnchor(parent,title,entry){
  const link=put(parent,'a',title);link.href=recordHash(entry)
  link.onclick=event=>{
   if(event&&(event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return
-  event?.preventDefault();openRecord(entry.key)
+  event?.preventDefault()
+  if(!recordActive)recordOrigin=link
+  else if(Object.hasOwn(D.features,recordActive)&&globalThis.history){
+   // Only a local catalogue key and position, never a search term or a note.
+   history.replaceState({target:entry.key,y:globalThis.scrollY},'')
+  }
+  openRecord(entry.key)
  }
  return link
 }
@@ -88,6 +94,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(Object.hasOwn(D.features,key))return openFeature(D.features[key],write)
  if(key.startsWith('discogs:'))return openDiscogsRelease(key.slice(8),write)
  if(key.startsWith('discogsartist:'))return openDiscogsArtist(key.slice(14),write)
  if(key.startsWith('mbartist:'))return openExternalArtist(key.slice(9),write)
@@ -115,7 +122,9 @@ function openRecord(key,write=true){
  if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
  const credit=put(info,'div');credit.id='recordArtCredit'
  const artists=workArtists(entry.work);for(const artist of artists)btn(info,caption(artist),()=>openNode(artist))
- renderRecordArt(art,entry,row,credit)
+ const images=artworkOptions(entry,row)
+ if(images.length)btn(credit,'画像を外部から取得 · '+[...new Set(images.map(x=>new URL(x.url).hostname))].join(' / '),()=>renderRecordArt(art,entry,row,credit))
+ else put(credit,'small','索引用の抽象図形')
  const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
  if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
  const groups=sourceMatrix(entry)
@@ -155,6 +164,7 @@ function closeRecord(write){
  if(!recordActive)return
  recordActive='';$('recordPage').hidden=true;change(mode)
  if(write&&globalThis.location&&globalThis.history&&location.hash.startsWith('#record='))history.pushState(null,'',location.pathname+location.search)
+ if(recordOrigin?.isConnected)recordOrigin.focus({preventScroll:true})
  globalThis.scrollTo?.(0,recordReturnY)
 }
 function syncRecordRoute(){
@@ -163,4 +173,40 @@ function syncRecordRoute(){
   try{if(openRecord(decodeURIComponent(hash.slice(8)),false))return}catch{}
  }
  closeRecord(false)
+}
+
+function openFeature(page,write){
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive=page.key
+ for(const id of ['explore','atlas','library'])$(id).hidden=true
+ $('recordPage').hidden=false
+ if(write&&globalThis.history&&location.hash!==recordHash(page))history.pushState(null,'',recordHash(page))
+ const back=$('recordBack');back.replaceChildren()
+ btn(back,'← '+tabs[mode]+'に戻る',()=>closeRecord(true))
+ renderShare(back)
+ const root=$('recordDetail');root.replaceChildren()
+ const head=put(root,'div');head.className='recordHero featureHero'
+ put(head,'div').className='disc motif1'
+ const info=put(head,'div')
+ put(info,'small',page.kind)
+ const title=put(info,'h2',page.title);title.tabIndex=-1
+ if(page.number)put(info,'strong',page.label+' · '+page.number)
+ if(page.date)put(info,'small','編集・照合 '+page.date)
+ put(head,'p',page.text)
+ for(const [heading,keys] of Object.entries(page.links)){
+  const section=put(root,'section');section.className='featureLinks'
+  put(section,'h3',heading)
+  for(const key of keys){
+   const dest=D.features[key]
+   recordAnchor(section,featureCaption(dest)+' →',dest)
+  }
+ }
+ if(page.url){
+  renderSourceMatrix(root,page,sourceMatrix(page))
+ }
+ const resume=!write&&globalThis.history?.state
+ const previous=resume?.target&&[...root.querySelectorAll('.featureLinks a')].find(a=>a.hash===recordHash({key:resume.target}))
+ ;(previous||title).focus({preventScroll:true})
+ globalThis.scrollTo?.(0,previous?resume.y:0)
+ return true
 }

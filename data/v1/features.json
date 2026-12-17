@@ -1,0 +1,33 @@
+[
+  {
+    "id": "gozira-lp",
+    "title": "GOZIRA SPECIAL DINNER",
+    "label": "SUPER FUJI DISCS",
+    "number": "FJSP511",
+    "feature": {
+      "id": "gozira",
+      "title": "一枚に五組",
+      "text": "一組の名前を頼りに、一枚の盤を裏返す。再発案内に並ぶ五組から、まだ聴いたことのない名前を一つ選んでみよう。",
+      "edited": "2026-12-17"
+    },
+    "sources": [
+      {
+        "id": "record-day-fjsp511",
+        "provider": "レコードの日",
+        "title": "オムニバス – GOZIRA SPECIAL DINNER",
+        "url": "https://record-day.jp/item/fjsp511",
+        "location": "オムニバスの名義表記、レーベル・品番・媒体の記載",
+        "access": "公開ウェブ掲載。先行研究第七・八報の採録を照合。原ページの現況は未確認。",
+        "checked": "2026-12-17",
+        "use": "display",
+        "artists": {
+          "gozira-mirrors": "MIRRORS",
+          "gozira-mr-kite": "MR.KITE",
+          "gozira-flesh": "FLESH",
+          "gozira-maria-023": "MARIA 023",
+          "gozira-tsunematsu": "TSUNEMATSU MASATOSHI"
+        }
+      }
+    ]
+  }
+]

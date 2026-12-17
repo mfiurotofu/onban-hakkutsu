@@ -7,9 +7,10 @@ from datetime import date
 from registry import registry, ROOT, unique
 from search import index, table, sources
 from credits import candidate_index
+from features import pages
 
 
-def catalog():
+def catalog(*, bulk=False):
     videos, titles, _, archive = index()
     d = registry()
     ids = {x['entity_id']: x for x in d['entities']}
@@ -200,11 +201,11 @@ def catalog():
             if key not in videos or not row['views'].isdigit():
                 raise ValueError(key)
             metrics[key] = [int(row['views']),path.stem[6:]]
-    return dict(**d,rows=rows,refs=refs,ia=list(archive.values()),metrics=metrics,
+    return dict(**d,features=pages(bulk=bulk),rows=rows,refs=refs,ia=list(archive.values()),metrics=metrics,
                 land=(ROOT/'land.b64').read_text().strip())
 
 
-if __name__=='__main__':
+def build(output):
     html=Path(__file__).with_name('template.html').read_text(encoding='utf8')
     html=html.replace('/*ARCHIVE_STYLE*/',Path(__file__).with_name('archive.css').read_text(encoding='utf8'))
     html=html.replace('/*OUTBOUND_MODULE*/',Path(__file__).with_name('outbound.js').read_text(encoding='utf8'))
@@ -215,4 +216,8 @@ if __name__=='__main__':
     html=html.replace('/*RESEARCH_MODULE*/',Path(__file__).with_name('research.js').read_text(encoding='utf8'))
     html=html.replace('/*RECORD_MODULE*/',Path(__file__).with_name('record.js').read_text(encoding='utf8'))
     data=json.dumps(catalog(),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-    Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').write_text(html.replace('/*DATA*/',data),encoding='utf8')
+    Path(output).write_text(html.replace('/*DATA*/',data),encoding='utf8')
+
+
+if __name__=='__main__':
+    build(sys.argv[1] if len(sys.argv)>1 else 'index.html')

@@ -37,3 +37,31 @@ function archiveContext(id,data,items){
 function networkPositions(count){
  return Array.from({length:count},(_,i)=>{const a=2*Math.PI*i/count-Math.PI/2;return {x:320+240*Math.cos(a),y:195+156*Math.sin(a)}})
 }
+
+// Editorial credits describe the printed name on one edition, never an entity match.
+function featureCaption(page){
+ return [page.title,page.label,page.number,page.provider].filter(Boolean).join(' · ')
+}
+function featureMatches(query){
+ const q=norm(query)
+ if(!q)return []
+ const results=[]
+ for(const page of Object.values(D.features)){
+  const reason=page.number&&norm(page.number)===q?'品番が一致':
+   norm(page.title).includes(q)?page.kind:page.label&&norm(page.label)===q?'レーベル表記':''
+  if(reason)results.push([page,reason])
+ }
+ return results.sort(([a],[b])=>Number(b.number===query)-Number(a.number===query))
+}
+function renderFeatureDoors(){
+ for(const page of Object.values(D.features)){
+  if(page.key.startsWith('feature:')){
+   for(const id of ['featureDoor','afterList']){
+    const root=$(id)
+    put(root,'small','発掘特集')
+    recordAnchor(root,page.title+'　→',page)
+   }
+  }
+  if(page.key.startsWith('document:'))recordAnchor($('documentDoor'),page.kind+' ｜ '+featureCaption(page),page)
+ }
+}

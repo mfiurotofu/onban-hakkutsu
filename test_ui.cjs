@@ -253,5 +253,24 @@ if(discogsSample){
  assert(headings.indexOf('収録資料候補（作品・版未同定）')<headings.indexOf('参加者・制作クレジット'))
  closeRecord(false)
 }
+// Printed credits never pick up a similarly titled upload, recording or player.
+const dossier=Object.values(D.features)
+for(const page of dossier){
+ assert(openRecord(page.key,false))
+ for(const targets of Object.values(page.links))for(const key of targets)assert(Object.hasOwn(D.features,key))
+ if(page.provider){
+  const matrix=sourceMatrix(page)
+  assert.deepEqual([...matrix.keys()],['reading'])
+  assert.equal(matrix.get('reading')[0].url,page.url)
+ }
+ if(page.key.startsWith('credit:'))assert(Object.values(page.links).flat().every(key=>key.startsWith('edition:')))
+ closeRecord(false)
+}
+const listed=dossier.find(x=>x.number==='FJSP511')
+if(listed){
+ for(const term of ['FJSP511','ＦＪＳＰ５１１','FJSP-511'])assert.equal(featureMatches(term)[0][0],listed)
+ assert.equal(featureMatches('MR. KITE')[0][0].title,'MR.KITE')
+ assert(!items.some(row=>row[7].some(id=>Object.hasOwn(D.features,id))))
+}
 console.log('UI logic OK')
 `)
