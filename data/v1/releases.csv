@@ -1,5 +1,7 @@
 release_id,release_group_id,release_group_mbid,label,catalog_no,release_country,release_date,source_url,note
 rel-0001,ent-0008,b00a525e-9b65-4665-b83f-5f031e41cf7e,,,,,,発売国は未照合。録音地がロンドンであることから英国とは推定しない
-"rel-ad-1989-recrec","wrk-after-dinner-paradise","","RecRec Music","","","1989","https://tobirarecords.com/products/after-dinner-paradise-of-replica-lp","初出LP/CDとの販売店記載。国はレーベル所在地の記載でありプレス国未確認。"
-"rel-ad-1989-zero","wrk-after-dinner-paradise","","Zero Records","","","1989","https://tobirarecords.com/products/after-dinner-paradise-of-replica-lp","初出LP/CDとの販売店記載。国はレーベル所在地の記載。"
-"rel-ad-2001-rer","wrk-after-dinner-paradise","","ReR Megacorp","","","2001","https://tobirarecords.com/products/after-dinner-paradise-of-replica-lp","CD再発との記載。国はレーベル所在地の記載。"
+"rel-ad-1989-recrec","wrk-after-dinner-paradise","","RecRec Music","","","1989","https://tobirarecords.com/products/after-dinner-paradise-of-replica-lp","公式Bandcampにも初出LP/CDとの記載。レーベル別記載で個別プレスの同定は未確認。"
+"rel-ad-1989-zero","wrk-after-dinner-paradise","","Zero Records","","","1989","https://tobirarecords.com/products/after-dinner-paradise-of-replica-lp","公式Bandcampにも初出LP/CDとの記載。レーベル別記載で個別プレスの同定は未確認。"
+"rel-ad-2001-rer","wrk-after-dinner-paradise","","ReR Megacorp","","","2001","https://tobirarecords.com/products/after-dinner-paradise-of-replica-lp","CD再発のレーベル記載。個別プレスの同定は未確認。"
+"rel-ad-2022-digital","wrk-after-dinner-paradise","","","","","2022-09-16","https://haco-sound.bandcamp.com/album/paradise-of-replica","公式Bandcampのデジタル・リマスター版"
+"rel-ad-2022-aguirre","wrk-after-dinner-paradise","","Aguirre Records","","","2022-09","https://haco-sound.bandcamp.com/album/paradise-of-replica","公式BandcampのLP再発記載。規格番号・プレス国未確認。"

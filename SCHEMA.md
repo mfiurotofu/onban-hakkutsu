@@ -73,3 +73,5 @@ build.py は投稿を [動画ID, 投稿者, 棚, 原題] の順でまとめ、�
 既存 external_links / releases / documents / web_items / references を作品ページで統合。確認済み直接リンクと検索リンクを別節で表示。レーベルは現段階では releases.label の名称別索引で、法人同一性は未確認。調査メモは端末内保存、JSON出力。After Dinner / Paradise of Replica を初例として追加。
 
 `link_checks.csv` はHTTP接続確認のみ。404/410はその時点の応答であって恒久消失の断定ではない。403/429/転送/HEAD未対応は未確認。削除しない。IA主題・コレクションの索引は原資料記載に基づき、ジャンルや法人の同定と区別。共有は固定内部キーのURLを使用。
+
+`track_sources.kind=album_track` は版の曲順と別の単曲ページを結ぶ。連続音源の開始秒は不要。After Dinnerの公式Bandcampの曲順は確認済み登録分のみ（全9曲のうち5曲）。同題のコンピ収録・公式動画への導線は同一マスターを意味しない。

@@ -62,7 +62,7 @@ def catalog():
     seen = set()
     for row in d['track_sources']:
         key = (row['track_id'],row['record_url'],row['start_seconds'])
-        if key in seen or row['track_id'] not in tracks or row['kind'] not in ('segment','standalone','live','broadcast','alternate','cover'):
+        if key in seen or row['track_id'] not in tracks or row['kind'] not in ('segment','album_track','standalone','live','broadcast','alternate','cover'):
             raise ValueError(('track source',row))
         seen.add(key)
         for field in ('record_url','source_url'):

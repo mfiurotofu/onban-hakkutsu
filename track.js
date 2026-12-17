@@ -12,14 +12,14 @@ function trackAnchor(parent,title,id){return recordAnchor(parent,title,{key:'tra
 function renderTrackList(root,entry){
  const groups=entry.rows.map(r=>({row:r,tracks:(trackCatalogue.byRecord.get(r[2])||[]).filter(x=>x.kind==='segment'||x.position)})).filter(g=>g.tracks.length)
  if(!groups.length)return
- const section=put(root,'section');put(section,'h3','収録曲')
+ const section=put(root,'section');put(section,'h3','収録曲（登録分）')
  for(const g of groups){
   const group=put(section,'div');group.className='trackList'
   if(groups.length>1)put(group,'h4',g.row[1])
   for(const x of g.tracks.slice().sort((a,b)=>Number(a.position)-Number(b.position))){
    const t=trackCatalogue.tracks.get(x.track_id);if(!t)continue
    const line=put(group,'div');line.className='trackLine'
-   put(line,'small',x.position||'—');trackAnchor(line,t.title,t.track_id);a(line,'この曲から聴く ↗',x.source_url)
+   put(line,'small',x.position||'—');trackAnchor(line,t.title,t.track_id);a(line,x.kind==='album_track'?'単曲ページ ↗':'この曲から聴く ↗',x.source_url)
   }
  }
 }
@@ -73,12 +73,12 @@ function openTrackPage(id,write=true){
  put(hero,'small',t.status==='confirmed'?'楽曲':'楽曲・暫定登録')
  put(hero,'h2',t.title).dir='auto';btn(hero,label(t.artist_id),()=>openNode(t.artist_id))
  const rows=trackCatalogue.byTrack.get(id)||[]
- for(const [kind,title] of [['segment','収録盤・収録位置'],['standalone','単曲音源'],['live','ライブ映像・公演録音'],['broadcast','放送・セッション'],['alternate','別テイク'],['cover','カバー']]){
+ for(const [kind,title] of [['segment','収録盤・収録位置'],['album_track','収録盤・単曲ページ'],['standalone','単曲音源'],['live','ライブ映像・公演録音'],['broadcast','放送・セッション'],['alternate','別テイク'],['cover','カバー']]){
   const list=rows.filter(x=>x.kind===kind);if(!list.length)continue
   const section=put(root,'section');put(section,'h3',title)
   for(const x of list){
    const line=put(section,'article'),entry=records.byKey.get('source:'+x.record_url)
-   if(entry)recordAnchor(line,entry.title,entry);else a(line,'収録資料',x.record_url)
+   if(entry)recordAnchor(line,entry.title,entry);else a(line,x.record_url.includes('bandcamp.com')?'Bandcamp':x.record_url.includes('youtu.be')?'YouTube':'収録資料',x.record_url)
    if(x.note)put(line,'small',x.note)
    const seconds=x.start_seconds===''?null:Number(x.start_seconds)
    a(line,seconds===null?'資料元を開く ↗':'曲の開始位置 '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' ↗',x.source_url)
