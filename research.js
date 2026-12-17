@@ -309,7 +309,15 @@ function renderRecordRelations(root,entry,ids){
  const evidence=mbEvidence([...keys])
  if(!related.length&&!albums.length&&!links.length&&!evidence.length)return
  const section=put(root,'section');put(section,'h3','関連名義・作品')
- for(const id of related){const line=put(section,'div');btn(line,caption(id),()=>openNode(id))}
+ const explicit=(D.entity_links||[]).filter(x=>entry.work&&(x.subject_id===entry.work||x.object_id===entry.work))
+ const creditIds=[...new Set(explicit.map(x=>x.subject_id===entry.work?x.object_id:x.subject_id))]
+ for(const id of [...new Set([...related,...creditIds])]){
+  if(!entities.has(id)||id===entry.work)continue
+  const line=put(section,'article');btn(line,caption(id),()=>openNode(id))
+  for(const edge of explicit.filter(x=>x.subject_id===id||x.object_id===id)){
+   const row=put(line,'div');put(row,'span',edge.detail||edge.predicate);if(edge.source_url)a(row,'出典 ↗',edge.source_url)
+  }
+ }
  const others=[...new Set(links.flatMap(x=>[x.subject_id,x.object_id]))].filter(id=>!keys.has(id)&&id!==entry.work&&entities.has(id))
  if(others.length){const details=put(section,'details');put(details,'summary','登録済み関係をたどる（'+others.length+'件）');for(const id of others.slice(0,40))btn(details,caption(id),()=>openNode(id))}
  const distinct=[...new Map(albums.map(x=>[x.release_group,x])).values()]

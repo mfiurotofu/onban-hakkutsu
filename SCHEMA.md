@@ -85,3 +85,5 @@ YouTubeチャンネルIDから固定の投稿元ページを作り、元チャ�
 既存 releases.release_id をそのまま使用し、作品全体・版元索引・別版との往復を実装。`release_sources.csv` は版と特定資料URLを明示的に関連付ける台帳。資料を共有する作品であっても、すべての版の音源・曲順を同じと推定しない。初回はAfter Dinnerの公式デジタル版のみ直接資料を関連付ける。その他の版は出典情報だけを表示する。
 
 `mb_graph.csv`: 外部IDに基づく自動収集の関係記録。release_group / co_credit / artist_relation / identity_candidate を区別。名称一致からIDを自動確定しない。手動確認台帳と独立して保持。詳細は RELATION-ENRICHMENT.md。
+
+After Dinner公式Bandcampに基づき16名の参加クレジットと作詞・作曲・制作を登録。新規名義の他DBでの同一性は別工程。作品に直接記録された役割・出典は関連名義欄に常時表示する。P-MODEL等の直接リンクは照合出典を注記する。
