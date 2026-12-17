@@ -50,7 +50,7 @@ def judge(entity, docs, claimed):
         ids = url_evidence(doc)
         common = own & ids
         if not common: continue
-        if (doc.get('type') and doc['type'] != expected_type) or any(
+        if (expected_type and doc.get('type') and doc['type'] != expected_type) or any(
                 a == b and x != y for a,x in own for b,y in ids):
             conflicts.append(mbid)
             continue
@@ -124,13 +124,34 @@ def main():
     duplicates=Counter(x for e in entities for x in identifiers(e))
     pending=[e for e in entities if e['entity_type'] in ('person','group')
              and not e['mbid'] and identifiers(e)]
+    # New contributors enter the same evidence pipeline without guessing person/group.
+    known_discogs={e['discogs_id'] for e in entities if e['discogs_id']}
+    known_ids={e['entity_id'] for e in entities}
+    discovered={}
+    for c in read(ROOT/'data/v1/discogs_credits.csv'):
+        aid=c['artist_id']
+        if aid.isdigit() and aid not in known_discogs and c['name'].strip():
+            discovered.setdefault(aid,set()).add(c['name'].strip())
+    fresh=[]
+    for aid,names in sorted(discovered.items()):
+        ident='ent-discogs-'+aid
+        if ident in known_ids or len(names)!=1:continue
+        fresh.append(dict(entity_id=ident,entity_type='',display_name=next(iter(names)),
+                          status='provisional',discogs_id=aid,mbid='',wikidata_id=''))
+    # Reserve part of each run for newly discovered credits, so the existing queue
+    # cannot indefinitely postpone their identification.
+    budget=max(0,min(args.limit,6))
+    old=sorted(pending,key=lambda x:(state.get(x['entity_id'],''),x['entity_id']))
+    new=sorted(fresh,key=lambda x:(state.get(x['entity_id'],''),x['entity_id']))
+    jobs=old[:max(0,budget-1)]+new[:1] if new and budget else old[:budget]
+    if len(jobs)<budget:jobs+=(old[max(0,budget-1):] if new else [])[:budget-len(jobs)]
     report=[]
     now=datetime.now(timezone.utc).isoformat()
     f=Fetcher(cache_dir=ROOT/'.ext-cache'/'identity'/now[:10])
     def fetch(endpoint,params):
         pairs=list(params.items()) if isinstance(params,dict) else params
         return f.fetch('musicbrainz','https://musicbrainz.org/ws/2/'+endpoint+'?'+urlencode(pairs+[('fmt','json')]))
-    for e in sorted(pending,key=lambda x:(state.get(x['entity_id'],''),x['entity_id']))[:max(0,min(args.limit,6))]:
+    for e in jobs:
         ident=e['entity_id']
         try:
             if any(duplicates[x]>1 for x in identifiers(e)):
@@ -142,8 +163,17 @@ def main():
                     docs=[fetch('artist/'+m,{'inc':'url-rels'}) for m in ids]
                     if any(doc.get('id')!=m for m,doc in zip(ids,docs)):raise ValueError('Artist ID mismatch')
                     match,status=judge(e,docs,claimed)
+                    if match and not e['entity_type']:
+                        doc=next(x for x in docs if x['id']==match[0])
+                        kind={'Person':'person','Group':'group'}.get(doc.get('type'))
+                        if not kind:match=None;status='unknown_artist_type'
+                        else:e['entity_type']=kind
                     if match:
                         mbid,common=match
+                        if ident not in known_ids:
+                            e['status']='confirmed'
+                            entities.append(e)
+                            known_ids.add(ident)
                         e['mbid']=mbid
                         claimed[mbid]=ident
                         for field,value in common:
