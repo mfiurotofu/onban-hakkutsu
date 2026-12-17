@@ -81,14 +81,15 @@ def main():
             state[e['entity_id']]=datetime.now(timezone.utc).isoformat()
             report.append({'entity_id':e['entity_id'],'links':len(rows)})
         except (RateStopped,OSError,ValueError,KeyError,TypeError) as exc:
-            report.append({'entity_id':e['entity_id'],'error':str(exc)[:200]})
+            state[e['entity_id']]=datetime.now(timezone.utc).isoformat()
+            report.append({'entity_id':e['entity_id'],'status':'partial','error':str(exc)[:200]})
             break
     merged=merge(old,new)
     result={'new_links':len(merged)-len(old),'report':report}
     reports=ROOT/'reports';reports.mkdir(exist_ok=True)
     (reports/'link-verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(result,ensure_ascii=False))
-    if args.apply and any('links' in r for r in report):
+    if args.apply and report:
         if merged!=old:
             temp=path.with_suffix('.tmp')
             with temp.open('w',encoding='utf8',newline='') as f:
@@ -97,5 +98,5 @@ def main():
         temp=state_path.with_suffix('.tmp')
         temp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
         temp.replace(state_path)
-    if report and all('error' in r for r in report):raise SystemExit('External source unavailable; existing links preserved')
+    # Remote failure is partial; local validation and write failures still fail the job.
 if __name__=='__main__':main()

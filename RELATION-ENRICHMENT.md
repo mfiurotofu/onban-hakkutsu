@@ -23,3 +23,5 @@ API: https://musicbrainz.org/doc/MusicBrainz_API / https://musicbrainz.org/doc/M
 Discogs巡回: 毎時登録名義3件・関連名義1件の各1ページと個別盤8件を上限に取得。masterは代表releaseのみ。外部IDを保持し、題名・名義一致の内部資料候補と検索導線を表示。自動統合しない。Discogsの利用条件に従うこと。
 
 公式HTMLは既知作品の一意な題名ブロック直後にある明示役割欄のみ抽出。氏名文字列は同定しない。DiscogsとBandcampの照合は主名義ID・題名・3曲以上の全曲順一致を必要とし、版の同一性は主張しない。
+
+外部APIの一時障害は各収集工程内でpartialとして報告し、後続の独立した収集・全体検証・公開を妨げない。ローカル書き込み・整合性検査の失敗は従来通り停止する。

@@ -174,6 +174,6 @@ def main():
         if combined!=old:write(target,combined)
         tmp=state_path.with_suffix('.tmp');tmp.write_text(json.dumps(state,indent=2,sort_keys=True)+'\n');tmp.replace(state_path)
     print(len(combined)-len(old),'new evidence rows;',len(report),'jobs')
-    if report and all('error' in x for x in report):raise SystemExit('MusicBrainz unavailable; existing data preserved')
+    # Remote failure is partial; keep the failed cursor for the next run.
 
 if __name__=='__main__':main()
