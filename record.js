@@ -95,12 +95,18 @@ function openRecord(key,write=true){
  }
  const sources=put(root,'section');put(sources,'h3','収録資料・音源')
  for(const r of entry.rows){const item=put(sources,'article');put(item,'small',[r[0],r[4],r[5]].filter(Boolean).join(' · '));a(item,r[1]+' ↗',r[2]);if(D.refs[r[6]]){a(item,'参考盤',D.refs[r[6]][0]);put(item,'small',D.refs[r[6]][1])}const mark=btn(item,'',()=>toggleSave(mark,r));saveLabel(mark,r)}
+ const related=put(root,'section');related.className='recordRelated';put(related,'h3','関連資料を探す')
+ const query=encodeURIComponent(entry.title.replace(/[『』]/g,''))
+ a(related,'Discogsで探す','https://www.discogs.com/search/?q='+query)
+ a(related,'評・ブログを探す','https://www.google.com/search?q='+encodeURIComponent(entry.title+' 感想 OR review OR ブログ'))
+ a(related,'Internet Archiveで探す','https://archive.org/search?query='+query)
+ a(related,'MusicBrainzで探す','https://musicbrainz.org/search?query='+query+'&type=release_group')
+ for(const r of entry.rows){if(r[0]==='Internet Archive'&&r[6]){a(related,'同題のYouTube投稿','https://youtu.be/'+r[6]);put(related,'small','同題の投稿。版・音源の一致は未確認。')}}
  const documents=[...D.documents,...D.reading].filter(x=>entry.work&&x.entity_id===entry.work)
  if(documents.length){const section=put(root,'section');put(section,'h3','文献・読み物');for(const x of documents)showReading(section,x,false)}
  const external=put(root,'section');put(external,'h3','外部データベース')
  for(const id of entry.groups)a(external,'MusicBrainz ↗','https://musicbrainz.org/release-group/'+id)
  const q=encodeURIComponent(entry.title.replace(/[『』]/g,''))
- a(external,'Discogsで検索','https://www.discogs.com/search/?q='+q)
  a(external,'Last.fmで検索','https://www.last.fm/search?q='+q)
  globalThis.scrollTo?.(0,0)
  return true

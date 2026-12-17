@@ -132,14 +132,9 @@ function toggleSave(el,row){
 function refreshSaved(row){
  const index=hits.indexOf(row)
  const end=pos
- const expanded=new Set(Array.from($('list').children)
-  .filter(el=>el.querySelector?.('details[open]')).map(el=>el.querySelector('.title').href))
  filter()
  while(pos<end&&pos<hits.length)more()
  const rows=$('list').children
- for(const el of rows){
-  if(expanded.has(el.querySelector('.title').href))el.querySelector('details').open=true
- }
  const next=rows[Math.min(index,rows.length-1)]
  const target=next?.querySelector('.save')||$('empty').querySelector?.('button')
  target?.focus()
@@ -147,7 +142,7 @@ function refreshSaved(row){
 const fields=['q','nameQuery','nameType','area','ch','src','metric','limit','limitMode','era','kind','medium','genre','placeFilter','order','drawMethod']
 const panels=['filters','entry','readPanel','graphPanel','out','shelfBrowser','pathPanel','placePanel','wander']
 function snapshot(){
- return {directoryLimit,directoryY:$('seeds').scrollTop,expanded:Array.from(globalThis.document?.querySelectorAll?.('#list details[open]')||[],el=>el.parentNode.querySelector('a').href),mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
+ return {directoryLimit,directoryY:$('seeds').scrollTop,mode,current,loose,pos,y:globalThis.scrollY||0,values:fields.map(k=>$(k).value),opens:panels.map(k=>$(k).open),tape:$('tape').checked}
 }
 function restore(v){
  change(v.mode)
@@ -159,7 +154,6 @@ function restore(v){
  $('tape').checked=v.tape
  $('area').disabled=$('ch').disabled=$('tape').disabled=mode==='dig'&&$('metric').value==='ratings'
  filter(v.loose);while(pos<v.pos&&pos<hits.length)more()
- for(let el of globalThis.document?.querySelectorAll?.('#list details')||[])if(v.expanded.includes(el.parentNode.querySelector('a').href))el.open=true
  if(mode==='atlas')draw()
  if(mode==='library')shelf()
  globalThis.scrollTo?.(0,v.y)
@@ -595,15 +589,7 @@ function more(){
   if(mode==='dig'){
    let m=observation(row);if(m?.[2])a(el,'数値出典',m[2]);put(el,'b',(m?m[0].toLocaleString()+({ratings:' 評価',owners:' 所有',views:' 回'}[$('metric').value])+' · '+m[1]+' 確認':'指標未取得')+(medium(t)?' · 原題に '+medium(t):'')).className='score'
   }
-  if(c||id||idsForRow(row).length){
-   const box=put(el,'details')
-   put(box,'summary',D.refs[id]?'参考盤と関連資料':'関連資料を探す')
-   el=box
-   for(let key of idsForRow(row))btn(el,caption(key),()=>openNode(key))
-  }
-  if(src==='Internet Archive'&&id)a(el,'同題の投稿','https://youtu.be/'+id)
-  if(D.refs[id]){let [url,note]=D.refs[id];a(el,'参考盤',url);put(el,'small',note)}
-  if(c){a(el,'Discogsで探す','https://www.discogs.com/search/?q='+encodeURIComponent(t));a(el,'評・ブログを探す','https://www.google.com/search?q='+encodeURIComponent(t+' 感想 OR review OR ブログ'))}
+
  }
  pos+=25;$('more').hidden=pos>=hits.length;$('top').hidden=hits.length<7
 }

@@ -222,3 +222,7 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 @media(max-width:700px){.recordHero{grid-template-columns:minmax(100px,38%) minmax(0,1fr);gap:14px}.recordHero h2{font-size:23px}}
 
 .disc img.sourceThumb{object-fit:contain;background:var(--ink)}
+
+/* Result rows are an index; secondary research actions belong to the detail page. */
+.recordRelated small{display:block;color:var(--sub)}
+.recordRelated a{font-weight:600}
