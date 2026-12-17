@@ -1,0 +1,40 @@
+name: Expand Internet Archive catalogue
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: onban-ia-expand
+  cancel-in-progress: false
+jobs:
+  expand:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect public metadata
+        run: python3 ia_expand.py --apply
+      - name: Validate catalogue
+        run: |
+          if git diff --quiet -- data/archive_imports.csv; then
+            echo 'No new IA records.'
+          else
+            python3 check.py
+          fi
+      - name: Publish metadata and progress
+        run: |
+          git add data/archive_imports.csv data/ia_scan_state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'onban-ia[bot]'
+          git config user.email 'onban-ia[bot]@users.noreply.github.com'
+          git commit -m 'Expand Internet Archive catalogue'
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ia-expansion
+          path: reports/ia-expansion.json
+          if-no-files-found: ignore
