@@ -31,12 +31,46 @@ function outboundGroups(e,options={}){
  return groups
 }
 
-// The same four groups are used on artist, album, source and track pages.
+// One link policy, two information levels: evidence first, search on demand.
+function partitionOutbound(groups,alreadyShown=new Set()){
+ const seen=new Set(alreadyShown),direct=[],searches=[]
+ for(const [key,title] of [['buy','購入先を探す'],['listen','ほかのサービスで聴く'],['database','データベースで探す'],['search','批評・言及を探す']]){
+  const known=[],queries=[]
+  for(const x of groups[key]||[]){
+   if(seen.has(x.url))continue
+   seen.add(x.url)
+   ;(x.kind==='direct'?known:queries).push(x)
+  }
+  if(known.length)direct.push({key,title:({buy:'購入・版元',listen:'配信',database:'データベース',search:'関連資料'}[key]),links:known})
+  if(queries.length)searches.push({key,title,links:queries})
+ }
+ return {direct,searches}
+}
+function outboundLink(root,x,search=false){
+ const link=a(root,x.name+(search?'':' ↗'),x.url)
+ if(link){link.title=[search?'検索結果を開く（掲載未確認）':'登録済みリンク',x.note].filter(Boolean).join(' · ')}
+ return link
+}
 function renderOutboundGroups(root,groups,alreadyShown=new Set()){
- for(const [key,name] of [['buy','買う'],['listen','聴く（配信）'],['database','データベース'],['search','探す']]){
-  const links=groups[key].filter(x=>!alreadyShown.has(x.url))
-  if(!links.length)continue
-  const section=put(root,'div');section.className='outboundGroup';put(section,'h4',name)
-  for(const x of links){const link=a(section,x.name+(x.kind==='search'?'で検索':' ↗'),x.url);if(link&&x.note)link.title=x.note}
+ const {direct,searches}=partitionOutbound(groups,alreadyShown)
+ if(direct.length){
+  const block=put(root,'div');block.className='outboundDirect'
+  put(block,'h4','登録済み外部資料')
+  for(const group of direct){
+   const line=put(block,'div');line.className='outboundDirectRow'
+   put(line,'small',group.title)
+   const links=put(line,'div');links.className='outboundLinks'
+   for(const x of group.links)outboundLink(links,x)
+  }
+ }
+ if(searches.length){
+  const search=put(root,'div');search.className='outboundSearch'
+  put(search,'small','検索先（掲載・一致は未確認）')
+  for(const group of searches){
+   const details=put(search,'details');details.className='outboundDisclosure'
+   const summary=put(details,'summary',group.title);put(summary,'small',String(group.links.length))
+   const links=put(details,'div');links.className='outboundLinks'
+   for(const x of group.links)outboundLink(links,x,true)
+  }
  }
 }

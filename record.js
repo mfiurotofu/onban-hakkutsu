@@ -109,6 +109,8 @@ function openRecord(key,write=true){
  renderRecordArt(art,entry,row,credit)
  const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
  if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
+ renderSourceMatrix(root,entry)
+ renderRecordSearch(root,entry)
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
  if(ids.length){const section=put(root,'section');put(section,'h3','関連名義・作品');for(const id of ids)btn(section,caption(id),()=>openNode(id))}
  if(entry.work){
@@ -117,8 +119,6 @@ function openRecord(key,write=true){
  }
  renderEditionComparison(root,entry)
  renderTrackList(root,entry)
- renderSourceMatrix(root,entry)
- renderRecordSearch(root,entry)
  const iaRows=entry.rows.map(r=>archiveByUrl.get(r[2])).filter(Boolean)
  if(iaRows.some(x=>x.collections||x.recorded_date||x.venue||x.license_url)){
   const section=put(root,'section');put(section,'h3','Internet Archive の登録情報')

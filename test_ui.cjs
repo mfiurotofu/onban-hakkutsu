@@ -1,7 +1,7 @@
 // Minimal offline DOM smoke test. Browser layout needs separate inspection.
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const els={}
-function element(){return {children:[],value:'',style:{setProperty(){}},setAttribute(){},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
+function element(tag=''){return {tagName:String(tag).toUpperCase(),open:false,children:[],value:'',style:{setProperty(){}},setAttribute(){},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
 global.document={getElementById:id=>els[id]??=element(),createElement:element}
 global.Option=function(t,v){this.value=v}
 eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+ `
@@ -214,6 +214,14 @@ assert(outboundSection)
 const renderedLinks=node=>[...(node.href?[node.href]:[]),...Array.from(node.children||[]).flatMap(renderedLinks)]
 assert(renderedLinks(outboundSection).some(u=>u.includes('open.spotify.com/search/')))
 assert(renderedLinks(outboundSection).some(u=>u.includes('ja.wikipedia.org/')))
+const searchBlock=outboundSection.children.find(x=>x.className==='outboundSearch')
+assert(searchBlock)
+assert(searchBlock.children.filter(x=>x.className==='outboundDisclosure').every(x=>!x.open))
+const visibleLinks=n=>[...(n.href?[n.href]:[]),...(n.tagName==='DETAILS'&&!n.open?[]:Array.from(n.children||[]).flatMap(visibleLinks))]
+assert(!visibleLinks(outboundSection).some(u=>u.includes('open.spotify.com/search/')))
+const parts=partitionOutbound(linkGroups,new Set(['https://haco-sound.bandcamp.com/album/paradise-of-replica']))
+assert(parts.direct.every(g=>g.links.every(x=>x.kind==='direct')))
+assert(parts.searches.every(g=>g.links.every(x=>x.kind==='search')))
 assert(openRecord('track:trk-ad-0001',false))
 assert(renderedLinks($('recordDetail')).some(u=>u.includes('music.apple.com/jp/search')))
 assert(renderedLinks($('recordDetail')).some(u=>u.includes('ja.wikipedia.org/')))

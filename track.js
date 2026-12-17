@@ -93,7 +93,7 @@ function openTrackPage(id,write=true){
  const external=put(root,'section');external.className='recordRelated';put(external,'h3','外部リンク')
  const q=label(t.artist_id)+' '+t.title
  put(external,'small','「で検索」は検索先。配信・記事の存在や録音の一致は未確認。')
- const live=put(external,'div');live.className='outboundGroup';put(live,'h4','別演奏を探す')
+ const live=put(external,'details');live.className='outboundDisclosure';put(live,'summary','別演奏を探す')
  a(live,'YouTube · ライブ映像で検索','https://www.youtube.com/results?search_query='+encodeURIComponent(q+' live'))
  a(live,'Internet Archive · 公演録音で検索','https://archive.org/search?query='+encodeURIComponent(q+' live'))
  renderOutboundGroups(external,outboundGroups({entity_id:id,entity_type:'track',display_name:t.title},{query:q}),new Set(rows.map(x=>x.source_url)))

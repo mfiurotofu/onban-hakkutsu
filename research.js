@@ -68,14 +68,14 @@ function openLabelPage(name,write=true){
  globalThis.scrollTo?.(0,0);return true
 }
 function renderResearchMemo(root,key,title,urls){
- const section=put(root,'section');put(section,'h3','調査メモ')
+ const section=put(root,'section');const disclosure=put(section,'details');disclosure.className='researchMemo';put(disclosure,'summary','調査メモ・資料リスト')
  const storage='onban-research-v1:'+key
- const area=put(section,'textarea');area.setAttribute('aria-label','個人用調査メモ')
+ const area=put(disclosure,'textarea');area.setAttribute('aria-label','個人用調査メモ')
  area.placeholder='出典の違い、気になった点、確認すること'
  try{area.value=localStorage.getItem(storage)||''}catch{}
- const status=put(section,'small','この端末だけに保存。')
+ const status=put(disclosure,'small','この端末だけに保存。')
  area.oninput=()=>{try{localStorage.setItem(storage,area.value);status.textContent='保存済み（この端末）'}catch{status.textContent='保存できません'}}
- btn(section,'資料リスト・メモをJSON出力',()=>{
+ btn(disclosure,'資料リスト・メモをJSON出力',()=>{
   if(!globalThis.Blob||!globalThis.URL?.createObjectURL)return
   const blob=new Blob([JSON.stringify({version:1,key,title,urls,note:area.value},null,2)],{type:'application/json'})
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='onban-research.json';link.click();URL.revokeObjectURL(url)
@@ -93,11 +93,11 @@ function renderURLInvestigation(root,url){
 function renderEditionComparison(root,entry){
  const rows=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
  if(rows.length<2)return
- const section=put(root,'section');put(section,'h3','版・出典の比較')
- put(section,'small','版単位の記載。異なる発売年は矛盾とは限りません。空欄は未確認。')
+ const section=put(root,'section');const comparison=put(section,'details');comparison.className='editionComparison';put(comparison,'summary','版・出典の比較（'+rows.length+'件）')
+ put(comparison,'small','版単位の記載。異なる発売年は矛盾とは限りません。空欄は未確認。')
  for(const field of ['release_date','label','catalog_no','release_country']){
   const values=[...new Set(rows.map(r=>r[field]).filter(Boolean))]
-  const line=put(section,'article');put(line,'strong',({release_date:'発売時期',label:'レーベル',catalog_no:'規格番号',release_country:'発売国'}[field]))
+  const line=put(comparison,'article');put(line,'strong',({release_date:'発売時期',label:'レーベル',catalog_no:'規格番号',release_country:'発売国'}[field]))
   if(!values.length)put(line,'small','未確認')
   for(const value of values){const row=put(line,'div');put(row,'span',value);for(const url of new Set(rows.filter(r=>r[field]===value).map(r=>r.source_url).filter(Boolean)))a(row,'出典',url)}
  }
