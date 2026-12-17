@@ -1,4 +1,4 @@
-name: Expand music relations and works
+name: Reconcile music identities, relationships and external links
 on:
   workflow_dispatch:
   schedule:
@@ -12,32 +12,41 @@ jobs:
   enrich:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
-          path: .ext-cache/relations
-          key: mb-relations-${{ github.run_id }}
-          restore-keys: mb-relations-
-      - run: python3 enrich_relations.py --apply
-      - name: Validate new public evidence
+          path: |
+            .ext-cache/relations
+            .ext-cache/identity
+            .ext-cache/url-relations
+          key: mb-reconcile-${{ github.run_id }}
+          restore-keys: mb-reconcile-
+      - name: Resolve missing identities by identifier evidence
+        run: python3 reconcile_identities.py --apply --limit 3
+      - name: Expand explicit relationships and works
+        run: python3 enrich_relations.py --apply --budget 12
+      - name: Reconcile external links
+        run: python3 verify_links.py --apply --limit 4
+      - name: Validate all changes
+        run: python3 check.py
+      - name: Publish one validated update
         run: |
-          if ! git diff --quiet -- data/v1/mb_graph.csv; then python3 check.py; fi
-      - name: Publish
-        run: |
-          git add data/v1/mb_graph.csv data/mb_enrichment_state.json
+          git add data/v1/entities.csv data/v1/identity_evidence.csv data/identity_reconcile_state.json data/v1/mb_graph.csv data/mb_enrichment_state.json data/v1/external_links.csv data/link_verify_state.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'onban-relations[bot]'
           git config user.email 'onban-relations[bot]@users.noreply.github.com'
-          git commit -m 'Expand MusicBrainz relationship evidence'
+          git commit -m 'Reconcile music identities, relations and external links'
           git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: relation-enrichment
           path: |
+            reports/identity-reconciliation.json
             reports/mb-enrichment.json
+            reports/link-verification.json
             .ext-cache/relation_proposals.csv
           include-hidden-files: true
           if-no-files-found: ignore

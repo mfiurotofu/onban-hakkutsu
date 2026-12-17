@@ -1,12 +1,10 @@
 name: Resolve external artist links
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '41 18 * * *'
 permissions:
   contents: write
 concurrency:
-  group: onban-verified-links
+  group: onban-mb-enrichment
   cancel-in-progress: false
 jobs:
   verify:

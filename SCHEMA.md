@@ -89,3 +89,5 @@ YouTubeチャンネルIDから固定の投稿元ページを作り、元チャ�
 After Dinner公式Bandcampに基づき16名の参加クレジットと作詞・作曲・制作を登録。新規名義の他DBでの同一性は別工程。作品に直接記録された役割・出典は関連名義欄に常時表示する。P-MODEL等の直接リンクは照合出典を注記する。
 
 外部リンク照合: `verify_links.py` は既存のMusicBrainz artist IDから明示URL関係を取得し、暫定名義ではDiscogs IDの一致も必要とする。同名検索だけでは自動採用しない。既存の外部リンク・注釈を保持し、日次12名を上限に照合。接続状況は別の link_audit.py の責務。
+
+identity_evidence.csv: 自動補完したMBID、根拠となった既存Discogs/Wikidata ID、MusicBrainz関係ページ、確認日を記録する。名義全体のstatusを自動でconfirmedに変更しない。識別子の照合と作品・参加関係の確認は独立。

@@ -5,3 +5,7 @@
 data/v1/mb_graph.csv に出典・取得日・関係種別を保存。既存の手動確認台帳は変更しない。正確なMBIDが作品のartist-creditにあるものだけ作品グループの索引に加え、共同名義・外部関係は別節に表示。名称一致だけで既存IDに結合しない。未知の外部名義はMusicBrainz ID別の独自資料ページを持ち、そこにも作品・関係を取得する。再帰的な無制限拡張や名称候補からの拡張は行わず、既存台帳から1ホップに限定。原題候補はサンプル動画IDからたどる。審査台用CSVも出力する。関係情報はMusicBrainz上の記載であり、一次資料照合や所属時期の保証ではない。
 
 API: https://musicbrainz.org/doc/MusicBrainz_API / https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting 。応答エラー時は停止し、失敗位置を進めない。追加データはcheck.pyに合格してからmainへ反映。競合したpushは失敗し次回再取得。Discogs等の他ソースは既存ext_matchの審査工程を利用し、将来同様の出典モデルへ接続する。
+
+## 一体化巡回
+
+毎時28分に、既存のDiscogs/Wikidata識別子からMusicBrainz ID候補を探し、候補側の明示URL関係を照合する（最大3名）。識別子一致が一意で型・別ID・既存ID使用先が矛盾しない場合のみIDを補完し、identity_evidence.csvに根拠を残す。候補が同名というだけでは採用しない。次に既存の関係収集12ジョブ、外部URL照合4名を実施。check.pyの合格後にまとめてmainに反映する。既存の個別URL照合workflowは手動のみ、同一concurrency groupで競合を避ける。失敗時は公開データを変更しない。レポートに採用・矛盾・根拠不足・取得不能を分けて記録する。判定はデータベース上の明示的対応を根拠とするもので、全資料の一次確認や配信可否を保証しない。
