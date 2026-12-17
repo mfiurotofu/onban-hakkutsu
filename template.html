@@ -95,7 +95,7 @@ const tentative=D.credits.map(([name,channel,ids],i)=>{
  return e
 }).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name,'ja'))
 const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,[x.relation,x.subjects,x.note,x.collections,x.topics,x.recorded_date,x.venue].filter(Boolean).join(' · '),'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
-...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id)]]),
+...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id),...(D.work_matches||[]).filter(r=>r.release_group_mbid===x.release_group).map(r=>r.work_id)]]),
 ...(D.web_items||[]).map(x=>[x.source,x.title,x.url,[x.artist,x.release_title,x.note,...(entities.get(x.entity_id)?.labels||[])].filter(Boolean).join(' · '),'','','',x.entity_id?[x.entity_id]:[]]),
 ...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,byVideo.get(id)||[]])]
 items.forEach(x=>{

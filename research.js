@@ -351,3 +351,25 @@ function openExternalArtist(mbid,write=true){
  renderEnrichedRelations(root,[key])
  globalThis.scrollTo?.(0,0);return true
 }
+
+function renderWorkMatchEvidence(root,entry){
+ const matches=(D.work_matches||[]).filter(x=>x.work_id===entry.work)
+ if(!matches.length)return
+ const section=put(root,'section');put(section,'h3','作品照合の根拠')
+ for(const x of matches){
+  const line=put(section,'article');put(line,'span',x.source_artist+' · '+x.source_title+' · '+x.track_count+'曲の順序一致')
+  a(line,'Bandcamp原資料',x.source_url);a(line,'MusicBrainz照合版','https://musicbrainz.org/release/'+x.witness_release_mbid)
+  put(line,'small','作品グループの照合。個別プレス・同一マスターの認定ではありません。 '+x.checked_at)
+ }
+ const credits=(D.work_release_credits||[]).filter(x=>x.work_id===entry.work)
+ if(credits.length){
+  const subsection=put(section,'div');put(subsection,'h4','照合版のクレジット')
+  for(const x of credits){
+   const row=put(subsection,'article')
+   const local=D.entities.filter(e=>e.mbid===x.artist_mbid)
+   if(local.length===1)btn(row,x.credited_name,()=>openNode(local[0].entity_id))
+   else a(row,x.credited_name,'https://musicbrainz.org/artist/'+x.artist_mbid)
+   put(row,'small',x.role);a(row,'版の出典',x.source_url)
+  }
+ }
+}

@@ -20,6 +20,10 @@ function recordIndex(rows,data,entities){
   if(!workGroups.has(r.release_group_id))workGroups.set(r.release_group_id,new Set())
   workGroups.get(r.release_group_id).add(r.release_group_mbid)
  }
+ for(const r of data.work_matches||[]){
+  if(!workGroups.has(r.work_id))workGroups.set(r.work_id,new Set())
+  workGroups.get(r.work_id).add(r.release_group_mbid)
+ }
  for(const row of rows){
   const [source,title,url]=row
   const works=[...new Set(row[7].filter(id=>entities.get(id)?.entity_type==='work'&&entities.get(id)?.status==='confirmed'))]
@@ -116,6 +120,7 @@ function openRecord(key,write=true){
  renderRecordSearch(root,entry)
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
  renderRecordRelations(root,entry,ids)
+ renderWorkMatchEvidence(root,entry)
  if(entry.work){
   const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
   if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}

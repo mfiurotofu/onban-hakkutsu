@@ -140,6 +140,34 @@ def catalog():
         if r['kind']=='release_group' and subject in ids and (subject,r['target_id']) not in album_keys:
             d['albums'].append(dict(entity_id=subject,title=r['title'],release_group=r['target_id']))
             album_keys.add((subject,r['target_id']))
+    d['work_matches'] = table('v1/work_matches') if (ROOT/'work_matches.csv').exists() else []
+    d['work_release_credits'] = table('v1/work_release_credits') if (ROOT/'work_release_credits.csv').exists() else []
+    from reconcile_works import bandcamp_album
+    work_groups = {}
+    group_owners = {}
+    witness = set()
+    web_work = {(r['entity_id'],r['url']) for r in d['web_items']}
+    for r in d['releases']:
+        if r['release_group_mbid']:
+            group_owners.setdefault(r['release_group_mbid'],set()).add(r['release_group_id'])
+            work_groups.setdefault(r['release_group_id'],set()).add(r['release_group_mbid'])
+    for r in d['work_matches']:
+        wid,gid,rid,aid=r['work_id'],r['release_group_mbid'],r['witness_release_mbid'],r['artist_id']
+        if ids.get(wid,{}).get('entity_type')!='work' or ids.get(wid,{}).get('status')!='confirmed' or ids.get(aid,{}).get('entity_type') not in ('person','group') or not valid_id(gid) or not valid_id(rid) or not bandcamp_album(r['source_url']) or (wid,r['source_url']) not in web_work or not r['track_count'].isdigit() or int(r['track_count'])<3 or not r['source_title'] or not r['source_artist']:
+            raise ValueError(('work match',r))
+        if group_owners.get(gid,set())-{wid} or work_groups.get(wid,set())-{gid}:
+            raise ValueError(('work match conflict',r))
+        group_owners.setdefault(gid,set()).add(wid)
+        work_groups.setdefault(wid,set()).add(gid)
+        witness.add((wid,rid))
+        date.fromisoformat(r['checked_at'])
+        if (aid,gid) not in album_keys:
+            d['albums'].append(dict(entity_id=aid,title=ids[wid]['display_name'],release_group=gid))
+            album_keys.add((aid,gid))
+    for r in d['work_release_credits']:
+        if (r['work_id'],r['release_mbid']) not in witness or not valid_id(r['artist_mbid']) or not r['credited_name'] or not r['role'] or r['source_url']!='https://musicbrainz.org/release/'+r['release_mbid']+'/relationships':
+            raise ValueError(('work credit',r))
+        date.fromisoformat(r['checked_at'])
     d['channels'] = list(sources().values())
     d['discovered_sources'] = table('discovered_sources') if (ROOT.parent/'discovered_sources.csv').exists() else []
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
