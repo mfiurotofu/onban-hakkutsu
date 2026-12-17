@@ -52,6 +52,7 @@
 <div><div class="bar"><h2 id="results">音盤検索</h2><div id="count" aria-live="polite"></div><select id="order" aria-label="資料の並び順"><option value="">既定順</option><option value="catalogue">登録順</option><option value="title">題名順</option><option value="shelf">棚・題名順</option><option value="low">指標が少ない順</option></select></div>
 <div id="list"></div><div id="empty" hidden></div><button id="more">続きを表示</button><button id="top">検索欄へ ↑</button></div></div>
 </main>
+<section id="recordPage" hidden aria-label="音盤詳細"><div id="recordBack"></div><div id="recordDetail"></div></section>
 <section id="atlas" hidden><h2>世界地図</h2>
 <label>記録年 <select id="era"><option value="">全年代</option></select></label>
 <label>関係 <select id="kind"><option value="">すべて</option></select></label>
@@ -98,6 +99,9 @@ const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,x.relation+' · '+
 items.forEach(x=>x.push(words(x[1]+' '+x[3]).join(' ')+' '+norm(x[1])+' '+norm(x[3])))
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]))
 let current='',trail=[],hits=[],pos=0,mode='explore'
+/*RECORD_MODULE*/
+const records=recordIndex(items,D,entities)
+let recordActive='',recordReturnY=0
 const tabs={explore:'音盤検索',dig:'発掘',atlas:'世界地図',library:'文献・舞台',saved:'しおり'}
 const buttons={},views={},savedKey='onban-v1-bookmarks'
 const icons={
@@ -161,6 +165,7 @@ function restore(v){
  globalThis.scrollTo?.(0,v.y)
 }
 function switchTab(key){
+ if(recordActive)closeRecord(true)
  if(key===mode){globalThis.scrollTo?.(0,0);return}
  views[mode]={state:snapshot(),path:trail.slice()}
  trail=views[key]?.path.slice()||[]
@@ -317,6 +322,7 @@ function renderSharedDocuments(id){
  if(shared.length>20)put(root,'small','先頭20件を表示。全件は文献タブから確認できます。')
 }
 function openNode(id,record=true){
+ if(recordActive)closeRecord(true)
  if(record&&current!==id){
   const prior=snapshot()
   if(mode!=='explore')views[mode]={state:prior,path:trail.slice()}
@@ -536,7 +542,7 @@ function drawWander(){
  if(!row){put(root,'p','すべて引きました。リセットすると再び引けます。');return}
  drawSeen.add(row[2]);const el=put(root,'article')
  put(el,'small',shelfKey(row)+' · '+drawSeen.size+' 件目')
- a(el,row[1],row[2]);for(const id of row[7])btn(el,caption(id),()=>openNode(id))
+ recordAnchor(el,row[1],records.byRow.get(row));for(const id of row[7])btn(el,caption(id),()=>openNode(id))
  const mark=btn(el,'',()=>toggleSave(mark,row));saveLabel(mark,row)
  $('wanderDraw').disabled=!hits.some(x=>!drawSeen.has(x[2]))
 }
@@ -550,7 +556,7 @@ $('digShuffle').onclick=()=>{
  if(!row){put(p,'small','すべて引きました。抽選をリセットしてください。');return}
  drawSeen.add(row[2]);$('wanderDraw').disabled=!hits.some(x=>!drawSeen.has(x[2]))
  put(p,'small','現在の抽出条件内から無作為に選択')
- a(p,row[1],row[2])
+ recordAnchor(p,row[1],records.byRow.get(row))
  for(const id of row[7])btn(p,caption(id),()=>openNode(id))
 }
 function medium(t){return t.match(/cassette|\btape\b|\bDIY\b|self[- ]released|private press|カセット|自主制作/i)?.[0]}
@@ -579,11 +585,10 @@ function more(){
  for(let row of hits.slice(pos,pos+25)){
   let [src,t,u,desc,c,b,id]=row
   const outer=put($('list'),'article');outer.className='record'
-  let disc=put(outer,'div');disc.className='disc'
-  disc.setAttribute('aria-hidden','true');disc.title='索引用の抽象図形（実物のジャケットではありません）'
-  disc.className+=' motif'+(printIds.get(row))
+  const entry=records.byRow.get(row)
+  const disc=recordAnchor(outer,'',entry);disc.className='disc motif'+printIds.get(row);disc.setAttribute('aria-label',entry.title+' の詳細');renderRecordArt(disc,entry,row,false)
   let el=put(outer,'div')
-  const title=a(el,t,u);title.className='title';title.dir='auto'
+  const title=recordAnchor(el,t,entry);title.className='title';title.dir='auto'
   renderMetadata(el,src,archiveByUrl.get(u),c?desc:desc.split('　')[0])
   if(!c&&desc.includes('　'))put(el,'small',desc.slice(desc.indexOf('　')+1))
   const save=btn(outer,'',()=>toggleSave(save,row));save.className='save';saveLabel(save,row)
@@ -696,5 +701,5 @@ $('q').oninput=event=>{
  if(!event||$('q').value!==renderedQuery)applyInput(event)
 }
 for(let k of ['area','ch','src','limitMode','tape'])$(k).onchange=()=>filter()
-$('limit').oninput=()=>filter();$('more').onclick=more;change('explore');reset()
+$('limit').oninput=()=>filter();$('more').onclick=more;change('explore');reset();syncRecordRoute();globalThis.addEventListener?.('hashchange',syncRecordRoute)
 </script></body></html>

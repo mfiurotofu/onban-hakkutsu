@@ -49,3 +49,7 @@ build.py は投稿を [動画ID, 投稿者, 棚, 原題] の順でまとめ、�
 - `external_links.csv`: entity_id, service, purpose（buy/listen/database/search）, kind（direct/search）, url, checked_at, note。direct は目視確認済みの対象ページ。service は画面の表記に合わせる。
 - `link_pages.csv`: entity_id（work/track）, service, url, mode（supplement/replace）, checked_at, note。1作品につき1件。replace は配信先の一致と充足を確認済みの場合のみ。購入先・YouTubeは常に残す。
 - いずれも空のヘッダから開始。未審査キャッシュはビルドに含めない。生成する検索URLは検索と明示し、確認済み直リンクと混同しない。
+
+## 音盤詳細ページ
+
+公開索引のURLフラグメント `#record=...` は確定作品ID、MusicBrainz作品グループID、または資料の正規URLをキーにする。未同定投稿を同名だけで合体させない。確定作品に明示的に関連付けられた資料は同一ページに並ぶが、同一版とは断定しない。作品グループの代表ジャケットはCover Art Archiveから取得、YouTubeの画像は投稿サムネイルとして区別。画像がなければ抽象図形。外部画像取得はブラウザ側の遅延読み込みで、画像のコピーをリポジトリに保存しない。
