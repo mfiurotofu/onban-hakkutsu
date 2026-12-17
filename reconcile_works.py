@@ -155,14 +155,28 @@ def main():
     matches=read(base/'work_matches.csv')
     credits=read(base/'work_release_credits.csv')
     links=read(base/'external_links.csv')
-    # Only existing, editorially registered album sources tied to a confirmed work.
+    # Both curated work sources and discovered, explicitly credited artist sources.
+    web_rows=read(base/'web_items.csv')
+    entity_rows=read(base/'entities.csv')
+    relation_rows=read(base/'entity_links.csv')
+    entity_fields=list(entity_rows[0])
+    relation_fields=list(relation_rows[0])
+    web_fields=list(web_rows[0]) if web_rows else 'item_id source entity_id title artist release_title url checked_at note'.split()
     jobs=[]
-    for item in read(base/'web_items.csv'):
-        work=ids.get(item['entity_id'],{})
-        if item['source']!='Bandcamp' or work.get('entity_type')!='work' or work.get('status')!='confirmed' or not bandcamp_album(item['url']):continue
-        artists={r['subject_id'] for r in d['entity_links'] if r['predicate']=='has_work' and r['object_id']==item['entity_id'] and ids.get(r['subject_id'],{}).get('entity_type') in ('person','group')}
-        if len(artists)==1:
-            jobs.append((item,work,ids[next(iter(artists))]))
+    for item in web_rows:
+        entity=ids.get(item['entity_id'],{})
+        if item['source']!='Bandcamp' or not bandcamp_album(item['url']):continue
+        if entity.get('entity_type')=='work' and entity.get('status')=='confirmed':
+            artists={r['subject_id'] for r in d['entity_links'] if r['predicate']=='has_work' and r['object_id']==item['entity_id'] and ids.get(r['subject_id'],{}).get('entity_type') in ('person','group')}
+            if len(artists)==1:jobs.append((item,entity,ids[next(iter(artists))]))
+        elif entity.get('entity_type') in ('person','group') and normalized(item['artist']) in {normalized(n) for n in entity['labels']}:
+            # An artist profile may supply many albums. Reuse an existing work only if it
+            # already has an explicit artist link and a unique matching title.
+            owned={r['object_id'] for r in relation_rows if r['predicate']=='has_work' and r['subject_id']==entity['entity_id']}
+            same=[ids[w] for w in owned if ids.get(w,{}).get('entity_type')=='work' and normalized(ids[w]['display_name'])==normalized(item['release_title'])]
+            if len(same)>1 or (same and same[0]['status']!='confirmed'):continue
+            work=same[0] if same else {'entity_id':'','display_name':item['release_title'],'entity_type':'work'}
+            jobs.append((item,work,entity))
     state_path=ROOT/'data/work_reconcile_state.json'
     state=json.loads(state_path.read_text()) if state_path.exists() else {}
     now=datetime.now(timezone.utc).isoformat();day=now[:10]
@@ -171,17 +185,27 @@ def main():
         return f.fetch('musicbrainz','https://musicbrainz.org/ws/2/'+endpoint+'?'+urlencode(dict(params,fmt='json')))
     def page(url):
         return f.fetch_text('bandcamp',url)
-    new_matches=[];new_links=[];new_credits=[];report=[]
+    new_matches=[];new_links=[];new_credits=[];report=[];new_entities=False;changed_web=False
     for item,work,artist in sorted(jobs,key=lambda j:(state.get(j[0]['url'],''),j[0]['url']))[:max(0,min(args.limit,3))]:
         try:
             result,status=inspect(item,work,artist,artist['labels'],fetch,page)
             if result:
                 group,release,title,name,count=result
-                wid=work['entity_id'];gid=group['id']
+                gid=group['id'];wid=work['entity_id'] or 'work-mb-'+gid
                 previous={r['release_group_mbid'] for r in matches+new_matches if r['work_id']==wid}|{r['release_group_mbid'] for r in d['releases'] if r['release_group_id']==wid and r['release_group_mbid']}
                 owners={r['work_id'] for r in matches+new_matches if r['release_group_mbid']==gid}|{r['release_group_id'] for r in d['releases'] if r['release_group_mbid']==gid}
-                if (previous and previous!={gid}) or owners-{wid}:status='existing_work_conflict'
+                if (previous and previous!={gid}) or owners-{wid} or (not work['entity_id'] and wid in ids):
+                    status='existing_work_conflict'
                 else:
+                    if not work['entity_id']:
+                        row={k:'' for k in entity_fields}
+                        row.update(entity_id=wid,entity_type='work',display_name=title,status='confirmed')
+                        entity_rows.append(row);ids[wid]=row;new_entities=True
+                        edge={k:'' for k in relation_fields}
+                        edge.update(subject_id=artist['entity_id'],predicate='has_work',object_id=wid,detail='アルバム',source_url=item['url'],source_detail='Bandcamp明示名義・全曲順とMusicBrainz版を照合')
+                        relation_rows.append(edge)
+                    if item['entity_id']!=wid:
+                        item['entity_id']=wid;changed_web=True
                     new_matches.append(dict(zip(FIELDS,[wid,artist['entity_id'],gid,release['id'],item['url'],title,name,str(count),day])))
                     new_links.extend(work_links(wid,group,release,day))
                     new_credits.extend(work_credits(wid,release,day))
@@ -195,6 +219,10 @@ def main():
     (reports/'work-reconciliation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(result,ensure_ascii=False))
     if args.apply and any(r['status']!='source_unavailable' for r in report):
+        if new_entities:
+            write(base/'entities.csv',entity_rows,entity_fields)
+            write(base/'entity_links.csv',relation_rows,relation_fields)
+        if changed_web:write(base/'web_items.csv',web_rows,web_fields)
         for path,old,new,fields,key in [(base/'work_matches.csv',matches,new_matches,FIELDS,FIELDS[:-1]),(base/'work_release_credits.csv',credits,new_credits,CREDIT_FIELDS,CREDIT_FIELDS[:-1])]:
             combined=merge_rows(old,new,key)
             if combined!=old:write(path,combined,fields)

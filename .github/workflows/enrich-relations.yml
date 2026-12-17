@@ -22,6 +22,7 @@ jobs:
             .ext-cache/identity
             .ext-cache/url-relations
             .ext-cache/work-evidence
+            .ext-cache/bandcamp-discovery
           key: mb-reconcile-${{ github.run_id }}
           restore-keys: mb-reconcile-
       - name: Resolve missing identities by identifier evidence
@@ -30,13 +31,15 @@ jobs:
         run: python3 enrich_relations.py --apply --budget 12
       - name: Reconcile external links
         run: python3 verify_links.py --apply --limit 4
+      - name: Discover album sources from registered Bandcamp profiles
+        run: python3 discover_album_sources.py --apply --limit 4
       - name: Compare registered album sources and release track lists
         run: python3 reconcile_works.py --apply --limit 2
       - name: Validate all changes
         run: python3 check.py
       - name: Publish one validated update
         run: |
-          git add data/v1/entities.csv data/v1/identity_evidence.csv data/identity_reconcile_state.json data/v1/mb_graph.csv data/mb_enrichment_state.json data/v1/external_links.csv data/link_verify_state.json data/v1/work_matches.csv data/v1/work_release_credits.csv data/work_reconcile_state.json
+          git add data/v1/entities.csv data/v1/identity_evidence.csv data/identity_reconcile_state.json data/v1/mb_graph.csv data/mb_enrichment_state.json data/v1/external_links.csv data/link_verify_state.json data/v1/work_matches.csv data/v1/work_release_credits.csv data/work_reconcile_state.json data/v1/web_items.csv data/v1/entity_links.csv data/album_discovery_state.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'onban-relations[bot]'
           git config user.email 'onban-relations[bot]@users.noreply.github.com'
@@ -51,6 +54,7 @@ jobs:
             reports/mb-enrichment.json
             reports/link-verification.json
             reports/work-reconciliation.json
+            reports/album-discovery.json
             .ext-cache/relation_proposals.csv
           include-hidden-files: true
           if-no-files-found: ignore
