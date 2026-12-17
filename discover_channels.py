@@ -47,7 +47,7 @@ def hourly_queries(queries, now):
     offset = (now.hour * SEARCHES_PER_RUN + now.date().toordinal()) % n
     return (queries + queries)[offset:offset+min(SEARCHES_PER_RUN,n)]
 
-def archive_queries(data, catalog, candidates):
+def archive_queries(data, catalog, candidates, credits=(), official=(), graph=(), release_credits=()):
     artists={e['entity_id']:e for e in data['entities'] if e['entity_type'] in ('person','group')}
     discogs={e['discogs_id']:e for e in artists.values() if e.get('discogs_id')}
     names=[e['display_name'] for e in artists.values()]
@@ -57,6 +57,24 @@ def archive_queries(data, catalog, candidates):
            if r['role']=='Main' and (e:=discogs.get(r['artist_id'])) and r['title']]
     works.extend(artists[r['entity_id']]['display_name']+' '+r['title']
                  for r in data['albums'] if r['entity_id'] in artists and r['title'])
+    titles={r['release_id']:r['title'] for r in catalog if r['title']}
+    for c in credits:
+        name=c.get('name','').strip()
+        if name:
+            names.append(name)
+            if titles.get(c['release_id']):works.append(name+' '+titles[c['release_id']])
+    for c in [*official,*release_credits]:
+        name=c.get('credited_name','').strip()
+        if name:
+            names.append(name)
+            title=c.get('release_title','')
+            if not title:
+                work=next((e for e in data['entities'] if e['entity_id']==c.get('work_id')),None)
+                title=work['display_name'] if work else ''
+            if title:works.append(name+' '+title)
+    for r in graph:
+        if r['kind'] in ('co_credit','artist_relation','identity_candidate'):
+            names.append(r['title'])
     return list(dict.fromkeys(n.strip() for n in names if n.strip())), list(dict.fromkeys(w.strip() for w in works if w.strip()))
 
 def rotating_query(values, now):
@@ -145,7 +163,9 @@ def main():
     with SEEDS.open(encoding='utf8',newline='') as f:
         queries=[r['query'] for r in csv.DictReader(f)]
     now=datetime.now(timezone.utc)
-    names,works=archive_queries(registry(),table('v1/discogs_catalog'),credits)
+    names,works=archive_queries(registry(),table('v1/discogs_catalog'),credits,
+                               table('v1/discogs_credits'),table('v1/source_credits'),
+                               table('v1/mb_graph'),table('v1/work_release_credits'))
     queries=list(dict.fromkeys(rotating_query(names,now)+rotating_query(works,now)+hourly_queries(queries,now)[:1]))
     if not queries:
         print('No discovery queries configured.')
