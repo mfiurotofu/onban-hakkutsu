@@ -20,7 +20,7 @@
 <main id="explore">
 <div class="field"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
 <input type="search" id="q" aria-label="検索" placeholder="名義・作品・資料名・URL" autocomplete="off"></div>
-<div id="suggest"></div><section id="crossDocs" hidden aria-label="文献・読み物の検索結果"></section>
+<div id="suggest"></div><section id="trackResults" hidden aria-label="楽曲の検索結果"></section><section id="crossDocs" hidden aria-label="文献・読み物の検索結果"></section>
 <div id="dig" hidden>
 <label><select id="metric" aria-label="発掘指標"><option value="views">動画の再生数</option><option value="owners">参考盤のDiscogs所有数</option><option value="ratings">作品のRYM評価件数</option></select> </label><div class="options"><input id="limit" type="number" min="0" value="99" aria-label="数値の上限"><select id="limitMode" aria-label="集計条件"><option value="max">以下</option><option value="missing">未取得のみ</option></select></div>
 <label><input type="checkbox" id="tape"> 原題にカセット・自主制作等の記載</label>
@@ -105,8 +105,10 @@ items.forEach(x=>{
 })
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]));options('iaCollection',D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))
 let current='',trail=[],hits=[],pos=0,mode='explore'
+/*TRACK_MODULE*/
 /*RECORD_MODULE*/
 const records=recordIndex(items,D,entities)
+const trackCatalogue=makeTrackCatalogue(D)
 let recordActive='',recordReturnY=0
 const tabs={explore:'音盤検索',dig:'発掘',atlas:'世界地図',library:'文献・舞台',saved:'しおり'}
 const buttons={},views={},savedKey='onban-v1-bookmarks'
@@ -505,6 +507,7 @@ function filter(free=loose){
  const {q,area:b,channel:c,source,recordKind,iaCollection}=criteria
  const result=searchCatalog(criteria,bookmarks)
  hits=result.hits
+ renderTrackResults(criteria)
  const {ambiguous,candidates,urlResult,documents}=result
  const docPanel=$('crossDocs');docPanel.replaceChildren();docPanel.hidden=!documents.length
  if(documents.length){put(docPanel,'h3','文献・読み物 · '+documents.length+' 件');for(const x of documents.slice(0,8))showReading(docPanel,x,true);if(documents.length>8)btn(docPanel,'全件表示',()=>{docPanel.replaceChildren();put(docPanel,'h3','文献・読み物 · '+documents.length+' 件');for(const x of documents)showReading(docPanel,x,true)})}
@@ -524,7 +527,7 @@ function filter(free=loose){
  for(let k of ['area','ch','src','recordKind','iaCollection'])if($(k).value)btn($('applied'),(k==='recordKind'?liveLabels[$(k).value]:$(k).value)+' ×',()=>{$(k).value='';filter()})
  $('filterTitle').textContent='絞り込み'+(active.length?' ('+active.length+')':'')
  $('filterTitle').title=active.join(' / ')
- $('empty').hidden=hits.length>0||documents.length>0;$('empty').replaceChildren()
+ $('empty').hidden=hits.length>0||documents.length>0||!$('trackResults').hidden;$('empty').replaceChildren()
  if(!hits.length){
   const blank=mode==='saved'&&!bookmarks.size
   put($('empty'),'p',blank?'曲名の右にあるしおりを押すと、ここで読み返せます。':ambiguous?'同じ表記の名義があります。上の候補から選んでください。':current?'この名義に直接紐付いた資料はありません。':urlResult?.unsupported?'この形式のURLは公開台帳でまだ逆引きできません。':urlResult&&(candidates.length||urlResult.placeMatches.length)?'上の名義・場所候補から選択できます。':urlResult?'対応形式ですが、現在の台帳・絞り込み条件に一致する資料がありません。':'該当する資料がありません。')

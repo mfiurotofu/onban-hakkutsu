@@ -84,6 +84,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('track:'))return openTrackPage(key.slice(6),write)
  const entry=records.byKey.get(key)
  if(!entry)return false
  if(!recordActive)recordReturnY=globalThis.scrollY||0
@@ -109,6 +110,7 @@ function openRecord(key,write=true){
   const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
   if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');put(line,'div',[r.label,r.catalog_no,r.release_date,r.release_country].filter(Boolean).join(' · ')||'版情報未照合');if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
  }
+ renderTrackList(root,entry)
  const sources=put(root,'section');put(sources,'h3','収録資料・音源')
  for(const r of entry.rows){const item=put(sources,'article');put(item,'small',[r[0],r[4],r[5]].filter(Boolean).join(' · '));a(item,r[1]+' ↗',r[2]);if(D.refs[r[6]]){a(item,'参考盤',D.refs[r[6]][0]);put(item,'small',D.refs[r[6]][1])}const mark=btn(item,'',()=>toggleSave(mark,r));saveLabel(mark,r)}
  const related=put(root,'section');related.className='recordRelated';put(related,'h3','関連資料を探す')

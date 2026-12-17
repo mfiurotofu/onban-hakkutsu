@@ -173,5 +173,16 @@ reset();$('iaCollection').value='netlabels';filter()
 assert(hits.length>0)
 assert(hits.every(r=>(archiveByUrl.get(r[2])?.collections||'').split('|').includes('netlabels')))
 $('iaCollection').value='';filter()
+reset()
+assert(trackCatalogue.tracks.size>=12)
+assert(openRecord('track:trk-0001',false))
+assert(!$('recordPage').hidden)
+assert($('recordDetail').children.some(x=>x.children?.[0]?.textContent==='ライブ・公演の単曲候補'))
+closeRecord(false)
+assert.deepEqual(trackLiveCandidates({title:'Song'},[
+ ['YouTube','Band - Song (Live 1986)','u1'],
+ ['YouTube','Other - Song (Live 1986)','u2'],
+ ['YouTube','Band - Song (full concert live at hall)','u3']
+],['Band'],()=>null).map(x=>x[2]),['u1'])
 console.log('UI logic OK')
 `)

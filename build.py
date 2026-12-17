@@ -46,6 +46,24 @@ def catalog():
             if u.scheme != 'https' or not u.hostname or u.username or u.password:
                 raise ValueError(('artwork URL',art))
         date.fromisoformat(art['checked_at'])
+    d['tracks'] = table('v1/tracks') if (ROOT/'tracks.csv').exists() else []
+    d['track_sources'] = table('v1/track_sources') if (ROOT/'track_sources.csv').exists() else []
+    tracks = unique(d['tracks'], 'track_id')
+    for t in tracks.values():
+        if not t['title'].strip() or t['artist_id'] not in ids or ids[t['artist_id']]['entity_type'] not in ('person','group') or t['status'] not in ('confirmed','provisional'):
+            raise ValueError(('track',t))
+    seen = set()
+    for row in d['track_sources']:
+        key = (row['track_id'],row['record_url'],row['start_seconds'])
+        if key in seen or row['track_id'] not in tracks or row['kind'] not in ('segment','standalone','live','broadcast','alternate','cover'):
+            raise ValueError(('track source',row))
+        seen.add(key)
+        for field in ('record_url','source_url'):
+            u = urlsplit(row[field])
+            if u.scheme != 'https' or not u.hostname or u.username or u.password:
+                raise ValueError(('track URL',row))
+        if (row['start_seconds'] and not row['start_seconds'].isdigit()) or (row['kind']=='segment' and not row['start_seconds']) or (row['position'] and (not row['position'].isdigit() or int(row['position'])<1)):
+            raise ValueError(('track position',row))
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}
@@ -71,6 +89,7 @@ if __name__=='__main__':
     html=html.replace('/*OUTBOUND_MODULE*/',Path(__file__).with_name('outbound.js').read_text(encoding='utf8'))
     html=html.replace('/*EXPLORATION_MODULE*/',Path(__file__).with_name('exploration.js').read_text(encoding='utf8'))
     html=html.replace('/*ARCHIVE_MODULE*/',Path(__file__).with_name('archive.js').read_text(encoding='utf8'))
+    html=html.replace('/*TRACK_MODULE*/',Path(__file__).with_name('track.js').read_text(encoding='utf8'))
     html=html.replace('/*RECORD_MODULE*/',Path(__file__).with_name('record.js').read_text(encoding='utf8'))
     data=json.dumps(catalog(),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').write_text(html.replace('/*DATA*/',data),encoding='utf8')

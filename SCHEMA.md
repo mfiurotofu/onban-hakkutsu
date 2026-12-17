@@ -59,3 +59,7 @@ build.py は投稿を [動画ID, 投稿者, 棚, 原題] の順でまとめ、�
 ## IA自動収録
 
 `data/archive.csv` は手動確認の既存資料、`data/archive_imports.csv` は公開メタデータの自動収録。識別子で重複排除し、同じ公開検索・個別ページで利用。collectionsは公開コレクションID（個人のお気に入りは除外）、recorded_dateはIA記載の日付で録音日と断定しない、venueはIA記載会場、license_urlはIA記載ライセンス、topicsは主題、discovered_atとdiscovery_scopeは収集来歴。作品・名義の同定は別工程。自動収録を確認済み作品関係に昇格させない。
+
+## 楽曲・録音への導線
+
+`tracks.csv`: 固定track_id、曲名、演奏名義artist_id、確認状態。`track_sources.csv`: track_id、資料の正規URL、開始秒、曲順、関係kind（segment / standalone / live / broadcast / alternate / cover）、出典URL、注記。盤全体と単曲を混同しない。初回は既存のメトロファルス曲順対照から暫定12曲を移す。タイトル＋名義＋公演表記の照合は候補表示だけで、収録音源の確定や権利の判断はしない。ページのURLは #record=track%3A... 。
