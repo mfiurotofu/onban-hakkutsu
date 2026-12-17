@@ -232,3 +232,5 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 .sourceService{border-top:1px solid var(--line);padding:8px 0}.sourceService h4{color:var(--pine);font-size:13px}.sourceService article{border-top:0!important}.sourceService button{color:var(--pine)}#recordDetail textarea{display:block;width:100%;min-height:100px;font:inherit;padding:10px;border:1px solid var(--line);background:var(--white);color:var(--ink)}
 
 #indexResults{margin:14px 0;border-left:4px solid var(--brand);padding:10px 14px;background:var(--white)}#indexResults a{display:inline-block;padding:8px 12px 8px 0}#indexResults small{display:block}#recordDetail section a{overflow-wrap:anywhere}
+
+.outboundGroup{border-top:1px solid var(--line);padding:8px 0}.outboundGroup h4{font-size:13px;color:var(--sub);font-weight:750}.outboundGroup a{display:inline-block;padding:8px 0;margin-right:12px;line-height:1.4}

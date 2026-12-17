@@ -36,22 +36,15 @@ function renderSourceMatrix(root,entry){
   }
  }
 }
+function recordOutboundGroups(entry){
+ const entity=entities.get(entry.work)||{entity_id:'',entity_type:'work',display_name:entry.title}
+ return outboundGroups(entity,{query:workQuery(entry),releaseIds:entry.groups})
+}
 function renderRecordSearch(root,entry){
- const section=put(root,'section');section.className='recordRelated';put(section,'h3','関連資料を探す')
- put(section,'small','以下は検索先。作品・版の一致は未確認。')
- const query=workQuery(entry),q=encodeURIComponent(query)
- for(const [title,url] of [
-  ['Discogs','https://www.discogs.com/search/?q='+q],
-  ['MusicBrainz','https://musicbrainz.org/search?type=release_group&query='+q],
-  ['Last.fm','https://www.last.fm/search?q='+q],
-  ['Bandcamp','https://bandcamp.com/search?q='+q],
-  ['YouTube','https://www.youtube.com/results?search_query='+q],
-  ['Internet Archive','https://archive.org/search?query='+q],
-  ['SoundCloud','https://soundcloud.com/search?q='+q],
-  ['Reddit','https://www.reddit.com/search/?q='+q],
-  ['批評・ブログ','https://www.google.com/search?q='+encodeURIComponent(query+' review OR 批評 OR ブログ')],
-  ['Rate Your Music','https://www.google.com/search?q='+encodeURIComponent(query+' site:rateyourmusic.com')]
- ])a(section,title,url)
+ const section=put(root,'section');section.className='recordRelated';put(section,'h3','外部リンク')
+ put(section,'small','「で検索」は検索先。掲載・作品・版の一致は未確認。登録済みの資料は上の各節に表示。')
+ const shown=new Set([...sourceMatrix(entry).values()].flat().map(x=>x.url))
+ renderOutboundGroups(section,recordOutboundGroups(entry),shown)
  for(const r of entry.rows){if(r[0]==='Internet Archive'&&r[6]){a(section,'同題YouTube投稿','https://youtu.be/'+r[6]);put(section,'small','同題のみ。版・音源の一致は未確認。')}}
 }
 function labelAnchor(root,name){return recordAnchor(root,name,{key:'label:'+name})}

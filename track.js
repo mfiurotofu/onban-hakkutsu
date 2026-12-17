@@ -90,15 +90,12 @@ function openTrackPage(id,write=true){
  put(section,'small','原題の曲名・名義・公演表記を照合した候補。単曲収録・同一曲・録音内容は未確認。')
  for(const r of found.slice(0,30)){const line=put(section,'article');recordAnchor(line,r[1],records.byRow.get(r));put(line,'small',r[0]);a(line,'資料元 ↗',r[2])}
  if(!found.length)put(section,'p','収録済み資料に候補なし。')
- const external=put(root,'section');put(external,'h3','この曲の別演奏を探す')
+ const external=put(root,'section');external.className='recordRelated';put(external,'h3','外部リンク')
  const q=label(t.artist_id)+' '+t.title
- for(const [text,base,query] of [
-  ['YouTube · ライブ映像','https://www.youtube.com/results?search_query=',q+' live'],
-  ['YouTube · 単曲','https://www.youtube.com/results?search_query=',q],
-  ['Internet Archive · 公演録音','https://archive.org/search?query=',q+' live'],
-  ['Bandcamp · 楽曲','https://bandcamp.com/search?q=',q],
-  ['MusicBrainz · 録音','https://musicbrainz.org/search?type=recording&query=',q],
-  ['Last.fm · トラック','https://www.last.fm/search/tracks?q=',q]
- ])a(external,text,base+encodeURIComponent(query))
+ put(external,'small','「で検索」は検索先。配信・記事の存在や録音の一致は未確認。')
+ const live=put(external,'div');live.className='outboundGroup';put(live,'h4','別演奏を探す')
+ a(live,'YouTube · ライブ映像で検索','https://www.youtube.com/results?search_query='+encodeURIComponent(q+' live'))
+ a(live,'Internet Archive · 公演録音で検索','https://archive.org/search?query='+encodeURIComponent(q+' live'))
+ renderOutboundGroups(external,outboundGroups({entity_id:id,entity_type:'track',display_name:t.title},{query:q}),new Set(rows.map(x=>x.source_url)))
  globalThis.scrollTo?.(0,0);return true
 }

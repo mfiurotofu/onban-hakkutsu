@@ -226,11 +226,7 @@ function relationDescription(x,id){
 function renderOutbound(e){
  const root=$('queries');root.replaceChildren()
  const groups=outboundGroups(e)
- for(const [key,name] of [['buy','買う'],['listen','聴く（配信）'],['database','データベース'],['search','探す']]){
-  if(!groups[key].length)continue
-  const section=put(root,'section');put(section,'h4',name)
-  for(const x of groups[key]){const link=a(section,x.name+(x.kind==='search'?'で検索':' ↗'),x.url);if(link&&x.note)link.title=x.note}
- }
+ renderOutboundGroups(root,groups)
  $('out').hidden=!root.children.length
 }
 function renderRelationPaths(id){
