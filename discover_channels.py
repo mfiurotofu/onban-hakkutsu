@@ -14,7 +14,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from sync import apply, FIELDS
-from search import sources, index
+from search import sources, index, table
+from registry import registry
 
 ROOT = Path(__file__).resolve().parent
 SEEDS = ROOT/'data/channel_queries.csv'
@@ -46,6 +47,24 @@ def hourly_queries(queries, now):
     offset = (now.hour * SEARCHES_PER_RUN + now.date().toordinal()) % n
     return (queries + queries)[offset:offset+min(SEARCHES_PER_RUN,n)]
 
+def archive_queries(data, catalog, candidates):
+    artists={e['entity_id']:e for e in data['entities'] if e['entity_type'] in ('person','group')}
+    discogs={e['discogs_id']:e for e in artists.values() if e.get('discogs_id')}
+    names=[e['display_name'] for e in artists.values()]
+    names.extend(n for e in artists.values() for n in e.get('labels',[]))
+    names.extend(c.get('artist_candidate','') for c in candidates.values())
+    works=[e['display_name']+' '+r['title'] for r in catalog
+           if r['role']=='Main' and (e:=discogs.get(r['artist_id'])) and r['title']]
+    works.extend(artists[r['entity_id']]['display_name']+' '+r['title']
+                 for r in data['albums'] if r['entity_id'] in artists and r['title'])
+    return list(dict.fromkeys(n.strip() for n in names if n.strip())), list(dict.fromkeys(w.strip() for w in works if w.strip()))
+
+def rotating_query(values, now):
+    if not values:return []
+    # Stable ordering, independent of popularity and user history.
+    values=sorted(set(values))
+    return [values[(now.date().toordinal()*24+now.hour)%len(values)]]
+
 def api(key, endpoint, fetch=request, **params):
     return json.loads(fetch('https://www.googleapis.com/youtube/v3/'+endpoint+'?'+urlencode(dict(params,key=key))))
 
@@ -60,7 +79,7 @@ def discover(key, queries, known, fetch=request):
                 evidence[cid]['queries'].add(query)
                 evidence[cid]['videos'].add(vid)
     return {cid:{'queries':sorted(v['queries']),'videos':sorted(v['videos'])}
-            for cid,v in evidence.items() if len(v['queries'])>=2 and len(v['videos'])>=3}
+            for cid,v in evidence.items() if len(v['videos'])>=2}
 
 def examine(key,cid,evidence,fetch=request):
     data=api(key,'channels',fetch,part='snippet,contentDetails',id=cid)['items']
@@ -72,13 +91,13 @@ def examine(key,cid,evidence,fetch=request):
     uploads=data[0]['contentDetails']['relatedPlaylists']['uploads']
     recent=api(key,'playlistItems',fetch,part='contentDetails',playlistId=uploads,maxResults=20)['items']
     ids=list(dict.fromkeys(x['contentDetails']['videoId'] for x in recent if VID.fullmatch(x['contentDetails']['videoId'])))
-    if len(ids)<8:
+    if len(ids)<3:
         return None
     videos=api(key,'videos',fetch,part='snippet,status',id=','.join(ids))['items']
     valid=[x for x in videos if x['id'] in ids and x['snippet'].get('channelId')==cid and x['status'].get('privacyStatus')=='public']
     music=[x for x in valid if x['snippet'].get('categoryId')=='10']
-    # Treat missing metadata as unknown, not music. At least 80% music in sample.
-    if len(music)*5 < len(ids)*4:
+    # Treat missing metadata as unknown. Require two music posts and half the sample.
+    if len(music)<2 or len(music)*2 < len(ids):
         return None
     return {'channel_id':cid,'channel':name,'section':SECTION,'queries':evidence['queries'],
             'sample_count':len(ids),'music_count':len(music),'posts':[
@@ -122,11 +141,12 @@ def main():
     if not key:
         print('YOUTUBE_API_KEY not configured; discovery skipped (no change).')
         return
-    known=sources();videos=index()[0]
+    known=sources();videos,_,credits,_=index()
     with SEEDS.open(encoding='utf8',newline='') as f:
         queries=[r['query'] for r in csv.DictReader(f)]
     now=datetime.now(timezone.utc)
-    queries=hourly_queries(queries,now)
+    names,works=archive_queries(registry(),table('v1/discogs_catalog'),credits)
+    queries=list(dict.fromkeys(rotating_query(names,now)+rotating_query(works,now)+hourly_queries(queries,now)[:1]))
     if not queries:
         print('No discovery queries configured.')
         return
