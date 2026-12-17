@@ -299,7 +299,9 @@ function renderEnrichedRelations(root,subjects){
  show(30)
 }
 function renderRecordRelations(root,entry,ids){
- const related=[...new Set([...ids,...workArtists(entry.work)])].filter(id=>id!==entry.work)
+ const explicit=(D.entity_links||[]).filter(x=>entry.work&&(x.subject_id===entry.work||x.object_id===entry.work))
+ const creditIds=[...new Set(explicit.map(x=>x.subject_id===entry.work?x.object_id:x.subject_id))]
+ const related=[...new Set([...ids,...workArtists(entry.work),...creditIds])].filter(id=>id!==entry.work)
  const keys=new Set(related)
  for(const r of entry.rows)if(r[0]==='YouTube')keys.add('video:'+r[6])
  // A candidate grouping is channel-local; use its stable sample video from the source index.
@@ -309,9 +311,7 @@ function renderRecordRelations(root,entry,ids){
  const evidence=mbEvidence([...keys])
  if(!related.length&&!albums.length&&!links.length&&!evidence.length)return
  const section=put(root,'section');put(section,'h3','関連名義・作品')
- const explicit=(D.entity_links||[]).filter(x=>entry.work&&(x.subject_id===entry.work||x.object_id===entry.work))
- const creditIds=[...new Set(explicit.map(x=>x.subject_id===entry.work?x.object_id:x.subject_id))]
- for(const id of [...new Set([...related,...creditIds])]){
+ for(const id of related){
   if(!entities.has(id)||id===entry.work)continue
   const line=put(section,'article');btn(line,caption(id),()=>openNode(id))
   for(const edge of explicit.filter(x=>x.subject_id===id||x.object_id===id)){

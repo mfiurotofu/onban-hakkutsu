@@ -1,0 +1,26 @@
+name: Resolve external artist links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: onban-verified-links
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 verify_links.py --apply
+      - run: python3 check.py
+      - run: |
+          git add data/v1/external_links.csv data/link_verify_state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'onban-link-verification[bot]'
+          git config user.email 'onban-link-verification[bot]@users.noreply.github.com'
+          git commit -m 'Reconcile explicit external artist URL relationships'
+          git push origin HEAD:main
