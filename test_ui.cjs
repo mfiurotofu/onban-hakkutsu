@@ -169,7 +169,7 @@ assert.deepEqual(liveEvidence(['Internet Archive','Band'],{mediatype:'etree'}),[
 assert.deepEqual(liveEvidence(['YouTube','Band - BBC session'],null),['live','broadcast'])
 $('recordKind').value='live';filter();assert(hits.every(r=>liveEvidence(r,archiveByUrl.get(r[2])).includes('live')))
 $('recordKind').value='';filter()
-$('iaCollection').value='netlabels';filter()
+reset();$('iaCollection').value='netlabels';filter()
 assert(hits.length>0)
 assert(hits.every(r=>(archiveByUrl.get(r[2])?.collections||'').split('|').includes('netlabels')))
 $('iaCollection').value='';filter()

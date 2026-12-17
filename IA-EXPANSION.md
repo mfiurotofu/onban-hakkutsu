@@ -9,3 +9,5 @@
 収録経路は公開ネットレーベルとアーティストが参加するLive Music Archiveを優先。ライセンスの適用範囲・音源アクセス可否は個別の資料元で確認。検索件数の増加に応じて静的HTMLの容量・索引の応答・非公開化や削除への追従を検証する。
 
 公式参考: https://archive.org/details/netlabels 、https://archivesupport.zendesk.com/hc/en-us/articles/360016553532-Live-Music-Archive-etree-org
+
+名義ページからIA登録情報の全文検索へ移動できる。候補は検索結果として提示し、確定関係とは区別する。公演種別の抽出にはIAの主題タグも利用する。

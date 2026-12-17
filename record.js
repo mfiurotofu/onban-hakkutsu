@@ -2,7 +2,7 @@
 function liveSearchWords(kind){return {live:'ライブ 公演 concert live recording',broadcast:'放送 radio broadcast session',boot:'ブート ブートレッグ bootleg',audience:'観客録音 soundboard audience recording'}[kind]||''}
 const liveLabels={live:'ライブ・公演記録候補',broadcast:'放送・セッション候補',boot:'ブートレッグ表記あり',audience:'観客録音・サウンドボード表記あり'}
 function liveEvidence(row,archive){
- const text=(row[1]||'').normalize('NFKC')
+ const text=[row[1],archive?.topics].filter(Boolean).join(' ').normalize('NFKC')
  const tags=[]
  const audience=/\b(?:audience (?:recording|tape)|soundboard|aud tape|sbd)\b|観客録音|客席録音|サウンドボード/i.test(text)
  const broadcast=/\b(?:radio (?:broadcast|session)|fm broadcast|bbc session|peel session|radio session|broadcast recording)\b|ラジオ放送|FM放送|放送音源|放送録音/i.test(text)

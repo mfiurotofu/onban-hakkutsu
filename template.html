@@ -347,6 +347,13 @@ function openNode(id,record=true){
   }
  }
  btn(r,'原題・説明で再検索',()=>{current='';trail=[];side('');filter(true)})
+ if(['person','group'].includes(e.entity_type)){
+  btn(r,'IAの登録情報を別名も含めて検索',()=>{
+   current='';trail=[];side('');$('q').value=e.display_name
+   for(const k of ['area','ch','recordKind','iaCollection','order'])$(k).value=''
+   $('src').value='Internet Archive';filter(true)
+  })
+ }
  for(let x of [...D.documents,...D.reading])if(x.entity_id===id)showReading($('reading'),x,false)
  renderOutbound(e)
  let links=D.entity_links.filter(x=>[x.subject_id,x.object_id].includes(id)).sort((a,b)=>Number(a.predicate==='member_of')-Number(b.predicate==='member_of'))
