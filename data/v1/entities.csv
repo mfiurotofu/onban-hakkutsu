@@ -1,5 +1,5 @@
 entity_id,entity_type,display_name,status,discogs_id,mbid,wikidata_id
-ent-0001,person,篠田昌已,confirmed,443959,,
+ent-0001,person,篠田昌已,confirmed,443959,8914bfb7-21dc-45e3-8610-6fbe99b90145,
 ent-0002,group,Compostela,confirmed,946714,,
 ent-0003,work,『COMPOSTELA』,confirmed,,,
 ent-0004,group,カシーバー,confirmed,,,
@@ -197,12 +197,12 @@ ent-0195,group,Three Dimensional Tanx,provisional,,,
 ent-0196,group,The Cosmic Dead,provisional,,,
 ent-0197,group,Lumerians,provisional,,,
 ent-0198,group,Gnod,provisional,,,
-"wrk-after-dinner-paradise","work","Paradise of Replica","confirmed","","",""
-"credit-ad-isshiki","person","Yosuke Isshiki","provisional","","",""
-"credit-ad-kitada","person","Masahiro Kitada","provisional","","",""
-"credit-ad-miyamoto","person","Shoichi Miyamoto","provisional","","",""
-"credit-ad-naoe","person","Junji Naoe","provisional","","",""
-"credit-ad-miyazaki","person","Takaaki Miyazaki","provisional","","",""
-"credit-ad-yae","person","Izumi Yae","provisional","","",""
-"credit-ad-yamada","person","Naoki Yamada","provisional","","",""
-"credit-ad-kinoshita","person","Masakazu Kinoshita","provisional","","",""
+wrk-after-dinner-paradise,work,Paradise of Replica,confirmed,,,
+credit-ad-isshiki,person,Yosuke Isshiki,provisional,,,
+credit-ad-kitada,person,Masahiro Kitada,provisional,,,
+credit-ad-miyamoto,person,Shoichi Miyamoto,provisional,,,
+credit-ad-naoe,person,Junji Naoe,provisional,,,
+credit-ad-miyazaki,person,Takaaki Miyazaki,provisional,,,
+credit-ad-yae,person,Izumi Yae,provisional,,,
+credit-ad-yamada,person,Naoki Yamada,provisional,,,
+credit-ad-kinoshita,person,Masakazu Kinoshita,provisional,,,

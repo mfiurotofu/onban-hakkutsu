@@ -1,1 +1,5 @@
 subject_id,kind,target_id,title,detail,date_from,date_to,source_url,checked_at
+ent-0001,release_group,1666a264-7916-3bb2-b248-6ac792857adc,東京チンドン vol. 1,Album / Live,1992,,https://musicbrainz.org/release-group/1666a264-7916-3bb2-b248-6ac792857adc,2026-12-17
+ent-0001,release_group,7663042b-55aa-46aa-bea5-4839a76f849a,Live in Tokyo,Album / Live,1997,,https://musicbrainz.org/release-group/7663042b-55aa-46aa-bea5-4839a76f849a,2026-12-17
+ent-0001,co_credit,5443c873-3a3b-4923-ad09-af8192a218a4,Cassiber,Live in Tokyo · https://musicbrainz.org/release-group/7663042b-55aa-46aa-bea5-4839a76f849a,,,https://musicbrainz.org/release-group/7663042b-55aa-46aa-bea5-4839a76f849a,2026-12-17
+ent-0001,release_group,8824ffd9-11a2-4e39-b814-12ef3ae65476,COMPOSTELA,Album,1990-10-21,,https://musicbrainz.org/release-group/8824ffd9-11a2-4e39-b814-12ef3ae65476,2026-12-17
