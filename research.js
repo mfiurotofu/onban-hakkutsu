@@ -64,7 +64,7 @@ function openLabelPage(name,write=true){
  const section=put(root,'section');put(section,'h3','登録盤')
  for(const r of list){const line=put(section,'article'),entry=records.byKey.get('work:'+r.release_group_id)
   if(entry)recordAnchor(line,entry.title,entry);else btn(line,label(r.release_group_id),()=>openNode(r.release_group_id))
-  put(line,'small',[r.release_date,r.catalog_no,r.note].filter(Boolean).join(' · '));if(r.source_url)a(line,'出典',r.source_url)
+  recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)
  }
  globalThis.scrollTo?.(0,0);return true
 }
@@ -222,4 +222,46 @@ function openChannelPage(id,write=true){
   if(filtered.length>limit)btn(list,'続きを表示',()=>show(limit+50))
  }
  field.oninput=()=>show();show();globalThis.scrollTo?.(0,0);return true
+}
+
+function releaseCaption(r){return [r.release_date,r.label,r.catalog_no,r.release_country].filter(Boolean).join(' · ')||'版情報未照合'}
+function openReleasePage(id,write=true){
+ const r=(D.releases||[]).find(x=>x.release_id===id);if(!r)return false
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive='release:'+id
+ for(const name of ['explore','atlas','library'])$(name).hidden=true
+ $('recordPage').hidden=false
+ const hash=recordHash({key:recordActive})
+ if(write&&globalThis.location&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
+ const root=$('recordDetail');root.replaceChildren()
+ const hero=put(root,'div');hero.className='trackHero'
+ put(hero,'small','版の記録 · 個別プレスの同定は出典に従う')
+ put(hero,'h2',label(r.release_group_id));put(hero,'p',releaseCaption(r))
+ const work=records.byKey.get('work:'+r.release_group_id)
+ if(work)recordAnchor(hero,'作品全体へ',work);else btn(hero,'作品情報へ',()=>openNode(r.release_group_id))
+ const info=put(root,'section');put(info,'h3','版情報')
+ for(const [field,title] of [['release_date','発売時期'],['label','レーベル'],['catalog_no','規格番号'],['release_country','発売国']]){
+  const line=put(info,'article');put(line,'small',title)
+  if(field==='label'&&r[field])labelAnchor(line,r[field]);else put(line,'span',r[field]||'未確認')
+ }
+ if(r.note)put(info,'p',r.note)
+ if(r.source_url)a(info,'記載の出典 ↗',r.source_url)
+ const sources=(D.release_sources||[]).filter(x=>x.release_id===id)
+ if(sources.length){
+  const section=put(root,'section');put(section,'h3','この版の資料')
+  for(const x of sources){
+   const line=put(section,'article');a(line,'資料元 ↗',x.record_url);put(line,'small',x.note)
+   if(x.source_url!==x.record_url)a(line,'照合の出典',x.source_url)
+  }
+  const urls=new Set(sources.map(x=>x.record_url))
+  const rows=(work?.rows||[]).filter(x=>urls.has(x[2]))
+  if(rows.length)renderTrackList(root,{rows})
+ }else put(info,'small','この版に直接照合された音源・曲順は未登録。作品全体の音源と区別しています。')
+ const related=(D.releases||[]).filter(x=>x.release_group_id===r.release_group_id&&x.release_id!==id)
+ if(related.length){
+  const section=put(root,'section');put(section,'h3','同じ作品の別版')
+  for(const x of related){const line=put(section,'article');recordAnchor(line,releaseCaption(x),{key:'release:'+x.release_id});if(x.note)put(line,'small',x.note)}
+ }
+ globalThis.scrollTo?.(0,0);return true
 }

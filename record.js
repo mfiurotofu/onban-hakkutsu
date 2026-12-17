@@ -84,6 +84,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('release:'))return openReleasePage(key.slice(8),write)
  if(key.startsWith('channel:'))return openChannelPage(key.slice(8),write)
  if(key.startsWith('collection:'))return openResearchIndex('collection',key.slice(11),write)
  if(key.startsWith('tag:'))return openResearchIndex('tag',key.slice(4),write)
@@ -116,7 +117,7 @@ function openRecord(key,write=true){
  if(ids.length){const section=put(root,'section');put(section,'h3','関連名義・作品');for(const id of ids)btn(section,caption(id),()=>openNode(id))}
  if(entry.work){
   const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
-  if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');put(line,'div',[r.label,r.catalog_no,r.release_date,r.release_country].filter(Boolean).join(' · ')||'版情報未照合');if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
+  if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
  }
  renderEditionComparison(root,entry)
  renderTrackList(root,entry)

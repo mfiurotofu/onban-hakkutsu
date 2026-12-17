@@ -53,6 +53,19 @@ def catalog():
             if u.scheme != 'https' or not u.hostname or u.username or u.password:
                 raise ValueError(('artwork URL',art))
         date.fromisoformat(art['checked_at'])
+    unique(d['releases'],'release_id')
+    d['release_sources'] = table('v1/release_sources') if (ROOT/'release_sources.csv').exists() else []
+    release_ids = {r['release_id'] for r in d['releases']}
+    release_pairs = set()
+    for r in d['release_sources']:
+        pair = (r['release_id'],r['record_url'])
+        if r['release_id'] not in release_ids or pair in release_pairs:
+            raise ValueError(('release source',r))
+        release_pairs.add(pair)
+        for field in ('record_url','source_url'):
+            u = urlsplit(r[field])
+            if u.scheme != 'https' or not u.hostname or u.username or u.password:
+                raise ValueError(('release source URL',r))
     d['tracks'] = table('v1/tracks') if (ROOT/'tracks.csv').exists() else []
     d['track_sources'] = table('v1/track_sources') if (ROOT/'track_sources.csv').exists() else []
     tracks = unique(d['tracks'], 'track_id')
