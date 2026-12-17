@@ -15,6 +15,7 @@ Design rules (see EXT-MATCH.md):
   a source for the rest of the run after a 429/503 (no hammering).
 - --resume skips (source, subject) pairs already present in proposals.csv.
 """
+import collection_policy
 import argparse
 import base64
 import csv
@@ -27,7 +28,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from registry import fold, read
 
@@ -79,7 +80,9 @@ class Fetcher:
     def __init__(self, cache_dir=CACHE, opener=None, sleep=time.sleep,
                  now=time.monotonic):
         self.cache_dir = Path(cache_dir)
-        self.opener = opener or self._open
+        if opener is None:
+            collection_policy.deny()
+        self.opener = opener
         self.sleep = sleep
         self.now = now
         self.last = {}
@@ -89,8 +92,7 @@ class Fetcher:
 
     @staticmethod
     def _open(request):
-        with urlopen(request, timeout=35) as response:
-            return response.status, dict(response.headers), response.read()
+        collection_policy.deny()
 
     def _request(self, source, url, headers=None, data=None):
         if source in self.stopped:
@@ -491,6 +493,7 @@ def done_keys(path):
                 for r in csv.DictReader(stream)}
 
 
+@collection_policy.paused
 def main(argv=None, fetcher=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', default='all',

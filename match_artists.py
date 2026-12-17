@@ -1,4 +1,5 @@
 """Stream a MusicBrainz artist JSON dump. Name equality never asserts identity."""
+import collection_policy
 import sys, json, unicodedata, re, csv
 from collections import defaultdict
 from build import catalog
@@ -46,5 +47,4 @@ def compare(data,stream,output):
                multiple=sum(len(x)>1 for x in seen.values()),none=sum(not x for x in seen.values())))
 
 if __name__=='__main__':
-    with open('matches.csv','w',encoding='utf-8-sig',newline='') as f:
-        compare(catalog(),sys.stdin.buffer,f)
+    raise SystemExit(collection_policy.NOTICE)

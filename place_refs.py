@@ -19,6 +19,7 @@
 403/429/503 ではその回は止める（リトライしない）。
 """
 
+import collection_policy
 import argparse
 import csv
 import hashlib
@@ -26,7 +27,6 @@ import json
 import sys
 import time
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -66,33 +66,7 @@ class Fetcher:
         self.stopped = False
 
     def get_json(self, url):
-        key = hashlib.sha256(url.encode()).hexdigest()
-        if key in self.cache:
-            return self.cache[key]
-        if self.stopped:
-            return None
-        wait = INTERVAL - (time.time() - self.last)
-        if wait > 0:
-            time.sleep(wait)
-        req = urllib.request.Request(url, headers=UA)
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                data = json.loads(r.read().decode("utf8"))
-        except urllib.error.HTTPError as e:
-            self.last = time.time()
-            if e.code in (403, 429, 503):
-                print(f"  ! HTTP {e.code} — この回はここで止めます", file=sys.stderr)
-                self.stopped = True
-                return None
-            return None
-        except Exception as e:
-            self.last = time.time()
-            print(f"  ! {type(e).__name__}: {e}", file=sys.stderr)
-            return None
-        self.last = time.time()
-        self.cache[key] = data
-        save_cache(self.cache)
-        return data
+        collection_policy.deny()
 
 
 def wb_search(fetcher, name):
@@ -207,6 +181,7 @@ def already_proposed():
         return {r["entity_id"] for r in csv.DictReader(f)}
 
 
+@collection_policy.paused
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)

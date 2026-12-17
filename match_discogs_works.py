@@ -1,6 +1,7 @@
 """Compare Discogs track sequences to already evidenced Bandcamp works.
 A match identifies a work, never a pressing. Keep the two source URLs.
 """
+import collection_policy
 import json
 from pathlib import Path
 from collections import defaultdict
@@ -15,6 +16,7 @@ FIELDS='work_id release_id source_url track_count checked_at'.split()
 def match_tracks(a,b):
     a=[normalized(x) for x in a];b=[normalized(x) for x in b]
     return len(a)>=3 and len(set(a))>=3 and all(a) and a==b
+@collection_policy.paused
 def main():
     base=ROOT/'data/v1';d=registry();ids={e['entity_id']:e for e in d['entities']}
     owners=defaultdict(set)

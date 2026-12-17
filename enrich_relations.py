@@ -1,4 +1,5 @@
 """Bounded MusicBrainz catalogue expansion. Never identify artists by name alone."""
+import collection_policy
 import argparse
 import csv
 import json
@@ -147,6 +148,7 @@ def run(jobs,state,fetch,day,budget=12):
             break
     return rows,state,report
 
+@collection_policy.paused
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--apply',action='store_true')

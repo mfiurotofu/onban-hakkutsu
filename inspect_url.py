@@ -1,4 +1,5 @@
 """Investigate an unregistered public music URL; generate candidates, not confirmed data."""
+import collection_policy
 import argparse
 import csv
 import json
@@ -8,7 +9,7 @@ import time
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, quote
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.request import HTTPRedirectHandler
 from urllib.error import HTTPError
 from resolve_url import parse_url
 from registry import registry, fold
@@ -21,19 +22,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 def fetch(url, as_json=True, token=None):
-    # The caller constructs API endpoints or a validated Bandcamp release URL.
-    u=urlsplit(url)
-    h=u.hostname or ''
-    if u.scheme!='https' or u.username or u.password or u.port or not (h in ('archive.org','www.youtube.com','musicbrainz.org','api.discogs.com','soundcloud.com') or re.fullmatch(r'[a-z0-9-]+\.bandcamp\.com',h)):
-        raise ValueError('Unsupported host')
-    headers={'User-Agent':'OnbanHakkutsu/1.0 (https://github.com/mfiurotofu/onban-hakkutsu)'}
-    if token and h=='api.discogs.com':
-        headers['Authorization']='Discogs token='+token
-    with build_opener(NoRedirect()).open(Request(url,headers=headers),timeout=25) as response:
-        body=response.read(4000001)
-    if len(body)>4000000:
-        raise ValueError('Oversized response')
-    return json.loads(body) if as_json else body.decode('utf8','replace')
+    collection_policy.deny()
 
 def text(value):
     if isinstance(value,list): return ' / '.join(str(x) for x in value if isinstance(x,str))
@@ -90,6 +79,7 @@ def investigate(meta,data,read=fetch):
     if not result: add('metadata-only','',title,artist,meta['url'])
     return result
 
+@collection_policy.paused
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('url')

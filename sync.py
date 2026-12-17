@@ -1,4 +1,5 @@
 """Weekly public metadata scan. Preview by default; never remove a catalogue row."""
+import collection_policy
 import csv
 import json
 import os
@@ -8,7 +9,6 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
 from xml.etree import ElementTree as ET
 from search import table, index, sources as channel_registry
 from ia_collect import query, matches
@@ -23,17 +23,7 @@ def channels():
 
 
 def request(url):
-    for attempt in range(3):
-        try:
-            with urlopen(url,timeout=12) as response:
-                body=response.read(4000001)
-            if len(body)>4000000 or b'<!DOCTYPE' in body.upper():
-                raise ValueError('Unexpected response')
-            return body
-        except OSError:
-            if attempt==2:
-                raise
-            time.sleep(2**attempt)
+    collection_policy.deny()
 
 
 def youtube(cid,key='',fetch=request,pages=3):
@@ -115,6 +105,7 @@ def apply(rows,path=HERE/'data/updates.csv'):
     temp.replace(path)
 
 
+@collection_policy.paused
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--apply',action='store_true',help='append new YouTube IDs locally')
