@@ -15,3 +15,5 @@ ent-0001,artist_relation,0ca0955c-bd57-4d41-a794-25f90b1186b0,生活向上委員
 ent-0002,release_group,11252b43-1e50-3504-9881-c94601c57a1c,Wadachi,Album / Live,1997-03-18,,https://musicbrainz.org/release-group/11252b43-1e50-3504-9881-c94601c57a1c,2026-12-17
 ent-0002,release_group,a7445647-9451-425f-94ec-1cf03709fd6b,歩く人,Album,1995-03-05,,https://musicbrainz.org/release-group/a7445647-9451-425f-94ec-1cf03709fd6b,2026-12-17
 ent-0002,release_group,f23c84b6-222b-3634-97bf-1d2d891f2606,Sign of 1,Album,1990-12-25,,https://musicbrainz.org/release-group/f23c84b6-222b-3634-97bf-1d2d891f2606,2026-12-17
+ent-0002,artist_relation,c584f0cc-a639-4754-b793-48ea6b8ecb87,中尾勘二,member of band / backward,,,https://musicbrainz.org/artist/b96d4cb4-873c-4853-a2e0-d4a3ba5af147/relationships,2026-12-17
+ent-0002,artist_relation,8914bfb7-21dc-45e3-8610-6fbe99b90145,篠田昌已,member of band / backward,,,https://musicbrainz.org/artist/b96d4cb4-873c-4853-a2e0-d4a3ba5af147/relationships,2026-12-17
