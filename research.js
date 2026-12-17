@@ -29,6 +29,7 @@ function renderSourceMatrix(root,entry){
    const block=put(section,'div');block.className='sourceService';put(block,'h4',service)
    for(const x of list.filter(x=>x.service===service)){
     const item=put(block,'article');a(item,x.title+' ↗',x.url)
+    if(x.row?.[4]){const ch=channelByName.get(x.row[4]);if(ch)recordAnchor(item,ch.channel,{key:'channel:'+ch.channel_id})}
     if(x.note)put(item,'small',x.note)
     renderLinkObservation(item,x.url)
     if(x.row){const mark=btn(item,'',()=>toggleSave(mark,x.row));saveLabel(mark,x.row)}
@@ -156,8 +157,10 @@ function renderResearchIndexes(criteria){
  const labels=[...new Set((D.releases||[]).map(x=>x.label).filter(Boolean))].filter(x=>x.toLowerCase().includes(q))
  const collections=[...new Set(D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))].filter(x=>x.toLowerCase().includes(q))
  const topics=[...new Set(D.ia.flatMap(subjectTags))].filter(x=>x.toLowerCase().includes(q))
- if(!labels.length&&!collections.length&&!topics.length)return
+ const channels=(D.channels||[]).filter(x=>x.channel.toLowerCase().includes(q))
+ if(!labels.length&&!collections.length&&!topics.length&&!channels.length)return
  root.hidden=false;put(root,'h3','資料索引')
+ if(channels.length){const line=put(root,'div');put(line,'small','YouTube投稿元');for(const ch of channels.slice(0,20))recordAnchor(line,ch.channel,{key:'channel:'+ch.channel_id})}
  for(const [kind,title,list] of [['label','レーベル表記',labels],['collection','IAコレクション',collections],['tag','IA主題表記',topics]]){
   if(!list.length)continue
   const line=put(root,'div');put(line,'small',title)
@@ -178,4 +181,45 @@ function renderShare(root){
 function renderLinkObservation(root,url){
  const obs=(D.link_checks||[]).find(x=>x.url===url)
  if(obs)put(root,'small','接続確認 '+obs.checked_at+' · '+({ok:'応答あり',missing:'404/410 応答',restricted:'アクセス制限・未確認',redirect:'転送・未確認',unknown:'未確認'}[obs.state]||'未確認'))
+ if(obs?.state==='missing')a(root,'過去の保存記録を探す ↗','https://web.archive.org/web/*/'+url)
+}
+
+function openChannelPage(id,write=true){
+ const ch=(D.channels||[]).find(x=>x.channel_id===id);if(!ch)return false
+ const rows=items.filter(r=>r[0]==='YouTube'&&r[4]===ch.channel)
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive='channel:'+id
+ for(const name of ['explore','atlas','library'])$(name).hidden=true
+ $('recordPage').hidden=false
+ const hash=recordHash({key:recordActive})
+ if(write&&globalThis.location&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
+ const root=$('recordDetail');root.replaceChildren()
+ const hero=put(root,'div');hero.className='trackHero'
+ put(hero,'small','YouTube投稿元');put(hero,'h2',ch.channel);put(hero,'p',ch.section+' · '+rows.length.toLocaleString()+' 件')
+ a(hero,'チャンネルを開く ↗','https://www.youtube.com/channel/'+id)
+ const discovery=(D.discovered_sources||[]).find(x=>x.channel_id===id)
+ if(discovery)put(hero,'small','自動発見 · '+discovery.discovered_at+' · 未精査')
+ // Connections require a shared, already identified work, never a similar channel name.
+ const works=new Set(rows.map(r=>records.byRow.get(r)?.work).filter(Boolean))
+ if(works.size){
+  const section=put(root,'section');put(section,'h3','他の資料元にもある作品')
+  for(const w of [...works].sort()){
+   const entry=records.byKey.get('work:'+w)
+   if(!entry||!entry.rows.some(r=>r[0]!=='YouTube'||r[4]!==ch.channel))continue
+   const line=put(section,'article');recordAnchor(line,entry.title,entry)
+   put(line,'small',[...new Set(entry.rows.map(r=>r[4]||r[0]))].join(' / '))
+  }
+ }
+ const section=put(root,'section');put(section,'h3','収録資料')
+ const field=put(section,'input');field.placeholder='この投稿元の資料を検索';field.setAttribute('aria-label','この投稿元の資料を検索')
+ const list=put(section,'div')
+ function show(limit=50){
+  const q=field.value.trim().toLowerCase()
+  const filtered=rows.filter(r=>!q||r[1].toLowerCase().includes(q))
+  list.replaceChildren();put(list,'small',filtered.length.toLocaleString()+' 件')
+  for(const r of filtered.slice(0,limit)){const line=put(list,'article');recordAnchor(line,r[1],records.byRow.get(r))}
+  if(filtered.length>limit)btn(list,'続きを表示',()=>show(limit+50))
+ }
+ field.oninput=()=>show();show();globalThis.scrollTo?.(0,0);return true
 }

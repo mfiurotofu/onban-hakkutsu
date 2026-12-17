@@ -5,7 +5,7 @@ import sys
 from urllib.parse import urlsplit
 from datetime import date
 from registry import registry, ROOT, unique
-from search import index, table
+from search import index, table, sources
 from credits import candidate_index
 
 
@@ -98,6 +98,8 @@ def catalog():
                 u=urlsplit(row[field])
                 if u.scheme!='https' or not u.hostname or u.username or u.password:
                     raise ValueError(('concert URL',row))
+    d['channels'] = list(sources().values())
+    d['discovered_sources'] = table('discovered_sources') if (ROOT.parent/'discovered_sources.csv').exists() else []
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}

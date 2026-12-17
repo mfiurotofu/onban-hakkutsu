@@ -84,6 +84,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('channel:'))return openChannelPage(key.slice(8),write)
  if(key.startsWith('collection:'))return openResearchIndex('collection',key.slice(11),write)
  if(key.startsWith('tag:'))return openResearchIndex('tag',key.slice(4),write)
  if(key.startsWith('label:'))return openLabelPage(key.slice(6),write)

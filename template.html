@@ -112,6 +112,7 @@ let current='',trail=[],hits=[],pos=0,mode='explore'
 const records=recordIndex(items,D,entities)
 const trackCatalogue=makeTrackCatalogue(D)
 const concertCatalogue=new Map((D.concerts||[]).map(x=>[x.concert_id,x]))
+const channelByName=new Map((D.channels||[]).map(x=>[x.channel,x]))
 let recordActive='',recordReturnY=0
 const tabs={explore:'音盤検索',dig:'発掘',atlas:'世界地図',library:'文献・舞台',saved:'しおり'}
 const buttons={},views={},savedKey='onban-v1-bookmarks'
