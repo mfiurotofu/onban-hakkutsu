@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-17",
+  "queries": [
+    {
+      "scope": "netlabels",
+      "q": "collection:netlabels AND mediatype:audio"
+    },
+    {
+      "scope": "experimental",
+      "q": "collection:netlabels AND mediatype:audio AND (subject:experimental OR subject:improvisation OR subject:noise)"
+    },
+    {
+      "scope": "live",
+      "q": "collection:etree AND mediatype:etree"
+    },
+    {
+      "scope": "live-experimental",
+      "q": "collection:etree AND mediatype:etree AND (subject:jazz OR subject:experimental OR subject:improvisation)"
+    }
+  ],
+  "report": [
+    {
+      "scope": "netlabels",
+      "found": 77376,
+      "received": 100,
+      "added": 100
+    },
+    {
+      "scope": "experimental",
+      "found": 25949,
+      "received": 100,
+      "added": 72
+    },
+    {
+      "scope": "live",
+      "found": 298953,
+      "received": 100,
+      "added": 100
+    },
+    {
+      "scope": "live-experimental",
+      "found": 5427,
+      "received": 100,
+      "added": 91
+    }
+  ],
+  "added": 363
+}
