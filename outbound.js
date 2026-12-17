@@ -1,5 +1,5 @@
 function outboundGroups(e){
- const q=encodeURIComponent(e.display_name.replace(/[『』]/g,''))
+ const q=encodeURIComponent([...((e.entity_type==='work'&&typeof workArtists==='function')?workArtists(e.entity_id).map(label):[]),e.display_name.replace(/[『』]/g,'')].join(' '))
  const groups={buy:[],listen:[],database:[],search:[]}
  const add=(group,name,url,kind='search',note='')=>{if(/^https?:\/\//i.test(url||''))groups[group].push({name,url,kind,note})}
  const web=(site)=>'https://www.google.com/search?q='+q+'%20'+encodeURIComponent('site:'+site)
@@ -19,9 +19,9 @@ function outboundGroups(e){
  const page=(D.link_pages||[]).find(x=>x.entity_id===e.entity_id&&x.checked_at&&['supplement','replace'].includes(x.mode))
  if(page)add('listen',page.service+'（外部配信一覧）',page.url,'direct','確認 '+page.checked_at)
  if(page?.mode!=='replace')for(const [name,url] of streams.slice(1))addService('listen',name,url)
- addService('database','Discogs',e.discogs_id?'https://www.discogs.com/artist/'+e.discogs_id:'https://www.discogs.com/search/?q='+q,e.discogs_id?'direct':'search')
+ addService('database','Discogs',e.discogs_id&&['person','group'].includes(e.entity_type)?'https://www.discogs.com/artist/'+e.discogs_id:'https://www.discogs.com/search/?q='+q,e.discogs_id&&['person','group'].includes(e.entity_type)?'direct':'search')
  if(releaseIds.length){for(const id of new Set(releaseIds))add('database','MusicBrainz','https://musicbrainz.org/release-group/'+id,'direct')}
- else addService('database','MusicBrainz',e.mbid?'https://musicbrainz.org/artist/'+e.mbid:'https://musicbrainz.org/search?query='+q+'&type=artist',e.mbid?'direct':'search')
+ else addService('database','MusicBrainz',e.mbid&&['person','group'].includes(e.entity_type)?'https://musicbrainz.org/artist/'+e.mbid:'https://musicbrainz.org/search?query='+q+'&type='+(e.entity_type==='work'?'release_group':e.entity_type==='track'?'recording':'artist'),e.mbid&&['person','group'].includes(e.entity_type)?'direct':'search')
  addService('database','Wikipedia','https://ja.wikipedia.org/w/index.php?search='+q)
  if(e.wikidata_id)add('database','Wikidata','https://www.wikidata.org/wiki/'+e.wikidata_id,'direct')
  addService('database','Internet Archive','https://archive.org/search?query='+q)

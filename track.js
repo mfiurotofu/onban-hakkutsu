@@ -67,7 +67,7 @@ function openTrackPage(id,write=true){
  $('recordPage').hidden=false
  const hash=recordHash({key})
  if(write&&globalThis.location&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
- const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true))
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
  const root=$('recordDetail');root.replaceChildren()
  const hero=put(root,'div');hero.className='trackHero'
  put(hero,'small',t.status==='confirmed'?'楽曲':'楽曲・暫定登録')

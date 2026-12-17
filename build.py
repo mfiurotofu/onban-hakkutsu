@@ -37,6 +37,13 @@ def catalog():
         if not valid_host or u.scheme != 'https' or u.username or u.password or u.query or u.fragment or not row['title'] or (row['entity_id'] and row['entity_id'] not in ids):
             raise ValueError(('web_items', row))
         date.fromisoformat(row['checked_at'])
+    d['link_checks'] = table('v1/link_checks') if (ROOT/'link_checks.csv').exists() else []
+    unique(d['link_checks'],'url')
+    for link in d['link_checks']:
+        u=urlsplit(link['url'])
+        if u.scheme not in ('http','https') or not u.hostname or u.username or u.password or link['state'] not in ('ok','missing','restricted','redirect','unknown'):
+            raise ValueError(('link observation',link))
+        date.fromisoformat(link['checked_at'])
     d['artwork'] = table('v1/artwork') if (ROOT / 'artwork.csv').exists() else []
     for art in d['artwork']:
         if not art['record_key'].startswith(('work:','mb:','source:')):

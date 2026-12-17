@@ -1,0 +1,26 @@
+name: Check curated external links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 18 * * 1'
+permissions:
+  contents: write
+concurrency:
+  group: onban-link-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 link_audit.py --apply
+      - run: python3 check.py
+      - run: |
+          git add data/v1/link_checks.csv
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'onban-link-audit[bot]'
+          git config user.email 'onban-link-audit[bot]@users.noreply.github.com'
+          git commit -m 'Record curated link observations'
+          git push origin HEAD:main

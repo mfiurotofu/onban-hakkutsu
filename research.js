@@ -30,6 +30,7 @@ function renderSourceMatrix(root,entry){
    for(const x of list.filter(x=>x.service===service)){
     const item=put(block,'article');a(item,x.title+' ↗',x.url)
     if(x.note)put(item,'small',x.note)
+    renderLinkObservation(item,x.url)
     if(x.row){const mark=btn(item,'',()=>toggleSave(mark,x.row));saveLabel(mark,x.row)}
    }
   }
@@ -63,7 +64,7 @@ function openLabelPage(name,write=true){
  $('recordPage').hidden=false
  const hash=recordHash({key:recordActive})
  if(write&&globalThis.location&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
- const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true))
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
  const root=$('recordDetail');root.replaceChildren()
  put(root,'small','レーベル表記別索引（名称による集約・法人同定未確認）');put(root,'h2',name)
  const section=put(root,'section');put(section,'h3','登録盤')
@@ -107,4 +108,81 @@ function renderEditionComparison(root,entry){
   if(!values.length)put(line,'small','未確認')
   for(const value of values){const row=put(line,'div');put(row,'span',value);for(const url of new Set(rows.filter(r=>r[field]===value).map(r=>r.source_url).filter(Boolean)))a(row,'出典',url)}
  }
+}
+
+function renderArtistWorks(root,id){
+ const works=[...new Set(D.entity_links.filter(x=>x.subject_id===id&&x.predicate==='has_work').map(x=>x.object_id))]
+ const own=records.byKey.get('work:'+id)
+ if(own)recordAnchor(root,'作品詳細ページ',own)
+ if(!works.length)return
+ const details=put(root,'details');put(details,'summary','作品ページ')
+ for(const w of works){const line=put(details,'div'),entry=records.byKey.get('work:'+w)
+  if(entry)recordAnchor(line,entry.title,entry);else btn(line,label(w),()=>openNode(w))
+ }
+}
+function subjectTags(x){return [...new Set((x.topics||'').split(' | ').map(s=>s.trim()).filter(Boolean))]}
+function indexRows(kind,value){
+ return items.filter(row=>{
+  const x=archiveByUrl.get(row[2]);if(!x)return false
+  return kind==='collection'?(x.collections||'').split('|').includes(value):subjectTags(x).includes(value)
+ })
+}
+function openResearchIndex(kind,value,write=true){
+ const rows=indexRows(kind,value);if(!rows.length)return false
+ const key=kind+':'+value
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive=key
+ for(const name of ['explore','atlas','library'])$(name).hidden=true
+ $('recordPage').hidden=false
+ const hash=recordHash({key})
+ if(write&&globalThis.location&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
+ const root=$('recordDetail');root.replaceChildren()
+ put(root,'small',kind==='collection'?'Internet Archive コレクション':'Internet Archive 主題表記（ジャンル典拠未確認）')
+ put(root,'h2',value);put(root,'p',rows.length+' 件')
+ if(kind==='collection'){
+  a(root,'コレクション原資料 ↗','https://archive.org/details/'+value)
+  const related=new Map()
+  for(const row of rows){for(const c of (archiveByUrl.get(row[2])?.collections||'').split('|'))if(c&&c!==value)related.set(c,(related.get(c)||0)+1)}
+  if(related.size){const section=put(root,'section');put(section,'h3','同じ資料に記載されたコレクション')
+   put(section,'small','所属の共起。親子関係・レーベルの同一性は未確認。')
+   for(const [c,count] of [...related].sort((a,b)=>a[0].localeCompare(b[0])).slice(0,50))recordAnchor(section,c+' ('+count+')',{key:'collection:'+c})
+  }
+ }
+ const section=put(root,'section')
+ function show(limit){section.replaceChildren();put(section,'h3','収録資料')
+  for(const r of rows.slice(0,limit)){const line=put(section,'article');recordAnchor(line,r[1],records.byRow.get(r));put(line,'small',r[3])}
+  if(rows.length>limit)btn(section,'続きを表示',()=>show(limit+50))
+ }
+ show(50);globalThis.scrollTo?.(0,0);return true
+}
+function renderResearchIndexes(criteria){
+ const root=$('indexResults');root.replaceChildren();root.hidden=true
+ if(criteria.mode!=='explore'||criteria.current||!criteria.q||criteria.area||criteria.channel||criteria.source||criteria.recordKind||criteria.iaCollection)return
+ const q=criteria.q.trim().toLowerCase()
+ const labels=[...new Set((D.releases||[]).map(x=>x.label).filter(Boolean))].filter(x=>x.toLowerCase().includes(q))
+ const collections=[...new Set(D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))].filter(x=>x.toLowerCase().includes(q))
+ const topics=[...new Set(D.ia.flatMap(subjectTags))].filter(x=>x.toLowerCase().includes(q))
+ if(!labels.length&&!collections.length&&!topics.length)return
+ root.hidden=false;put(root,'h3','資料索引')
+ for(const [kind,title,list] of [['label','レーベル表記',labels],['collection','IAコレクション',collections],['tag','IA主題表記',topics]]){
+  if(!list.length)continue
+  const line=put(root,'div');put(line,'small',title)
+  for(const v of list.sort().slice(0,20))recordAnchor(line,v,{key:kind+':'+v})
+ }
+}
+function renderShare(root){
+ btn(root,'共有',async()=>{
+  const loc=globalThis.location
+  if(!loc||!['http:','https:'].includes(loc.protocol))return
+  const url=loc.origin+loc.pathname+loc.search+recordHash({key:recordActive})
+  try{if(globalThis.navigator?.share){await navigator.share({url});return}
+   if(globalThis.navigator?.clipboard){await navigator.clipboard.writeText(url);return}
+  }catch{}
+  const field=put(root,'input');field.value=url;field.readOnly=true;field.select?.()
+ })
+}
+function renderLinkObservation(root,url){
+ const obs=(D.link_checks||[]).find(x=>x.url===url)
+ if(obs)put(root,'small','接続確認 '+obs.checked_at+' · '+({ok:'応答あり',missing:'404/410 応答',restricted:'アクセス制限・未確認',redirect:'転送・未確認',unknown:'未確認'}[obs.state]||'未確認'))
 }

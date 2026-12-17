@@ -84,6 +84,8 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('collection:'))return openResearchIndex('collection',key.slice(11),write)
+ if(key.startsWith('tag:'))return openResearchIndex('tag',key.slice(4),write)
  if(key.startsWith('label:'))return openLabelPage(key.slice(6),write)
  if(key.startsWith('concert:'))return openConcertPage(key.slice(8),write)
  if(key.startsWith('track:'))return openTrackPage(key.slice(6),write)
@@ -94,7 +96,7 @@ function openRecord(key,write=true){
  for(const id of ['explore','atlas','library'])$(id).hidden=true
  $('recordPage').hidden=false
  if(write&&globalThis.location&&globalThis.history&&location.hash!==recordHash(entry))history.pushState(null,'',recordHash(entry))
- const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true))
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
  const root=$('recordDetail');root.replaceChildren()
  const row=entry.rows.find(x=>x[0]==='YouTube')||entry.rows[0]
  const head=put(root,'div');head.className='recordHero'
@@ -124,15 +126,15 @@ function openRecord(key,write=true){
    if(x.subjects)put(line,'div','登録名義：'+x.subjects.split('|').join(' / '))
    if(x.recorded_date)put(line,'div','IA記載日：'+x.recorded_date)
    if(x.venue)put(line,'div','IA記載会場：'+x.venue)
-   if(x.topics)put(line,'small',x.topics)
-   for(const c of (x.collections||'').split('|').filter(c=>/^[A-Za-z0-9_.-]+$/.test(c)))a(line,c,'https://archive.org/details/'+c)
+   if(x.topics){const tags=put(line,'div');for(const t of subjectTags(x))recordAnchor(tags,t,{key:'tag:'+t})}
+   for(const c of (x.collections||'').split('|').filter(c=>/^[A-Za-z0-9_.-]+$/.test(c))){recordAnchor(line,c,{key:'collection:'+c});a(line,'IA ↗','https://archive.org/details/'+c)}
    if(x.license_url)a(line,'IA記載ライセンス',x.license_url)
    put(line,'small','資料元の記載。作品・公演・権利の同定は未確認。')
   }
  }
  const documents=[...D.documents,...D.reading].filter(x=>entry.work&&x.entity_id===entry.work)
  if(documents.length){const section=put(root,'section');put(section,'h3','文献・読み物');for(const x of documents)showReading(section,x,false)}
- renderResearchMemo(root,entry.key,entry.title,entry.rows.map(r=>r[2]))
+ renderResearchMemo(root,entry.key,entry.title,[...new Set([...entry.rows.map(r=>r[2]),...[...sourceMatrix(entry).values()].flat().map(x=>x.url),...documents.map(x=>x.url)])])
  globalThis.scrollTo?.(0,0)
  return true
 }

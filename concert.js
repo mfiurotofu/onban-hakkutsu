@@ -29,7 +29,7 @@ function openConcertPage(id,write=true){
  $('recordPage').hidden=false
  const hash=recordHash({key})
  if(write&&globalThis.location&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
- const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true))
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
  const root=$('recordDetail');root.replaceChildren()
  const hero=put(root,'div');hero.className='trackHero'
  put(hero,'small','公演記録 · '+(g.status==='confirmed'?'確認済み':'資料記載'))
