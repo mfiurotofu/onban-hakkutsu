@@ -265,3 +265,50 @@ function openReleasePage(id,write=true){
  }
  globalThis.scrollTo?.(0,0);return true
 }
+
+function mbEvidence(subjects){
+ const keys=new Set(subjects)
+ return (D.mb_graph||[]).filter(x=>keys.has(x.subject_id))
+}
+function renderEnrichedRelations(root,subjects){
+ const rows=mbEvidence(subjects).filter(x=>x.kind!=='release_group')
+ if(!rows.length)return
+ const details=put(root,'details');put(details,'summary','MusicBrainzの関係・照合候補（'+rows.length+'件）')
+ put(details,'small','外部データベースの記載。名義候補は同一人物・楽団と確定していません。')
+ const local=new Map(D.entities.filter(e=>e.mbid&&['person','group'].includes(e.entity_type)).map(e=>[e.mbid,e.entity_id]))
+ const list=put(details,'div')
+ function show(limit){
+  list.replaceChildren()
+  for(const x of rows.slice(0,limit)){
+   const line=put(list,'article'),id=local.get(x.target_id)
+   if(id&&x.kind!=='identity_candidate')btn(line,label(id),()=>openNode(id))
+   else a(line,x.title+' ↗','https://musicbrainz.org/artist/'+x.target_id)
+   put(line,'small',({artist_relation:'関係記載',co_credit:'同一作品の名義クレジット',identity_candidate:'名称一致候補'}[x.kind])+' · '+[x.detail,x.date_from,x.date_to].filter(Boolean).join(' · '))
+   a(line,'出典',x.source_url)
+  }
+  if(rows.length>limit)btn(list,'続きを表示',()=>show(limit+30))
+ }
+ show(30)
+}
+function renderRecordRelations(root,entry,ids){
+ const related=[...new Set([...ids,...workArtists(entry.work)])].filter(id=>id!==entry.work)
+ const keys=new Set(related)
+ for(const r of entry.rows)if(r[0]==='YouTube')keys.add('video:'+r[6])
+ // A candidate grouping is channel-local; use its stable sample video from the source index.
+ for(const id of related){const e=entities.get(id);if(e?.entity_type==='candidate'){const sample=(D.credits||[]).find(c=>c[0]===e.display_name&&c[1]===e.channel)?.[2]?.[0];if(sample)keys.add('video:'+sample)}}
+ const albums=(D.albums||[]).filter(x=>keys.has(x.entity_id)&&!entry.groups.includes(x.release_group))
+ const links=D.entity_links.filter(x=>keys.has(x.subject_id)||keys.has(x.object_id))
+ const evidence=mbEvidence([...keys])
+ if(!related.length&&!albums.length&&!links.length&&!evidence.length)return
+ const section=put(root,'section');put(section,'h3','関連名義・作品')
+ for(const id of related){const line=put(section,'div');btn(line,caption(id),()=>openNode(id))}
+ const others=[...new Set(links.flatMap(x=>[x.subject_id,x.object_id]))].filter(id=>!keys.has(id)&&id!==entry.work&&entities.has(id))
+ if(others.length){const details=put(section,'details');put(details,'summary','登録済み関係をたどる（'+others.length+'件）');for(const id of others.slice(0,40))btn(details,caption(id),()=>openNode(id))}
+ const distinct=[...new Map(albums.map(x=>[x.release_group,x])).values()]
+ if(distinct.length){const details=put(section,'details');put(details,'summary','関連名義の作品（'+distinct.length+'件）')
+  const list=put(details,'div')
+  function show(limit){list.replaceChildren();for(const x of distinct.slice(0,limit)){const line=put(list,'article'),target=records.byKey.get('mb:'+x.release_group);if(target)recordAnchor(line,x.title,target);else a(line,x.title,'https://musicbrainz.org/release-group/'+x.release_group);put(line,'small',label(x.entity_id))}if(distinct.length>limit)btn(list,'続きを表示',()=>show(limit+30))}
+  show(30)
+ }
+ renderEnrichedRelations(section,[...keys])
+}

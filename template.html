@@ -348,7 +348,7 @@ function openNode(id,record=true){
    if(x.source_url)a(r,'盤情報の出典',x.source_url)
   }
  }
- renderArtistConcerts(r,id);renderArtistWorks(r,id)
+ renderArtistConcerts(r,id);renderArtistWorks(r,id);renderEnrichedRelations(r,[id])
  btn(r,'原題・説明で再検索',()=>{current='';trail=[];side('');filter(true)})
  if(['person','group'].includes(e.entity_type)){
   btn(r,'IAの登録情報を別名も含めて検索',()=>{

@@ -13,7 +13,7 @@ class ReviewTests(unittest.TestCase):
             path.write_text('source,subject_kind,subject_id,external_id,display_name\nwikidata,entity,a,Q1,one\nwikidata,entity,a,Q1,two\n', encoding='utf8')
             result = load_proposals(root)
             self.assertEqual(len(result['items']), 1)
-            self.assertEqual(len(result['missing']), 5)
+            self.assertEqual(len(result['missing']), 6)
             self.assertEqual(result['items'][0]['fields']['display_name'], 'two')
     def test_script_escape(self):
         with tempfile.TemporaryDirectory() as d:

@@ -1,0 +1,43 @@
+name: Expand music relations and works
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '28 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: onban-mb-enrichment
+  cancel-in-progress: false
+jobs:
+  enrich:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ext-cache/relations
+          key: mb-relations-${{ github.run_id }}
+          restore-keys: mb-relations-
+      - run: python3 enrich_relations.py --apply
+      - name: Validate new public evidence
+        run: |
+          if ! git diff --quiet -- data/v1/mb_graph.csv; then python3 check.py; fi
+      - name: Publish
+        run: |
+          git add data/v1/mb_graph.csv data/mb_enrichment_state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'onban-relations[bot]'
+          git config user.email 'onban-relations[bot]@users.noreply.github.com'
+          git commit -m 'Expand MusicBrainz relationship evidence'
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relation-enrichment
+          path: |
+            reports/mb-enrichment.json
+            .ext-cache/relation_proposals.csv
+          include-hidden-files: true
+          if-no-files-found: ignore
