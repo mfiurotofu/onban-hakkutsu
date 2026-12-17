@@ -9,3 +9,5 @@ API: https://musicbrainz.org/doc/MusicBrainz_API / https://musicbrainz.org/doc/M
 ## 一体化巡回
 
 毎時28分に、既存のDiscogs/Wikidata識別子からMusicBrainz ID候補を探し、候補側の明示URL関係を照合する（最大3名）。識別子一致が一意で型・別ID・既存ID使用先が矛盾しない場合のみIDを補完し、identity_evidence.csvに根拠を残す。候補が同名というだけでは採用しない。次に既存の関係収集12ジョブ、外部URL照合4名を実施。check.pyの合格後にまとめてmainに反映する。既存の個別URL照合workflowは手動のみ、同一concurrency groupで競合を避ける。失敗時は公開データを変更しない。レポートに採用・矛盾・根拠不足・取得不能を分けて記録する。判定はデータベース上の明示的対応を根拠とするもので、全資料の一次確認や配信可否を保証しない。
+
+リンク照合にも同じDiscogs/Wikidata識別子の整合性判定を適用。既存識別子と矛盾する外部関係は自動登録しない。ビルド時に自動補完の証拠台帳と名義台帳の参照・値を検証する。

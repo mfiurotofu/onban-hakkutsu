@@ -13,6 +13,16 @@ def catalog():
     videos, titles, _, archive = index()
     d = registry()
     ids = {x['entity_id']: x for x in d['entities']}
+    d['identity_evidence'] = table('v1/identity_evidence') if (ROOT/'identity_evidence.csv').exists() else []
+    evidence_keys = set()
+    for row in d['identity_evidence']:
+        entity = ids.get(row['entity_id'])
+        field = row['identifier_type']
+        key = (row['entity_id'],row['mbid'],field,row['identifier'])
+        if key in evidence_keys or not entity or field not in ('discogs_id','wikidata_id') or not row['identifier'] or entity.get(field)!=row['identifier'] or entity.get('mbid')!=row['mbid'] or row['source_url']!='https://musicbrainz.org/artist/'+row['mbid']+'/relationships':
+            raise ValueError(('identity evidence',row))
+        evidence_keys.add(key)
+        date.fromisoformat(row['checked_at'])
     for name in ('external_links','link_pages'):
         path = ROOT / (name + '.csv')
         d[name] = table('v1/' + name) if path.exists() else []

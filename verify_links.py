@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlencode
 from registry import registry
 from ext_match import Fetcher, RateStopped
+from reconcile_identities import identifiers, url_evidence, external_id
 
 ROOT=Path(__file__).resolve().parent
 FIELDS=['entity_id','service','purpose','kind','url','checked_at','note']
@@ -35,15 +36,13 @@ def verified_rows(entity,doc,day):
     mbid=entity['mbid']
     if doc.get('id')!=mbid:raise ValueError('Artist ID mismatch')
     links=[r.get('url',{}).get('resource','') for r in doc.get('relations',[]) if r.get('target-type')=='url' and not r.get('ended')]
-    # A provisional local identity requires cross-identifier evidence, not just a similar name.
-    def discogs_id(url):
-        try:
-            u=urlsplit(url)
-            if (u.hostname or '').removeprefix('www.')!='discogs.com':return ''
-            m=re.match(r'^/artist/(\d+)(?:-|/|$)',u.path)
-            return m.group(1) if m else ''
-        except ValueError:return ''
-    if entity['status']!='confirmed' and not (entity.get('discogs_id') and any(discogs_id(u)==entity['discogs_id'] for u in links)):
+    own, observed = identifiers(entity), url_evidence(doc)
+    expected = {'person':'Person','group':'Group'}.get(entity.get('entity_type'))
+    if expected and doc.get('type') and doc['type'] != expected:
+        return []
+    if any(a==b and x!=y for a,x in own for b,y in observed):
+        return []
+    if entity['status']!='confirmed' and not own & observed:
         return []
     source='https://musicbrainz.org/artist/'+mbid+'/relationships'
     out=[]
@@ -51,7 +50,8 @@ def verified_rows(entity,doc,day):
         result=classify(url)
         if not result:continue
         service,purpose=result
-        if service=='Discogs' and entity.get('discogs_id') and discogs_id(url)!=entity['discogs_id']:continue
+        ident=external_id(url)
+        if ident and entity.get(ident[0]) and entity[ident[0]]!=ident[1]:continue
         out.append(dict(zip(FIELDS,[entity['entity_id'],service,purpose,'direct',url,day,'MusicBrainz URL関係: '+source+'（配信地域・接続状態は別途確認）'])))
     return out
 

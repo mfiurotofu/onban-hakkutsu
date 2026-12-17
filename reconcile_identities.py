@@ -117,7 +117,10 @@ def main():
     evidence=read(evidence_path)
     state_path=ROOT/'data/identity_reconcile_state.json'
     state=json.loads(state_path.read_text()) if state_path.exists() else {}
-    claimed={e['mbid']:e['entity_id'] for e in entities if e['mbid']}
+    claimed={}
+    for e in entities:
+        if not e['mbid']:continue
+        claimed[e['mbid']]=e['entity_id'] if e['mbid'] not in claimed else 'duplicate-local-mbid'
     duplicates=Counter(x for e in entities for x in identifiers(e))
     pending=[e for e in entities if e['entity_type'] in ('person','group')
              and not e['mbid'] and identifiers(e)]
