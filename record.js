@@ -84,6 +84,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('label:'))return openLabelPage(key.slice(6),write)
  if(key.startsWith('concert:'))return openConcertPage(key.slice(8),write)
  if(key.startsWith('track:'))return openTrackPage(key.slice(6),write)
  const entry=records.byKey.get(key)
@@ -102,6 +103,7 @@ function openRecord(key,write=true){
  const h=put(info,'h2',entry.title);h.dir='auto'
  if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
  const credit=put(info,'div');credit.id='recordArtCredit'
+ const artists=workArtists(entry.work);for(const artist of artists)btn(info,caption(artist),()=>openNode(artist))
  renderRecordArt(art,entry,row,credit)
  const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
  if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
@@ -109,18 +111,11 @@ function openRecord(key,write=true){
  if(ids.length){const section=put(root,'section');put(section,'h3','関連名義・作品');for(const id of ids)btn(section,caption(id),()=>openNode(id))}
  if(entry.work){
   const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
-  if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');put(line,'div',[r.label,r.catalog_no,r.release_date,r.release_country].filter(Boolean).join(' · ')||'版情報未照合');if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
+  if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');put(line,'div',[r.label,r.catalog_no,r.release_date,r.release_country].filter(Boolean).join(' · ')||'版情報未照合');if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
  }
  renderTrackList(root,entry)
- const sources=put(root,'section');put(sources,'h3','収録資料・音源')
- for(const r of entry.rows){const item=put(sources,'article');put(item,'small',[r[0],r[4],r[5]].filter(Boolean).join(' · '));a(item,r[1]+' ↗',r[2]);if(D.refs[r[6]]){a(item,'参考盤',D.refs[r[6]][0]);put(item,'small',D.refs[r[6]][1])}const mark=btn(item,'',()=>toggleSave(mark,r));saveLabel(mark,r)}
- const related=put(root,'section');related.className='recordRelated';put(related,'h3','関連資料を探す')
- const query=encodeURIComponent(entry.title.replace(/[『』]/g,''))
- a(related,'Discogsで探す','https://www.discogs.com/search/?q='+query)
- a(related,'評・ブログを探す','https://www.google.com/search?q='+encodeURIComponent(entry.title+' 感想 OR review OR ブログ'))
- a(related,'Internet Archiveで探す','https://archive.org/search?query='+query)
- a(related,'MusicBrainzで探す','https://musicbrainz.org/search?query='+query+'&type=release_group')
- for(const r of entry.rows){if(r[0]==='Internet Archive'&&r[6]){a(related,'同題のYouTube投稿','https://youtu.be/'+r[6]);put(related,'small','同題の投稿。版・音源の一致は未確認。')}}
+ renderSourceMatrix(root,entry)
+ renderRecordSearch(root,entry)
  const iaRows=entry.rows.map(r=>archiveByUrl.get(r[2])).filter(Boolean)
  if(iaRows.some(x=>x.collections||x.recorded_date||x.venue||x.license_url)){
   const section=put(root,'section');put(section,'h3','Internet Archive の登録情報')
@@ -136,10 +131,7 @@ function openRecord(key,write=true){
  }
  const documents=[...D.documents,...D.reading].filter(x=>entry.work&&x.entity_id===entry.work)
  if(documents.length){const section=put(root,'section');put(section,'h3','文献・読み物');for(const x of documents)showReading(section,x,false)}
- const external=put(root,'section');put(external,'h3','外部データベース')
- for(const id of entry.groups)a(external,'MusicBrainz ↗','https://musicbrainz.org/release-group/'+id)
- const q=encodeURIComponent(entry.title.replace(/[『』]/g,''))
- a(external,'Last.fmで検索','https://www.last.fm/search?q='+q)
+ renderResearchMemo(root,entry.key,entry.title,entry.rows.map(r=>r[2]))
  globalThis.scrollTo?.(0,0)
  return true
 }

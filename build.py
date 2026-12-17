@@ -118,6 +118,7 @@ if __name__=='__main__':
     html=html.replace('/*ARCHIVE_MODULE*/',Path(__file__).with_name('archive.js').read_text(encoding='utf8'))
     html=html.replace('/*CONCERT_MODULE*/',Path(__file__).with_name('concert.js').read_text(encoding='utf8'))
     html=html.replace('/*TRACK_MODULE*/',Path(__file__).with_name('track.js').read_text(encoding='utf8'))
+    html=html.replace('/*RESEARCH_MODULE*/',Path(__file__).with_name('research.js').read_text(encoding='utf8'))
     html=html.replace('/*RECORD_MODULE*/',Path(__file__).with_name('record.js').read_text(encoding='utf8'))
     data=json.dumps(catalog(),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     Path(sys.argv[1] if len(sys.argv)>1 else 'index.html').write_text(html.replace('/*DATA*/',data),encoding='utf8')

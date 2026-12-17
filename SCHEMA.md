@@ -67,3 +67,7 @@ build.py は投稿を [動画ID, 投稿者, 棚, 原題] の順でまとめ、�
 ## 公演索引
 
 `concerts.csv`: 公演ID、名義、日付、題名、会場、出典、記載状態。`concert_tracks.csv`: 公演と楽曲、曲順（不明は空欄）、出典。`concert_sources.csv`: 全編・単曲・抜粋・放送を区別した資料URLと照合元、候補／確認済み。`concert_references.csv`: 名義の公演史資料。全編の完全性・録音の同一性・公開許諾はタイトルだけで確定しない。部分索引を完全セットリストと表示しない。P-MODELの初回5公演は資料記載として登録。
+
+## 作品横断表示
+
+既存 external_links / releases / documents / web_items / references を作品ページで統合。確認済み直接リンクと検索リンクを別節で表示。レーベルは現段階では releases.label の名称別索引で、法人同一性は未確認。調査メモは端末内保存、JSON出力。After Dinner / Paradise of Replica を初例として追加。
