@@ -268,6 +268,13 @@ function openReleasePage(id,write=true){
 
 function mbEvidence(subjects){
  const keys=new Set(subjects)
+ for(const id of subjects){
+  const e=entities.get(id)
+  if(e?.entity_type==='candidate'){
+   const sample=(D.credits||[]).find(c=>c[0]===e.display_name&&c[1]===e.channel)?.[2]?.[0]
+   if(sample)keys.add('video:'+sample)
+  }
+ }
  return (D.mb_graph||[]).filter(x=>keys.has(x.subject_id))
 }
 function renderEnrichedRelations(root,subjects){
@@ -282,6 +289,7 @@ function renderEnrichedRelations(root,subjects){
   for(const x of rows.slice(0,limit)){
    const line=put(list,'article'),id=local.get(x.target_id)
    if(id&&x.kind!=='identity_candidate')btn(line,label(id),()=>openNode(id))
+   else if(x.kind!=='identity_candidate')recordAnchor(line,x.title,{key:'mbartist:'+x.target_id})
    else a(line,x.title+' ↗','https://musicbrainz.org/artist/'+x.target_id)
    put(line,'small',({artist_relation:'関係記載',co_credit:'同一作品の名義クレジット',identity_candidate:'名称一致候補'}[x.kind])+' · '+[x.detail,x.date_from,x.date_to].filter(Boolean).join(' · '))
    a(line,'出典',x.source_url)
@@ -311,4 +319,27 @@ function renderRecordRelations(root,entry,ids){
   show(30)
  }
  renderEnrichedRelations(section,[...keys])
+}
+
+function openExternalArtist(mbid,write=true){
+ const own=(D.mb_graph||[]).find(x=>x.target_id===mbid&&['artist_relation','co_credit'].includes(x.kind))
+ if(!own)return false
+ const key='mbartist:'+mbid
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive=key
+ for(const name of ['explore','atlas','library'])$(name).hidden=true
+ $('recordPage').hidden=false
+ const hash=recordHash({key})
+ if(write&&globalThis.location&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
+ const root=$('recordDetail');root.replaceChildren()
+ const hero=put(root,'div');hero.className='trackHero'
+ put(hero,'small','MusicBrainz上の名義 · ローカル台帳との同一性未照合')
+ put(hero,'h2',own.title);a(hero,'MusicBrainz ↗','https://musicbrainz.org/artist/'+mbid)
+ const works=mbEvidence([key]).filter(x=>x.kind==='release_group')
+ const section=put(root,'section');put(section,'h3','外部作品目録（'+works.length+'件）')
+ if(!works.length)put(section,'small','自動巡回による作品取得はまだありません。')
+ for(const x of works){const line=put(section,'article'),target=records.byKey.get('mb:'+x.target_id);if(target)recordAnchor(line,x.title,target);else a(line,x.title,x.source_url);put(line,'small',[x.detail,x.date_from].filter(Boolean).join(' · '))}
+ renderEnrichedRelations(root,[key])
+ globalThis.scrollTo?.(0,0);return true
 }

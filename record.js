@@ -84,6 +84,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('mbartist:'))return openExternalArtist(key.slice(9),write)
  if(key.startsWith('release:'))return openReleasePage(key.slice(8),write)
  if(key.startsWith('channel:'))return openChannelPage(key.slice(8),write)
  if(key.startsWith('collection:'))return openResearchIndex('collection',key.slice(11),write)

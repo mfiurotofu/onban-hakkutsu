@@ -120,14 +120,14 @@ def catalog():
         subject = r['subject_id']
         if k in graph_keys or not valid_id(r['target_id']) or not r['title'] or r['kind'] not in ('release_group','artist_relation','co_credit','identity_candidate'):
             raise ValueError(('MB graph',r))
-        if subject not in ids and not (subject.startswith('video:') and subject[6:] in videos and r['kind']=='identity_candidate'):
+        if subject not in ids and not (subject.startswith('video:') and subject[6:] in videos and r['kind']=='identity_candidate') and not (subject.startswith('mbartist:') and valid_id(subject[9:]) and r['kind']!='identity_candidate'):
             raise ValueError(('MB graph subject',r))
         u=urlsplit(r['source_url'])
         if u.scheme!='https' or u.hostname!='musicbrainz.org' or u.username or u.password:
             raise ValueError(('MB graph source',r))
         date.fromisoformat(r['checked_at'])
         graph_keys.add(k)
-        if r['kind']=='release_group' and (subject,r['target_id']) not in album_keys:
+        if r['kind']=='release_group' and subject in ids and (subject,r['target_id']) not in album_keys:
             d['albums'].append(dict(entity_id=subject,title=r['title'],release_group=r['target_id']))
             album_keys.add((subject,r['target_id']))
     d['channels'] = list(sources().values())

@@ -88,7 +88,7 @@ def merge(old,new):
     for r in new:out.setdefault(key(r),r)
     return list(out.values())
 
-def plan(data,raw):
+def plan(data,raw,observed=()):
     jobs=[]
     for e in data['entities']:
         if e['entity_type'] not in ('person','group'):continue
@@ -98,16 +98,26 @@ def plan(data,raw):
     # Source-derived names remain separate from real identities. A stable sample video ID is the subject.
     for name,ch,ids in raw:
         if ids:jobs.append(('video:'+ids[0],'name',name))
+    # Expand only one hop from registered subjects, not arbitrary name matches.
+    known={e.get('mbid') for e in data['entities'] if valid_id(e.get('mbid'))}
+    local={e['entity_id'] for e in data['entities']}
+    neighbors=sorted({r['target_id'] for r in observed if r['subject_id'] in local and
+                      r['kind'] in ('artist_relation','co_credit') and valid_id(r['target_id'])}-known)
+    for mb in neighbors:
+        jobs.extend([('mbartist:'+mb,'releases',mb),('mbartist:'+mb,'relations',mb)])
     return jobs
 
 def run(jobs,state,fetch,day,budget=12):
     if not jobs:return [],state,[]
     # Prioritize the registered artist graph, reserving a portion for unregistered source credits.
-    pools=[[j for j in jobs if not j[0].startswith('video:')],[j for j in jobs if j[0].startswith('video:')]]
+    pools=[[j for j in jobs if not j[0].startswith(('video:','mbartist:'))],
+           [j for j in jobs if j[0].startswith('video:')],
+           [j for j in jobs if j[0].startswith('mbartist:')]]
     rows=[];report=[]
     for i in range(budget):
-        pool_id=1 if i%4==3 and pools[1] else 0
-        pool=pools[pool_id] or pools[1-pool_id]
+        preferred=1 if i%6==3 else 2 if i%6==5 else 0
+        pool_id=preferred if pools[preferred] else next((j for j,p in enumerate(pools) if p),0)
+        pool=pools[pool_id]
         if not pool:break
         cursor='cursor_'+str(pool_id)
         pos=int(state.get(cursor,0))%len(pool)
@@ -152,9 +162,10 @@ def main():
     f=Fetcher(cache_dir=ROOT/'.ext-cache'/'relations'/today.strftime('%G-%V'))
     def fetch(endpoint,params):
         return f.fetch('musicbrainz','https://musicbrainz.org/ws/2/'+endpoint+'?'+urlencode(dict(params,fmt='json')))
-    rows,state,report=run(plan(d,raw),state,fetch,day,max(1,min(args.budget,24)))
     target=ROOT/'data/v1/mb_graph.csv'
-    old=read(target);combined=merge(old,rows)
+    old=read(target)
+    rows,state,report=run(plan(d,raw,old),state,fetch,day,max(1,min(args.budget,24)))
+    combined=merge(old,rows)
     reports=ROOT/'reports';reports.mkdir(exist_ok=True)
     (reports/'mb-enrichment.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     # Identity search candidates can also be reviewed using the existing desk.
