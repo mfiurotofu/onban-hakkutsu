@@ -88,6 +88,8 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('discogs:'))return openDiscogsRelease(key.slice(8),write)
+ if(key.startsWith('discogsartist:'))return openDiscogsArtist(key.slice(14),write)
  if(key.startsWith('mbartist:'))return openExternalArtist(key.slice(9),write)
  if(key.startsWith('release:'))return openReleasePage(key.slice(8),write)
  if(key.startsWith('channel:'))return openChannelPage(key.slice(8),write)
@@ -121,7 +123,8 @@ function openRecord(key,write=true){
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
  renderRecordRelations(root,entry,ids)
  renderWorkMatchEvidence(root,entry)
- renderSourceCredits(root,[entry.work,...ids])
+ renderSourceCredits(root,[entry.work])
+ for(const id of ids){const e=D.entities.find(x=>x.entity_id===id);if(!e?.discogs_id)continue;for(const r of (D.discogs_catalog||[]).filter(x=>x.artist_id===e.discogs_id&&discogsTitle(x.title)===discogsTitle(entry.title)))recordAnchor(root,'Discogs盤候補：'+r.title,{key:'discogs:'+r.release_id})}
  if(entry.work){
   const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
   if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}

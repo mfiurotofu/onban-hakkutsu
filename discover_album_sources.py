@@ -49,7 +49,7 @@ def main():
         if not remaining:break
         url=link['url'];entity=ids[link['entity_id']]
         try:
-            urls=candidates(f.fetch_text('bandcamp',url),url)
+            urls=candidates(f.fetch_text('bandcamp',url.rstrip('/')+'/music' if urlsplit(url).path in ('','/') else url),url)
             todo=sorted((x for x in urls if x not in known),key=lambda x:(state.get(x,''),x))
             for album in todo[:remaining]:
                 remaining-=1

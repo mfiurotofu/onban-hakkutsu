@@ -153,18 +153,18 @@ def main():
             report.append({'entity_id':ident,'status':status})
         except (RateStopped,OSError,ValueError,KeyError,TypeError) as exc:
             report.append({'entity_id':ident,'status':'source_unavailable','error':str(exc)[:200]})
+            state[ident]=now
             break
     result={'pending_before':len(pending),'adopted':sum(r['status']=='cross_identifier' for r in report),'results':report}
     reports=ROOT/'reports';reports.mkdir(exist_ok=True)
     (reports/'identity-reconciliation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(result,ensure_ascii=False))
-    if args.apply and any(r['status']!='source_unavailable' for r in report):
+    if args.apply and report:
         if result['adopted']:
             write(path,entities,list(entities[0]))
             write(evidence_path,evidence,FIELDS)
         tmp=state_path.with_suffix('.tmp')
         tmp.write_text(json.dumps(state,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8')
         tmp.replace(state_path)
-    if report and all(r['status']=='source_unavailable' for r in report):
-        raise SystemExit('Source unavailable; prior data preserved')
+
 if __name__=='__main__':main()

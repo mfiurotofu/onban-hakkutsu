@@ -48,7 +48,7 @@ def bandcamp_release(html_text, url):
     """Parse one release page into queue rows (album + its tracks)."""
     album, artist, published, tracks = '', '', '', []
     for block in re.findall(
-            r'<script type="application/ld\+json">(.*?)</script>',
+            r'<script\b[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',
             html_text, re.S):
         try:
             data = json.loads(block)
@@ -85,7 +85,7 @@ def bandcamp_release(html_text, url):
                     duration=str(int(dur)) if dur else '',
                     track_id=str(t.get('track_id') or t.get('id') or ''),
                     position=pos,
-                    track_url=(url.rstrip('/') + link) if link else ''))
+                    track_url=urljoin(url, link) if link else ''))
     return album, artist, published, tracks
 
 

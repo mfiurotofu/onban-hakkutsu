@@ -105,6 +105,7 @@ function renderEditionComparison(root,entry){
 }
 
 function renderArtistWorks(root,id){
+ const artist=D.entities.find(e=>e.entity_id===id);if(artist?.discogs_id)renderDiscogsCatalog(root,artist.discogs_id,id)
  const works=[...new Set(D.entity_links.filter(x=>x.subject_id===id&&x.predicate==='has_work').map(x=>x.object_id))]
  const own=records.byKey.get('work:'+id)
  if(own)recordAnchor(root,'作品詳細ページ',own)
@@ -375,3 +376,50 @@ function renderWorkMatchEvidence(root,entry){
 }
 
 function renderSourceCredits(root,ids){const rows=(D.source_credits||[]).filter(x=>ids.includes(x.entity_id));if(!rows.length)return;const s=put(root,'section');put(s,'h3','出典別クレジット');for(const x of rows){const line=put(s,'article');put(line,'span',x.release_title+' · '+x.credited_name+' · '+x.role);const local=D.entities.filter(e=>x.source==='Discogs'&&x.external_id&&e.discogs_id===x.external_id);if(local.length===1)btn(line,caption(local[0].entity_id),()=>openNode(local[0].entity_id));else if(x.source==='Discogs'&&/^\d+$/.test(x.external_id))a(line,'名義','https://www.discogs.com/artist/'+x.external_id);a(line,'出典',x.source_url)}}
+
+function discogsTitle(s){return (s||'').normalize('NFKC').toLowerCase().trim()}
+function discogsCandidates(r,id){
+ return [...records.byKey.values()].filter(e=>discogsTitle(e.title)===discogsTitle(r.title)&&e.rows.some(x=>x[7].includes(id))).filter((e,i,a)=>a.indexOf(e)===i)
+}
+function renderDiscogsCatalog(root,aid,id){
+ const rows=(D.discogs_catalog||[]).filter(r=>r.artist_id===aid)
+ if(!rows.length)return
+ const section=put(root,'section');put(section,'h3','作品・参加盤から資料を探す')
+ function show(n){section.replaceChildren();put(section,'h3','作品・参加盤から資料を探す')
+ for(const r of rows.slice(0,n)){const line=put(section,'article');recordAnchor(line,r.title,{key:'discogs:'+r.release_id});put(line,'small',[r.year,r.role].filter(Boolean).join(' · '));if(id)for(const e of discogsCandidates(r,id))recordAnchor(line,'収録資料候補：'+e.title,e)}
+ if(rows.length>n)btn(section,'続きを表示',()=>show(n+30))}
+ show(30)
+}
+function openDiscogsRelease(rid,write=true){
+ const rows=(D.discogs_catalog||[]).filter(r=>r.release_id===rid)
+ if(!rows.length)return false
+ const key='discogs:'+rid
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive=key;for(const name of ['explore','atlas','library'])$(name).hidden=true
+ $('recordPage').hidden=false
+ if(write&&globalThis.location&&globalThis.history&&location.hash!==recordHash({key}))history.pushState(null,'',recordHash({key}))
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
+ const root=$('recordDetail');root.replaceChildren();put(root,'small','Discogs個別盤・資料横断探索');put(root,'h2',rows[0].title);a(root,'盤の出典','https://www.discogs.com/release/'+rid)
+ const ids=new Set(rows.map(r=>r.artist_id))
+ const cs=(D.discogs_credits||[]).filter(c=>c.release_id===rid)
+ for(const c of cs){ids.add(c.artist_id);const line=put(root,'article');put(line,'span',c.name+' · '+c.role+' '+c.tracks);const local=D.entities.filter(e=>e.discogs_id===c.artist_id);if(local.length===1)btn(line,'名義ページ',()=>openNode(local[0].entity_id));else recordAnchor(line,'関連名義の探索',{key:'discogsartist:'+c.artist_id});a(line,'出典','https://www.discogs.com/artist/'+c.artist_id)}
+ const section=put(root,'section');put(section,'h3','音源・文献への導線')
+ for(const aid of ids){for(const e of D.entities.filter(e=>e.discogs_id===aid)){for(const entry of discogsCandidates(rows[0],e.entity_id))recordAnchor(section,'題名・名義一致の資料候補：'+entry.title,entry);for(const doc of [...D.documents,...D.reading].filter(d=>d.entity_id===e.entity_id))showReading(section,doc,false)}}
+ const main=cs.filter(c=>c.role==='Main artist').map(c=>c.name).join(' ')||''
+ const q=encodeURIComponent(main+' '+rows[0].title)
+ for(const [name,url] of [['YouTube','https://www.youtube.com/results?search_query='],['Internet Archive','https://archive.org/search?query='],['Bandcamp','https://bandcamp.com/search?q=']])a(section,name+'で検索（未照合）',url+q)
+ globalThis.scrollTo?.(0,0);return true
+}
+function openDiscogsArtist(aid,write=true){
+ const rows=(D.discogs_credits||[]).filter(c=>c.artist_id===aid)
+ if(!rows.length)return false
+ const key='discogsartist:'+aid
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive=key;for(const name of ['explore','atlas','library'])$(name).hidden=true
+ $('recordPage').hidden=false
+ if(write&&globalThis.location&&globalThis.history&&location.hash!==recordHash({key}))history.pushState(null,'',recordHash({key}))
+ const back=$('recordBack');back.replaceChildren();btn(back,'← 資料一覧へ',()=>closeRecord(true));renderShare(back)
+ const root=$('recordDetail');root.replaceChildren();put(root,'h2',rows[0].name);a(root,'名義の出典','https://www.discogs.com/artist/'+aid)
+ for(const rid of new Set(rows.map(r=>r.release_id))){const r=(D.discogs_catalog||[]).find(x=>x.release_id===rid);if(r)recordAnchor(root,r.title,{key:'discogs:'+rid})}
+ renderDiscogsCatalog(root,aid,'');globalThis.scrollTo?.(0,0);return true
+}
