@@ -168,6 +168,11 @@ def catalog():
         if (r['work_id'],r['release_mbid']) not in witness or not valid_id(r['artist_mbid']) or not r['credited_name'] or not r['role'] or r['source_url']!='https://musicbrainz.org/release/'+r['release_mbid']+'/relationships':
             raise ValueError(('work credit',r))
         date.fromisoformat(r['checked_at'])
+    d['source_credits'] = table('v1/source_credits')
+    for r in d['source_credits']:
+        if r['entity_id'] not in ids or r['source'] not in ('Discogs','Official') or not r['credited_name'] or not r['role'] or urlsplit(r['source_url']).scheme!='https':
+            raise ValueError(('source credit',r))
+        date.fromisoformat(r['checked_at'])
     d['channels'] = list(sources().values())
     d['discovered_sources'] = table('discovered_sources') if (ROOT.parent/'discovered_sources.csv').exists() else []
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]

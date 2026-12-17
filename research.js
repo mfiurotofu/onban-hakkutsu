@@ -373,3 +373,5 @@ function renderWorkMatchEvidence(root,entry){
   }
  }
 }
+
+function renderSourceCredits(root,ids){const rows=(D.source_credits||[]).filter(x=>ids.includes(x.entity_id));if(!rows.length)return;const s=put(root,'section');put(s,'h3','出典別クレジット');for(const x of rows){const line=put(s,'article');put(line,'span',x.release_title+' · '+x.credited_name+' · '+x.role);const local=D.entities.filter(e=>x.source==='Discogs'&&x.external_id&&e.discogs_id===x.external_id);if(local.length===1)btn(line,caption(local[0].entity_id),()=>openNode(local[0].entity_id));else if(x.source==='Discogs'&&/^\d+$/.test(x.external_id))a(line,'名義','https://www.discogs.com/artist/'+x.external_id);a(line,'出典',x.source_url)}}
