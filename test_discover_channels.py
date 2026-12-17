@@ -1,5 +1,6 @@
 import unittest
-from discover_channels import discover, examine, enroll, SECTION
+from discover_channels import discover, examine, enroll, SECTION, hourly_queries
+from datetime import datetime, timezone
 from urllib.parse import urlsplit, parse_qs
 import json
 
@@ -8,6 +9,14 @@ OTHER='UC'+'B'*22
 IDS=['%011d'%i for i in range(1,11)]
 
 class DiscoveryTests(unittest.TestCase):
+    def test_hourly_query_budget_and_coverage(self):
+        queries=[str(i) for i in range(24)]
+        batches=[hourly_queries(queries,datetime(2026,12,17,h,tzinfo=timezone.utc)) for h in range(24)]
+        self.assertEqual(sum(map(len,batches)),72)
+        self.assertEqual(set().union(*map(set,batches)),set(queries))
+        self.assertNotEqual(batches[0],batches[1])
+        self.assertEqual(hourly_queries(['a','a',''],datetime(2026,12,17,tzinfo=timezone.utc)),['a'])
+        self.assertEqual(hourly_queries([],datetime(2026,12,17,tzinfo=timezone.utc)),[])
     def test_multiple_queries(self):
         def fetch(url):
             q=parse_qs(urlsplit(url).query)['q'][0]

@@ -2,7 +2,7 @@ name: Discover music channels
 on:
   workflow_dispatch:
   schedule:
-    - cron: '43 21 * * 2'
+    - cron: '43 * * * *'
 permissions:
   contents: write
 concurrency:
@@ -20,7 +20,12 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python3 discover_channels.py --apply
       - name: Check catalogue before publishing
-        run: python3 check.py
+        run: |
+          if git diff --quiet -- data/sources.csv data/discovered_sources.csv data/updates.csv; then
+            echo 'No new sources; full catalogue unchanged.'
+            exit 0
+          fi
+          python3 check.py
       - name: Publish bounded source additions
         run: |
           git add data/sources.csv data/discovered_sources.csv data/updates.csv

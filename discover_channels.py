@@ -9,10 +9,11 @@ import json
 import os
 import re
 from collections import defaultdict
-from datetime import date
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from sync import request, youtube, apply, FIELDS
+from urllib.request import urlopen
+from sync import apply, FIELDS
 from search import sources, index
 
 ROOT = Path(__file__).resolve().parent
@@ -23,6 +24,27 @@ PROVENANCE_FIELDS = ['channel_id','channel','discovered_at','queries','sample_co
 CID = re.compile(r'UC[A-Za-z0-9_-]{22}')
 VID = re.compile(r'[A-Za-z0-9_-]{11}')
 SECTION = '自動発見・未精査'
+SEARCHES_PER_RUN = 3
+CANDIDATES_PER_RUN = 12
+
+def request(url):
+    # No automatic retries: each search request consumes daily quota,
+    # including invalid requests. Never retry quota errors blindly.
+    with urlopen(url, timeout=20) as response:
+        data = response.read(4000001)
+    if len(data)>4000000:
+        raise ValueError('Unexpected response size')
+    return data
+
+def hourly_queries(queries, now):
+    queries = list(dict.fromkeys(q.strip() for q in queries if q.strip()))
+    if not queries:
+        return []
+    # Rotate across the entire editorial list; advance one position daily
+    # so that the same query does not always share the same neighbours.
+    n = len(queries)
+    offset = (now.hour * SEARCHES_PER_RUN + now.date().toordinal()) % n
+    return (queries + queries)[offset:offset+min(SEARCHES_PER_RUN,n)]
 
 def api(key, endpoint, fetch=request, **params):
     return json.loads(fetch('https://www.googleapis.com/youtube/v3/'+endpoint+'?'+urlencode(dict(params,key=key))))
@@ -103,15 +125,17 @@ def main():
     known=sources();videos=index()[0]
     with SEEDS.open(encoding='utf8',newline='') as f:
         queries=[r['query'] for r in csv.DictReader(f)]
-    # Fixed, visible query list; rotate groups by week. No API-result popularity sorting.
-    week=date.today().isocalendar()
-    offset=(week.year*53+week.week)*8 % len(queries)
-    queries=(queries+queries)[offset:offset+min(12,len(queries))]
+    now=datetime.now(timezone.utc)
+    queries=hourly_queries(queries,now)
+    if not queries:
+        print('No discovery queries configured.')
+        return
+    slot=now.strftime('%Y-%m-%dT%H')
     try:
         evidence=discover(key,queries,{r['channel_id'] for r in known.values()})
-        ordered=sorted(evidence,key=lambda cid:hashlib.sha256((str(week)+cid).encode()).hexdigest())
+        ordered=sorted(evidence,key=lambda cid:hashlib.sha256((slot+cid).encode()).hexdigest())
         candidates=[]
-        for cid in ordered[:24]:
+        for cid in ordered[:CANDIDATES_PER_RUN]:
             result=examine(key,cid,evidence[cid])
             if result:
                 candidates.append(result)
@@ -123,7 +147,7 @@ def main():
     (out/'channel-discovery.json').write_text(json.dumps({'queries':queries,'qualified':candidates,'selected':[x['channel_id'] for x in enrolled]},ensure_ascii=False,indent=2),encoding='utf8')
     if args.apply and enrolled:
         append_csv(ROOT/'data/sources.csv',SOURCE_FIELDS,enrolled)
-        append_csv(PROVENANCE,PROVENANCE_FIELDS,[dict(x,discovered_at=date.today().isoformat(),queries=json.dumps(x['queries'],ensure_ascii=False),status='unreviewed') for x in enrolled])
+        append_csv(PROVENANCE,PROVENANCE_FIELDS,[dict(x,discovered_at=now.date().isoformat(),queries=json.dumps(x['queries'],ensure_ascii=False),status='unreviewed') for x in enrolled])
         apply(posts)
     print('Qualified:',len(candidates),'Selected:',len(enrolled),'New sample posts:',len(posts))
 
