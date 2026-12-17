@@ -375,7 +375,7 @@ function renderWorkMatchEvidence(root,entry){
  }
 }
 
-function renderSourceCredits(root,ids){const rows=(D.source_credits||[]).filter(x=>ids.includes(x.entity_id));if(!rows.length)return;const s=put(root,'section');put(s,'h3','出典別クレジット');for(const x of rows){const line=put(s,'article');put(line,'span',x.release_title+' · '+x.credited_name+' · '+x.role);const local=D.entities.filter(e=>x.source==='Discogs'&&x.external_id&&e.discogs_id===x.external_id);if(local.length===1)btn(line,caption(local[0].entity_id),()=>openNode(local[0].entity_id));else if(x.source==='Discogs'&&/^\d+$/.test(x.external_id))a(line,'名義','https://www.discogs.com/artist/'+x.external_id);a(line,'出典',x.source_url)}}
+function renderSourceCredits(root,ids){for(const m of (D.discogs_work_matches||[]).filter(x=>ids.includes(x.work_id)))recordAnchor(root,'Discogs照合盤（作品一致・版未同定）',{key:'discogs:'+m.release_id});const rows=(D.source_credits||[]).filter(x=>ids.includes(x.entity_id));if(!rows.length)return;const s=put(root,'section');put(s,'h3','出典別クレジット');for(const x of rows){const line=put(s,'article');put(line,'span',x.release_title+' · '+x.credited_name+' · '+x.role);const local=D.entities.filter(e=>x.source==='Discogs'&&x.external_id&&e.discogs_id===x.external_id);if(local.length===1)btn(line,caption(local[0].entity_id),()=>openNode(local[0].entity_id));else if(x.source==='Discogs'&&/^\d+$/.test(x.external_id))a(line,'名義','https://www.discogs.com/artist/'+x.external_id);a(line,'出典',x.source_url)}}
 
 function discogsTitle(s){return (s||'').normalize('NFKC').toLowerCase().trim()}
 function discogsCandidates(r,id){
@@ -404,6 +404,7 @@ function openDiscogsRelease(rid,write=true){
  const cs=(D.discogs_credits||[]).filter(c=>c.release_id===rid)
  for(const c of cs){ids.add(c.artist_id);const line=put(root,'article');put(line,'span',c.name+' · '+c.role+' '+c.tracks);const local=D.entities.filter(e=>e.discogs_id===c.artist_id);if(local.length===1)btn(line,'名義ページ',()=>openNode(local[0].entity_id));else recordAnchor(line,'関連名義の探索',{key:'discogsartist:'+c.artist_id});a(line,'出典','https://www.discogs.com/artist/'+c.artist_id)}
  const section=put(root,'section');put(section,'h3','音源・文献への導線')
+ for(const m of (D.discogs_work_matches||[]).filter(x=>x.release_id===rid)){const e=records.byKey.get('work:'+m.work_id);if(e)recordAnchor(section,'作品照合済み：'+e.title,e);a(section,'照合原資料（'+m.track_count+'曲順一致）',m.source_url)}
  for(const aid of ids){for(const e of D.entities.filter(e=>e.discogs_id===aid)){for(const entry of discogsCandidates(rows[0],e.entity_id))recordAnchor(section,'題名・名義一致の資料候補：'+entry.title,entry);for(const doc of [...D.documents,...D.reading].filter(d=>d.entity_id===e.entity_id))showReading(section,doc,false)}}
  const main=cs.filter(c=>c.role==='Main artist').map(c=>c.name).join(' ')||''
  const q=encodeURIComponent(main+' '+rows[0].title)

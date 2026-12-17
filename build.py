@@ -168,6 +168,10 @@ def catalog():
         if (r['work_id'],r['release_mbid']) not in witness or not valid_id(r['artist_mbid']) or not r['credited_name'] or not r['role'] or r['source_url']!='https://musicbrainz.org/release/'+r['release_mbid']+'/relationships':
             raise ValueError(('work credit',r))
         date.fromisoformat(r['checked_at'])
+    d['discogs_work_matches'] = table('v1/discogs_work_matches')
+    for r in d['discogs_work_matches']:
+        if ids.get(r['work_id'],{}).get('entity_type')!='work' or not r['release_id'].isdigit() or not r['track_count'].isdigit() or int(r['track_count'])<3:
+            raise ValueError(('Discogs work match',r))
     d['discogs_catalog'] = table('v1/discogs_catalog')
     d['discogs_credits'] = table('v1/discogs_credits')
     for r in d['discogs_catalog']+d['discogs_credits']:

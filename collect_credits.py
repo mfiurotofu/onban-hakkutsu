@@ -58,7 +58,8 @@ def official_rows(entity,url,html,names,day):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--apply',action='store_true');p.add_argument('--limit',type=int,default=4);args=p.parse_args()
     base=ROOT/'data/v1';path=base/'source_credits.csv';old=read(path)
-    ids={e['entity_id']:e for e in registry()['entities']}
+    catalog=registry()
+    ids={e['entity_id']:e for e in catalog['entities']}
     statepath=ROOT/'data/credit_state.json';state=json.loads(statepath.read_text()) if statepath.exists() else {}
     day=date.today().isoformat();f=Fetcher(cache_dir=ROOT/'.ext-cache'/'credits'/day)
     jobs=[];report=[];new=[]
@@ -71,6 +72,15 @@ def main():
         try:
             if rid:rows=discogs_rows(r['entity_id'],rid,f.fetch('discogs','https://api.discogs.com/releases/'+rid,{'Authorization':'Discogs token='+os.environ['DISCOGS_TOKEN']}),day)
             else:rows=official_rows(r['entity_id'],r['url'],f.fetch_text('official',r['url']),ids[r['entity_id']]['labels'],day)
+            if not rid:
+                from official_evidence import explicit_fields
+                html=f.fetch_text('official',r['url'])
+                for link in catalog['entity_links']:
+                    if link['subject_id']!=r['entity_id'] or link['predicate']!='has_work':continue
+                    w=ids[link['object_id']]
+                    if w['status']!='confirmed':continue
+                    for role,value in explicit_fields(html,w['display_name']):
+                        rows.append(dict(zip(FIELDS,[w['entity_id'],'Official',r['url'],w['display_name'],value,role,'',day])))
             new.extend(rows);state[r['url']]=day;report.append({'url':r['url'],'rows':len(rows),'status':'collected' if rows else 'no_structured_credits'})
         except (RateStopped,OSError,ValueError,TypeError,KeyError) as exc:report.append({'url':r['url'],'status':'unavailable','error':str(exc)[:150]})
     merged={tuple(r[k] for k in FIELDS[:-1]):r for r in old}

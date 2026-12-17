@@ -43,11 +43,13 @@ jobs:
         env:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
         run: python3 collect_credits.py --apply
+      - name: Match Discogs track sequences against Bandcamp sources
+        run: python3 match_discogs_works.py
       - name: Validate all changes
         run: python3 check.py
       - name: Publish one validated update
         run: |
-          git add data/v1/entities.csv data/v1/identity_evidence.csv data/identity_reconcile_state.json data/v1/mb_graph.csv data/mb_enrichment_state.json data/v1/external_links.csv data/link_verify_state.json data/v1/work_matches.csv data/v1/work_release_credits.csv data/work_reconcile_state.json data/v1/web_items.csv data/v1/entity_links.csv data/album_discovery_state.json data/v1/source_credits.csv data/credit_state.json data/v1/discogs_catalog.csv data/v1/discogs_credits.csv data/discogs_state.json
+          git add data/v1/entities.csv data/v1/identity_evidence.csv data/identity_reconcile_state.json data/v1/mb_graph.csv data/mb_enrichment_state.json data/v1/external_links.csv data/link_verify_state.json data/v1/work_matches.csv data/v1/work_release_credits.csv data/work_reconcile_state.json data/v1/web_items.csv data/v1/entity_links.csv data/album_discovery_state.json data/v1/source_credits.csv data/credit_state.json data/v1/discogs_catalog.csv data/v1/discogs_credits.csv data/discogs_state.json data/v1/discogs_tracks.csv data/v1/discogs_work_matches.csv
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'onban-relations[bot]'
           git config user.email 'onban-relations[bot]@users.noreply.github.com'

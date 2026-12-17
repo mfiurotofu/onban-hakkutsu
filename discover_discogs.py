@@ -8,6 +8,9 @@ from ext_match import Fetcher,RateStopped
 ROOT=Path(__file__).resolve().parent
 FIELDS='artist_id release_id master_id title role year checked_at'.split()
 CREDITS='release_id artist_id name role tracks checked_at'.split()
+TRACKS='release_id position title checked_at'.split()
+def track_rows(rid,doc,day):
+    return [dict(zip(TRACKS,[rid,t['position'],t['title'],day])) for t in doc.get('tracklist',[]) if t.get('position') and t.get('title') and t.get('type_','track')=='track']
 def numeric(x):
     return str(x or '') if str(x or '').isdigit() and int(x)>0 else ''
 def listing(a,doc,day):
@@ -41,6 +44,7 @@ def main():
     token=os.environ.get('DISCOGS_TOKEN')
     if not token:print('Discogs token not configured');return
     base=ROOT/'data/v1';lp=base/'discogs_catalog.csv';cp=base/'discogs_credits.csv';sp=ROOT/'data/discogs_state.json'
+    tp=base/'discogs_tracks.csv';ot=read(tp);nt=[]
     old=read(lp);oc=read(cp);state=json.loads(sp.read_text()) if sp.exists() else {}
     now=datetime.now(timezone.utc).isoformat();day=now[:10]
     f=Fetcher(cache_dir=ROOT/'.ext-cache'/'discogs-catalog'/day)
@@ -63,7 +67,7 @@ def main():
     releases={r['release_id'] for r in catalog}
     for rid in sorted(releases,key=lambda r:(state.get('release:'+r,''),int(r)))[:8]:
         try:
-            rows=credits(rid,fetch('releases/'+rid),day);nc.extend(rows)
+            doc=fetch('releases/'+rid);rows=credits(rid,doc,day);nc.extend(rows);nt.extend(track_rows(rid,doc,day))
             state['release:'+rid]=now;report.append({'release':rid,'credits':len(rows)})
         except (RateStopped,OSError,ValueError,TypeError,KeyError) as exc:
             state['release:'+rid]=now;report.append({'release':rid,'error':str(exc)[:150]});break
@@ -71,5 +75,5 @@ def main():
     result={'catalog':len(catalog),'credits':len(cr),'results':report}
     (ROOT/'reports').mkdir(exist_ok=True);(ROOT/'reports/discogs-catalog.json').write_text(json.dumps(result,ensure_ascii=False),encoding='utf8');print(json.dumps(result,ensure_ascii=False))
     if args.apply:
-        write(lp,catalog,FIELDS);write(cp,cr,CREDITS);sp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        write(lp,catalog,FIELDS);write(cp,cr,CREDITS);write(tp,merge(ot,nt,TRACKS[:-1]),TRACKS);sp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 if __name__=='__main__':main()

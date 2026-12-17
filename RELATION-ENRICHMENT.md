@@ -21,3 +21,5 @@ API: https://musicbrainz.org/doc/MusicBrainz_API / https://musicbrainz.org/doc/M
 出典別クレジット収集: 登録済みDiscogs個別release URLからextraartistsを取得（DISCOGS_TOKENが必要）。登録済み公式サイトの限定ホストからMusicAlbum JSON-LDを読み、明示名義が一致する作品の役割を出典別に記録する。任意HTML本文の解析や未登録Discogs盤の発見は未実装。版のクレジットを全版共通とは扱わない。
 
 Discogs巡回: 毎時登録名義3件・関連名義1件の各1ページと個別盤8件を上限に取得。masterは代表releaseのみ。外部IDを保持し、題名・名義一致の内部資料候補と検索導線を表示。自動統合しない。Discogsの利用条件に従うこと。
+
+公式HTMLは既知作品の一意な題名ブロック直後にある明示役割欄のみ抽出。氏名文字列は同定しない。DiscogsとBandcampの照合は主名義ID・題名・3曲以上の全曲順一致を必要とし、版の同一性は主張しない。
