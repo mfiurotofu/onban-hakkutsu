@@ -63,3 +63,7 @@ build.py は投稿を [動画ID, 投稿者, 棚, 原題] の順でまとめ、�
 ## 楽曲・録音への導線
 
 `tracks.csv`: 固定track_id、曲名、演奏名義artist_id、確認状態。`track_sources.csv`: track_id、資料の正規URL、開始秒、曲順、関係kind（segment / standalone / live / broadcast / alternate / cover）、出典URL、注記。盤全体と単曲を混同しない。初回は既存のメトロファルス曲順対照から暫定12曲を移す。タイトル＋名義＋公演表記の照合は候補表示だけで、収録音源の確定や権利の判断はしない。ページのURLは #record=track%3A... 。
+
+## 公演索引
+
+`concerts.csv`: 公演ID、名義、日付、題名、会場、出典、記載状態。`concert_tracks.csv`: 公演と楽曲、曲順（不明は空欄）、出典。`concert_sources.csv`: 全編・単曲・抜粋・放送を区別した資料URLと照合元、候補／確認済み。`concert_references.csv`: 名義の公演史資料。全編の完全性・録音の同一性・公開許諾はタイトルだけで確定しない。部分索引を完全セットリストと表示しない。P-MODELの初回5公演は資料記載として登録。

@@ -84,6 +84,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('concert:'))return openConcertPage(key.slice(8),write)
  if(key.startsWith('track:'))return openTrackPage(key.slice(6),write)
  const entry=records.byKey.get(key)
  if(!entry)return false

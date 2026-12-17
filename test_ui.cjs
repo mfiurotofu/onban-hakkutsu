@@ -184,5 +184,11 @@ assert.deepEqual(trackLiveCandidates({title:'Song'},[
  ['YouTube','Other - Song (Live 1986)','u2'],
  ['YouTube','Band - Song (full concert live at hall)','u3']
 ],['Band'],()=>null).map(x=>x[2]),['u1'])
+assert(concertCatalogue.has('gig-pm-19791124'))
+assert(openRecord('concert:gig-pm-19791124',false))
+assert($('recordDetail').children.some(x=>x.children?.[0]?.textContent==='演奏曲（部分索引）'))
+assert(openRecord('track:trk-pm-0001',false))
+assert($('recordDetail').children.some(x=>x.children?.[0]?.textContent==='公演記録・別演奏'))
+closeRecord(false)
 console.log('UI logic OK')
 `)

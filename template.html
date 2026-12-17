@@ -105,10 +105,12 @@ items.forEach(x=>{
 })
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]));options('iaCollection',D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))
 let current='',trail=[],hits=[],pos=0,mode='explore'
+/*CONCERT_MODULE*/
 /*TRACK_MODULE*/
 /*RECORD_MODULE*/
 const records=recordIndex(items,D,entities)
 const trackCatalogue=makeTrackCatalogue(D)
+const concertCatalogue=new Map((D.concerts||[]).map(x=>[x.concert_id,x]))
 let recordActive='',recordReturnY=0
 const tabs={explore:'音盤検索',dig:'発掘',atlas:'世界地図',library:'文献・舞台',saved:'しおり'}
 const buttons={},views={},savedKey='onban-v1-bookmarks'
@@ -348,6 +350,7 @@ function openNode(id,record=true){
    if(x.source_url)a(r,'盤情報の出典',x.source_url)
   }
  }
+ renderArtistConcerts(r,id)
  btn(r,'原題・説明で再検索',()=>{current='';trail=[];side('');filter(true)})
  if(['person','group'].includes(e.entity_type)){
   btn(r,'IAの登録情報を別名も含めて検索',()=>{

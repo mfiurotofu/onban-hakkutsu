@@ -64,6 +64,33 @@ def catalog():
                 raise ValueError(('track URL',row))
         if (row['start_seconds'] and not row['start_seconds'].isdigit()) or (row['kind']=='segment' and not row['start_seconds']) or (row['position'] and (not row['position'].isdigit() or int(row['position'])<1)):
             raise ValueError(('track position',row))
+    for name in ('concerts','concert_tracks','concert_sources','concert_references'):
+        d[name]=table('v1/'+name) if (ROOT/(name+'.csv')).exists() else []
+    concerts=unique(d['concerts'],'concert_id')
+    for gig in concerts.values():
+        date.fromisoformat(gig['date'])
+        if gig['artist_id'] not in ids or ids[gig['artist_id']]['entity_type'] not in ('person','group') or gig['status'] not in ('reported','confirmed') or not gig['title']:
+            raise ValueError(('concert',gig))
+    for name in ('concert_tracks','concert_sources'):
+        for row in d[name]:
+            if row['concert_id'] not in concerts or (row['track_id'] and row['track_id'] not in tracks):
+                raise ValueError((name,row))
+            if row['track_id'] and tracks[row['track_id']]['artist_id'] != concerts[row['concert_id']]['artist_id']:
+                raise ValueError(('concert artist mismatch',row))
+            if name=='concert_tracks' and (not row['track_id'] or (row['position'] and (not row['position'].isdigit() or int(row['position'])<1))):
+                raise ValueError(('concert track',row))
+            if name=='concert_sources' and (row['kind'] not in ('full','single','excerpt','broadcast') or row['status'] not in ('candidate','confirmed') or (row['kind']=='single' and not row['track_id'])):
+                raise ValueError(('concert source',row))
+    for row in d['concert_references']:
+        if row['artist_id'] not in ids:
+            raise ValueError(('concert reference',row))
+    for name in ('concerts','concert_tracks','concert_sources','concert_references'):
+        for row in d[name]:
+            for field in ('url','source_url','evidence_url'):
+                if field not in row: continue
+                u=urlsplit(row[field])
+                if u.scheme!='https' or not u.hostname or u.username or u.password:
+                    raise ValueError(('concert URL',row))
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}
@@ -89,6 +116,7 @@ if __name__=='__main__':
     html=html.replace('/*OUTBOUND_MODULE*/',Path(__file__).with_name('outbound.js').read_text(encoding='utf8'))
     html=html.replace('/*EXPLORATION_MODULE*/',Path(__file__).with_name('exploration.js').read_text(encoding='utf8'))
     html=html.replace('/*ARCHIVE_MODULE*/',Path(__file__).with_name('archive.js').read_text(encoding='utf8'))
+    html=html.replace('/*CONCERT_MODULE*/',Path(__file__).with_name('concert.js').read_text(encoding='utf8'))
     html=html.replace('/*TRACK_MODULE*/',Path(__file__).with_name('track.js').read_text(encoding='utf8'))
     html=html.replace('/*RECORD_MODULE*/',Path(__file__).with_name('record.js').read_text(encoding='utf8'))
     data=json.dumps(catalog(),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')

@@ -84,6 +84,7 @@ function openTrackPage(id,write=true){
    a(line,seconds===null?'資料元を開く ↗':'曲の開始位置 '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' ↗',x.source_url)
   }
  }
+ renderTrackConcerts(root,id)
  const section=put(root,'section');put(section,'h3','ライブ・公演の単曲候補')
  const found=trackLiveCandidates(t,items,entities.get(t.artist_id)?.labels||[],u=>archiveByUrl.get(u),new Set(rows.map(r=>r.record_url)))
  put(section,'small','原題の曲名・名義・公演表記を照合した候補。単曲収録・同一曲・録音内容は未確認。')
