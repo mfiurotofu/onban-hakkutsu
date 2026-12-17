@@ -37,6 +37,15 @@ def catalog():
         if not valid_host or u.scheme != 'https' or u.username or u.password or u.query or u.fragment or not row['title'] or (row['entity_id'] and row['entity_id'] not in ids):
             raise ValueError(('web_items', row))
         date.fromisoformat(row['checked_at'])
+    d['artwork'] = table('v1/artwork') if (ROOT / 'artwork.csv').exists() else []
+    for art in d['artwork']:
+        if not art['record_key'].startswith(('work:','mb:','source:')):
+            raise ValueError(('artwork key',art))
+        for key in ('image_url','source_url'):
+            u=urlsplit(art[key])
+            if u.scheme != 'https' or not u.hostname or u.username or u.password:
+                raise ValueError(('artwork URL',art))
+        date.fromisoformat(art['checked_at'])
     rows = [[k,v['channel'],v['section'],titles[k]['original_title']]
             for k,v in videos.items()]
     refs = {r['投稿'].split('v=')[-1]:[r['参考資料'],list(r.values())[-1]] for r in table('references')}

@@ -20,6 +20,8 @@ function recordIndex(rows,data,entities){
   }
   const entry=byKey.get(key);entry.rows.push(row);byRow.set(row,entry)
  }
+ // Existing source permalinks still resolve after a confirmed work is registered.
+ for(const [row,entry] of byRow){byKey.set('source:'+row[2],entry);if(row[0]==='MusicBrainz')byKey.set('mb:'+row[2].split('/').pop(),entry)}
  return {byKey,byRow}
 }
 function recordHash(entry){return '#record='+encodeURIComponent(entry.key)}
@@ -33,28 +35,38 @@ function recordAnchor(parent,title,entry){
 }
 function artworkOptions(entry,row){
  const out=[]
+ const verified=(D.artwork||[]).filter(x=>x.record_key===entry.key||x.record_key==='source:'+row?.[2])
+ for(const x of verified)out.push({url:x.image_url,label:'確認済みアートワーク',source:x.source_url,kind:'cover'})
  if(entry.groups.length===1&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(entry.groups[0])){
   const id=entry.groups[0]
-  out.push({url:'https://coverartarchive.org/release-group/'+id+'/front-250',label:'作品グループの代表ジャケット',source:'https://musicbrainz.org/release-group/'+id+'/cover-art'})
+  out.push({url:'https://coverartarchive.org/release-group/'+id+'/front-250',label:'作品グループの代表ジャケット',kind:'cover',source:'https://musicbrainz.org/release-group/'+id+'/cover-art'})
  }
  if(row?.[0]==='YouTube'&&/^[A-Za-z0-9_-]{11}$/.test(row[6])){
-  out.push({url:'https://i.ytimg.com/vi/'+row[6]+'/hqdefault.jpg',label:'YouTube投稿サムネイル（ジャケット未確認）',source:row[2]})
+  out.push({url:'https://i.ytimg.com/vi/'+row[6]+'/hqdefault.jpg',label:'YouTube投稿サムネイル（ジャケット未確認）',kind:'thumbnail',source:row[2]})
  }
+ if(row?.[0]==='Internet Archive'){const item=archiveByUrl.get(row[2]);if(item&&/^[A-Za-z0-9_.-]+$/.test(item.identifier))out.push({url:'https://archive.org/services/img/'+item.identifier,label:'Internet Archive資料画像（ジャケット未確認）',kind:'thumbnail',source:row[2]})}
  return out
 }
-function renderRecordArt(parent,entry,row,full){
+function renderRecordArt(parent,entry,row,credit=null){
  const options=artworkOptions(entry,row)
- if(!options.length)return
+ const showCredit=option=>{
+  if(!credit)return
+  credit.replaceChildren()
+  if(option)a(credit,option.label+' · 出典',option.source)
+  else put(credit,'small','画像未取得（索引用の抽象図形）')
+ }
+ if(!options.length){showCredit(null);return}
  const image=put(parent,'img');image.alt='';image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer'
  let i=0
  function attempt(){
   const option=options[i]
-  if(!option){image.hidden=true;parent.title='画像なし：索引用の抽象図形';if(full)$('recordArtCredit').textContent='画像未取得';return}
-  image.hidden=true
-  image.onload=()=>{image.hidden=false;parent.title=option.label;if(full){const credit=$('recordArtCredit');credit.replaceChildren();a(credit,option.label+' · 出典',option.source)}}
+  if(!option){image.hidden=true;parent.title='画像なし：索引用の抽象図形';showCredit(null);return}
+  image.style.opacity='0'
+  image.onload=()=>{image.style.opacity='1';image.className=option.kind==='thumbnail'?'sourceThumb':'coverArt';parent.title=option.label;showCredit(option)}
   image.onerror=()=>{i++;attempt()}
   image.src=option.url
  }
+ if(credit)put(credit,'small','画像取得中')
  attempt()
 }
 function openRecord(key,write=true){
@@ -74,12 +86,7 @@ function openRecord(key,write=true){
  const h=put(info,'h2',entry.title);h.dir='auto'
  if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
  const credit=put(info,'div');credit.id='recordArtCredit'
- // Use the element directly because the mock DOM has no ID registration.
- renderRecordArt(art,entry,row,false)
- // For the detail image the explicit label remains visible, including fallback.
- const options=artworkOptions(entry,row)
- if(options.length){put(credit,'small',options.map(x=>x.label).join(' ／ '));for(const option of options)a(credit,'画像出典',option.source)}
- else put(credit,'small','画像未取得')
+ renderRecordArt(art,entry,row,credit)
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
  if(ids.length){const section=put(root,'section');put(section,'h3','関連名義・作品');for(const id of ids)btn(section,caption(id),()=>openNode(id))}
  if(entry.work){

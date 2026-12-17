@@ -586,7 +586,7 @@ function more(){
   let [src,t,u,desc,c,b,id]=row
   const outer=put($('list'),'article');outer.className='record'
   const entry=records.byRow.get(row)
-  const disc=recordAnchor(outer,'',entry);disc.className='disc motif'+printIds.get(row);disc.setAttribute('aria-label',entry.title+' の詳細');renderRecordArt(disc,entry,row,false)
+  const disc=recordAnchor(outer,'',entry);disc.className='disc motif'+printIds.get(row);disc.setAttribute('aria-label',entry.title+' の詳細');renderRecordArt(disc,entry,row)
   let el=put(outer,'div')
   const title=recordAnchor(el,t,entry);title.className='title';title.dir='auto'
   renderMetadata(el,src,archiveByUrl.get(u),c?desc:desc.split('　')[0])
