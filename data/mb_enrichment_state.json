@@ -1,6 +1,7 @@
 {
-  "cursor_0": 1,
+  "cursor_0": 3,
   "offsets": {
-    "ent-0001:releases": 0
+    "ent-0001:releases": 0,
+    "ent-0002:releases": 0
   }
 }

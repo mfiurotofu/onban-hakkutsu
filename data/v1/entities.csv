@@ -1,6 +1,6 @@
 entity_id,entity_type,display_name,status,discogs_id,mbid,wikidata_id
 ent-0001,person,篠田昌已,confirmed,443959,8914bfb7-21dc-45e3-8610-6fbe99b90145,
-ent-0002,group,Compostela,confirmed,946714,,
+ent-0002,group,Compostela,confirmed,946714,b96d4cb4-873c-4853-a2e0-d4a3ba5af147,
 ent-0003,work,『COMPOSTELA』,confirmed,,,
 ent-0004,group,カシーバー,confirmed,,,
 ent-0005,person,Víctor Jara,confirmed,325743,b7e6a7fb-1d38-4ad8-bd97-c125ad4421ab,
