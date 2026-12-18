@@ -59,4 +59,29 @@ function renderFeatureDoors(){
   }
   if(page.key.startsWith('document:'))recordAnchor($('documentDoor'),page.kind+' ｜ '+featureCaption(page),page)
  }
+ for(const g of D.notices||[])noticeAnchor($('documentDoor'),g)
+ if(editorial)renderDetours($('detours'))
+}
+
+// Editorial starting points. Resolve every destination against the current projection.
+function renderDetours(root){
+ function door(text,entry){
+  if(!entry)return
+  recordAnchor(root,text+'　→',entry)
+ }
+ for(const page of Object.values(D.features)){
+  if(page.label&&page.key.startsWith('edition:'))door('レーベルから · '+page.label,{key:'label:'+page.label})
+ }
+ for(const g of D.notices||[])noticeAnchor(root,g)
+ for(const item of D.web_items){
+  if(item.note==='通信')door('通信の掲載名義から · '+item.title,records.byKey.get('source:'+item.url))
+ }
+ for(const e of D.entities){
+  if(relations.incoming(e.entity_id).filter(x=>x.predicate==='performed_on').length>1)
+   door('参加者をたどる · '+e.display_name,{key:'entity:'+e.entity_id})
+ }
+ for(const album of D.albums){
+  if(/The Best of /i.test(album.title))door('ベスト盤の表題から · '+album.title,records.byKey.get('mb:'+album.release_group))
+ }
+ root.hidden=!root.children.length
 }

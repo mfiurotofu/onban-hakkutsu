@@ -181,13 +181,34 @@
       "unverified": "初版・プレス・録音の一致",
       "link": true,
       "embed": false
+    },
+    "kaala": {
+      "license": "CC BY 4.0",
+      "attribution": "Kaala Music; Ketchum, Matthew Birdsey (2026). Kaala database of Japan’s underground music (Version 1.2.0). Zenodo.",
+      "basis": "配布データの編纂部分。音盤発掘室で抜粋・和訳・表示順編集。フライヤー画像は含めない。",
+      "method": "研究ブランチ d60f098 KAALA-REAL-DATA.md の実物検証記録から手動採録",
+      "checked": "2026-12-18",
+      "permanent": true,
+      "display": true,
+      "bulk": false,
+      "provider": "Kaala Music",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "Kaala 1.2.0 / CC BY 4.0",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "原画像、印刷順、個別の演奏者ID、出演変更・開催実績",
+      "link": true,
+      "embed": false,
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
     }
   },
   "decisions": {
     "shinoda-book": {
       "terms": "index",
       "state": "approved",
-      "sha256": "a0f5515482370ed8d47c70af950b93499cdcee2780a53de8f6e192a01844e248"
+      "sha256": "de18be58a0341015c79bb255970e26e850c927b33c32b2a658c21c5598d9b0a7"
     },
     "millennium": {
       "terms": "index",
@@ -208,12 +229,12 @@
     "replica-review": {
       "terms": "index",
       "state": "approved",
-      "sha256": "9a1ae28c7a7ea594df4c1b74068ee5025977ec64b747923b33193b5c645ccdb2"
+      "sha256": "06f8510fb22c62d66f554f6aa859577591ac1964b61bd8faee166176496a98c3"
     },
     "after-dinner": {
       "terms": "index",
       "state": "approved",
-      "sha256": "b01ff47b49503cdfac107b893de61532223864050504aa460a00c6f38bae0e46"
+      "sha256": "47bb86b6723effc2743847c684eb95f701c764dbc748e72909a03c49203e3117"
     },
     "jara": {
       "terms": "index",
@@ -238,7 +259,7 @@
     "metro-news": {
       "terms": "index",
       "state": "approved",
-      "sha256": "a962c45eac42b8df41efb886f26266ffb579bc0039da6aed60338b1ee4d532a2"
+      "sha256": "574a63465fb50a1a0065275a00a6f0ada1a0b704e40db56bda5747dd7c6dacf5"
     },
     "edo": {
       "terms": "index",
@@ -258,7 +279,7 @@
     "compostela": {
       "terms": "index",
       "state": "approved",
-      "sha256": "760ba175a7a21090e5c47d43076a6fd2909e8aaa19749f4bebde3e950f5e0b49"
+      "sha256": "9f1b8d3e9cd93064d1a244bfb43661d25dab1582ba87402feb29243671eca292"
     },
     "yokogawa": {
       "terms": "index",
@@ -1580,6 +1601,13 @@
       "original_id": "8914bfb7-21dc-45e3-8610-6fbe99b90145/b96d4cb4-873c-4853-a2e0-d4a3ba5af147",
       "origin": "mb_graph 2026-12-17 双方向の名義IDと所属方向を照合",
       "sha256": "b2f7f140e379e8e7addb58915b6066fe89b8ba09bc646258203143fcbfa7c6df"
+    },
+    "kaala:KS001188": {
+      "state": "approved",
+      "terms": "kaala",
+      "original_id": "KS001188",
+      "origin": "d60f098 / KD003124",
+      "sha256": "a47c0430419bf28eb9b73d65344d1af242e1d3cf2da2f60d42ff06a8fd540855"
     }
   },
   "withdrawn": []

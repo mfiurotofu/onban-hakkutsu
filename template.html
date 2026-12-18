@@ -23,6 +23,7 @@
 <div id="suggest"></div><section id="indexResults" hidden aria-label="資料索引の検索結果"></section><section id="trackResults" hidden aria-label="楽曲の検索結果"></section><section id="crossDocs" hidden aria-label="文献・読み物の検索結果"></section>
 <div id="dig" hidden>
 <div class="featureDoor" id="featureDoor"></div>
+<nav id="detours" aria-label="資料を入り口に寄り道する"></nav>
 <label><select id="metric" aria-label="発掘指標"><option value="views">動画の再生数</option><option value="owners">参考盤のDiscogs所有数</option><option value="ratings">作品のRYM評価件数</option></select> </label><div class="options"><input id="limit" type="number" min="0" value="99" aria-label="数値の上限"><select id="limitMode" aria-label="集計条件"><option value="max">以下</option><option value="missing">未取得のみ</option></select></div>
 <label><input type="checkbox" id="tape"> 原題にカセット・自主制作等の記載</label>
 <button id="digShuffle" type="button">この条件から一枚引く</button><div id="digPick" aria-live="polite"></div>
@@ -230,7 +231,7 @@ function showReading(p,x,full){
  if(x.evidence){
   put(line,'small',x.kind+' · '+new URL(x.url).hostname)
   recordAnchor(line,x.title,{key:'source:'+x.url})
-  if(full)for(const id of x.subjects||[x.entity_id])btn(line,label(id),()=>openNode(id))
+  if(full)for(const id of x.subjects||[x.entity_id])trailAnchor(line,id)
   return
  }
  put(line,'small',(x.category||x.kind+' · '+x.credit)+' · '+x.url.split('/')[2])
@@ -374,6 +375,7 @@ function openNode(id,record=true){
  let prior=trail[trail.length-1]
  btn($('trail'),'← '+(prior.current?label(prior.current):tabs[prior.mode]+'に戻る'),()=>restore(trail.pop()))
 }
+ if(hasRoute(id))recordAnchor(r,'資料と関係をたどる',{key:'entity:'+id})
  put(r,'strong',caption(id));put(r,'div',e.labels.slice(1).join(' / '))
  if(e.entity_type==='candidate')put(r,'small',e.channel+' の原題から自動抽出。表記が同じ投稿をまとめています。本人・作品は未確認です。')
  else if(e.status==='provisional')put(r,'small','仮登録 · 名義の同定は未確定です。')
@@ -562,7 +564,7 @@ function filter(free=loose){
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?(editorial?'書誌を掘る':'無名盤発掘'):q||b||c||source||recordKind||iaCollection?'検索結果':'全資料'
  $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':entities.get(current).status==='confirmed'?' · 確認済み':' · 暫定'):'')
- if(featureCount)$('count').textContent+=' · 特集・関係索引 '+featureCount+' 件'
+ if(featureCount)$('count').textContent+=' · 公演・特集・関係索引 '+featureCount+' 件'
  const active=[b,c,source,recordKind,iaCollection].filter(Boolean)
  $('applied').replaceChildren()
  for(let k of ['area','ch','src','recordKind','iaCollection'])if($(k).value)btn($('applied'),(k==='recordKind'?liveLabels[$(k).value]:$(k).value)+' ×',()=>{$(k).value='';filter()})

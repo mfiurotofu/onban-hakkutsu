@@ -282,6 +282,16 @@ console.log('UI logic OK')
 }else{
  eval(script+'\n'+`
  assert(editorial)
+ const news=D.web_items.find(x=>x.item_id==='metro-news')
+ for(const id of news.subjects){
+  assert(hasRoute(id))
+  assert(records.bySubject.get(id).has(records.byKey.get('source:'+news.url)))
+  assert(openRecord('entity:'+id,false))
+  closeRecord(false)
+ }
+ assert(!hasRoute('unknown'))
+ assert.equal(renderResearchIndexes({mode:'explore',q:'同志社大学祭'}),1)
+ assert.equal(renderResearchIndexes({mode:'explore',q:'P-MODEL'}),1+relations.concerts('ent-0059').length)
  for(const edge of D.entity_links){
   assert(relations.outgoing(edge.subject_id).includes(edge))
   assert(relations.incoming(edge.object_id).includes(edge))

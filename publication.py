@@ -92,7 +92,7 @@ def catalogue(bulk=False):
                 title=note['title'], credit=note.get('roles',{}).get(entity_id,'関連資料'),
                 edition=terms['attribution'], url=url, evidence=key))
         data['web_items'].append(dict(item_id=key, source='編集書誌', title=note['title'],
-            url=url, note=note['kind'], subjects=ids, evidence=key))
+            url=url, note=note['kind'], subjects=ids, evidence=key, guide=note.get('guide', '')))
         for a, predicate, b, detail in note.get('relations', []):
             if a not in ids or b not in ids:
                 raise ValueError('Missing relation endpoint')
@@ -111,6 +111,21 @@ def catalogue(bulk=False):
             data['work_places' if work else 'entity_places'].append({
                 'work_id' if work else 'entity_id':ids[0], 'place_id':place_id,
                 'place_relation':relation,'period_label':period,'source_url':url,'evidence':key})
+    # A notice is not a performance. Never promote a printed name to an artist ID.
+    data['notices'] = []
+    for key, show in load('permanent/notices.json').items():
+        url = links.get(key)
+        terms = permit(policy, key, [show, url], bulk)
+        if not terms or policy['decisions'][key]['terms'] != 'kaala':
+            continue
+        if not url or not terms['license_url'] or show['status'] != 'announced':
+            continue
+        ids = {url, show['source_id'], show['show_id']}
+        ids.update(show['show_id'] + '/' + slot['slot_id'] for slot in show['slots'])
+        if ids.intersection(policy['withdrawn']):
+            continue
+        data['provenance'][key] = dict(terms, source=url)
+        data['notices'].append(dict(show, evidence=key))
     add_records(data, entities, policy, bulk)
     data['entities'] = list(entities.values())
     if not bulk:
