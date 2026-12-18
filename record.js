@@ -141,6 +141,12 @@ function openRecord(key,write=true){
  const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
  if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
  if(entry.kind==='編集書誌'){
+  const guide=D.web_items.find(x=>x.url===row[2])?.guide
+  if(guide){
+   const section=put(root,'section')
+   put(section,'h3','読みどころ · 音盤発掘室')
+   put(section,'p',guide)
+  }
   const credits=relations.mentions(row[2]).filter(x=>x.credit!=='関連資料')
   for(const x of credits)put(info,'p',x.credit+' · '+label(x.entity_id))
  }
@@ -235,6 +241,12 @@ function openFeature(page,write){
    const dest=D.features[key]
    recordAnchor(section,featureCaption(dest)+' →',dest)
   }
+ }
+ if(page.key.startsWith('credit:')){
+  const section=put(root,'section')
+  put(section,'h3','別の作品を探す')
+  a(section,'MusicBrainz で収録名義を検索 ↗','https://musicbrainz.org/search?type=artist&query='+encodeURIComponent(page.title))
+  put(section,'small','表記による外部検索です。同名の別人を含む場合があります。')
  }
  if(page.label)labelAnchor(root,page.label)
  if(page.rights)put(root,'small',page.rights.attribution+' · '+page.rights.license)

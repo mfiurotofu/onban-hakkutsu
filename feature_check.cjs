@@ -50,6 +50,7 @@ async function discovery(browser,width){
  }
  await start('メトロファルス通信')
  await select('1998年4月号','#list .title')
+ assert.match(await detail.innerText(),/三つの名前/)
  await source('https://metrofarce.jimdofree.com/')
  for(const name of ['ライオンメリィ','伊藤ヨタロウ','メトロファルス']){
   await select(name)
@@ -90,6 +91,7 @@ async function discovery(browser,width){
  await select('SUPER FUJI DISCS','#detours a')
  await select('FJSP511','#recordDetail a')
  await select('MIRRORS','.featureLinks a')
+ await source('https://musicbrainz.org/search?type=artist&query=MIRRORS')
  await follow(p,'#recordBack button','戻る')
  await select('Brazil Classics 4','#detours a')
  await select('Tom Zé')

@@ -208,7 +208,7 @@
     "shinoda-book": {
       "terms": "index",
       "state": "approved",
-      "sha256": "a0f5515482370ed8d47c70af950b93499cdcee2780a53de8f6e192a01844e248"
+      "sha256": "de18be58a0341015c79bb255970e26e850c927b33c32b2a658c21c5598d9b0a7"
     },
     "millennium": {
       "terms": "index",
@@ -259,7 +259,7 @@
     "metro-news": {
       "terms": "index",
       "state": "approved",
-      "sha256": "a962c45eac42b8df41efb886f26266ffb579bc0039da6aed60338b1ee4d532a2"
+      "sha256": "574a63465fb50a1a0065275a00a6f0ada1a0b704e40db56bda5747dd7c6dacf5"
     },
     "edo": {
       "terms": "index",
@@ -279,7 +279,7 @@
     "compostela": {
       "terms": "index",
       "state": "approved",
-      "sha256": "760ba175a7a21090e5c47d43076a6fd2909e8aaa19749f4bebde3e950f5e0b49"
+      "sha256": "9f1b8d3e9cd93064d1a244bfb43661d25dab1582ba87402feb29243671eca292"
     },
     "yokogawa": {
       "terms": "index",

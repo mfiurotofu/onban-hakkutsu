@@ -92,7 +92,7 @@ def catalogue(bulk=False):
                 title=note['title'], credit=note.get('roles',{}).get(entity_id,'関連資料'),
                 edition=terms['attribution'], url=url, evidence=key))
         data['web_items'].append(dict(item_id=key, source='編集書誌', title=note['title'],
-            url=url, note=note['kind'], subjects=ids, evidence=key))
+            url=url, note=note['kind'], subjects=ids, evidence=key, guide=note.get('guide', '')))
         for a, predicate, b, detail in note.get('relations', []):
             if a not in ids or b not in ids:
                 raise ValueError('Missing relation endpoint')
