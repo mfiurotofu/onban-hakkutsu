@@ -8,7 +8,17 @@
       "checked": "2026-12-17",
       "permanent": true,
       "display": true,
-      "bulk": true
+      "bulk": true,
+      "provider": "音盤発掘室",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "既存の書誌・SCHEMA.md",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "原資料の現況・転用許諾",
+      "link": true,
+      "embed": false
     },
     "feature": {
       "license": "自作の案内と最小書誌・表示限定",
@@ -18,27 +28,159 @@
       "checked": "2026-12-17",
       "permanent": true,
       "display": true,
-      "bulk": false
+      "bulk": false,
+      "provider": "音盤発掘室",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "既存の書誌・SCHEMA.md",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "原資料の現況・転用許諾",
+      "link": true,
+      "embed": false
     },
     "geo": {
       "license": "CC BY 4.0",
       "attribution": "GeoNames",
       "basis": "https://creativecommons.org/licenses/by/4.0/",
-      "method": "手動選定・編集",
+      "method": "SCHEMA.md に記録された都市代表点",
       "checked": "2026-12-17",
       "permanent": true,
       "display": true,
-      "bulk": true
+      "bulk": true,
+      "provider": "GeoNames",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "CC BY 4.0",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "原資料の現況・転用許諾",
+      "link": true,
+      "embed": false,
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
     },
     "map": {
       "license": "Public domain",
       "attribution": "Natural Earth via QGIS",
       "basis": "SCHEMA.md / 1:10m v4.1.0",
-      "method": "手動選定・編集",
+      "method": "QGIS で変換済みの陸域図",
       "checked": "2026-12-17",
       "permanent": true,
       "display": true,
-      "bulk": false
+      "bulk": false,
+      "provider": "Natural Earth",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "既存の書誌・SCHEMA.md",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "原資料の現況・転用許諾",
+      "link": true,
+      "embed": false
+    },
+    "mb-core": {
+      "license": "CC0-1.0（作品名・MBID・名義クレジット・所属関係）",
+      "attribution": "MusicBrainz / 音盤発掘室",
+      "basis": "https://musicbrainz.org/doc/About/Data_License",
+      "method": "既存索引からコア列を選別。API 既存分は origin で区別",
+      "checked": "2026-12-18",
+      "permanent": true,
+      "display": true,
+      "bulk": true,
+      "provider": "MusicBrainz",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "CC0 1.0 / 研究ノート03",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "過去の通信方法・現在のAPI契約資格。新規通信なし",
+      "link": true,
+      "embed": false,
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "ia-index": {
+      "license": "当室の索引。原資料の権利は個別",
+      "attribution": "音盤発掘室",
+      "basis": "SCHEMA.md / 6cdbad8",
+      "method": "手動確認済み索引の書誌と個票参照",
+      "checked": "2026-12-18",
+      "permanent": true,
+      "display": true,
+      "bulk": false,
+      "provider": "音盤発掘室",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "研究ノート03 / IA 個票",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "各素材の許諾・API 取得条件・現時点での公開状態",
+      "link": true,
+      "embed": false
+    },
+    "concert": {
+      "license": "編集書誌・公演事実と出典リンクのみ",
+      "attribution": "音盤発掘室",
+      "basis": "4f795fd / 公演ごとの記事と記載箇所",
+      "method": "公演記録から編んだ部分索引",
+      "checked": "2026-12-18",
+      "permanent": true,
+      "display": true,
+      "bulk": false,
+      "provider": "音盤発掘室",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "編集判断 2026-12-18",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "公演の全曲順・実演・映像の権利",
+      "link": true,
+      "embed": false
+    },
+    "yt-reference": {
+      "license": "独自の曲順・時刻索引と参照のみ",
+      "attribution": "音盤発掘室",
+      "basis": "59fd8da / metrofarce.csv または 4f795fd / 公演記事",
+      "method": "曲順対照表・公演記事中の通常リンク",
+      "checked": "2026-12-18",
+      "permanent": true,
+      "display": true,
+      "bulk": false,
+      "provider": "音盤発掘室",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "研究ノート03 / 通常リンク",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "リンク先の存続・録音同定・埋込条件。API 応答は不使用",
+      "link": true,
+      "embed": false
+    },
+    "edition": {
+      "license": "最小書誌と原個票への参照",
+      "attribution": "音盤発掘室",
+      "basis": "data/v1/releases.csv の別出典による年・レーベル表記",
+      "method": "販売店の記載に基づく独自の版別書誌",
+      "checked": "2026-12-18",
+      "permanent": true,
+      "display": true,
+      "bulk": false,
+      "provider": "音盤発掘室",
+      "eligibility": "local",
+      "acquisition": "existing",
+      "terms_version": "編集判断 2026-12-18",
+      "acquired_at": null,
+      "renewal": "なし（当該編集範囲）",
+      "deletion": "訂正・撤回時に再生成",
+      "unverified": "初版・プレス・録音の一致",
+      "link": true,
+      "embed": false
     }
   },
   "decisions": {
@@ -60,7 +202,8 @@
     "shinoda-ndl": {
       "terms": "index",
       "state": "approved",
-      "sha256": "be10098ece4fd48bf67daec1afc702beca588954e2531a1ac492869db4160140"
+      "sha256": "be10098ece4fd48bf67daec1afc702beca588954e2531a1ac492869db4160140",
+      "original_id": "R100000002-I032528839"
     },
     "replica-review": {
       "terms": "index",
@@ -245,7 +388,1198 @@
     "feature:gozira-lp": {
       "terms": "feature",
       "state": "approved",
-      "sha256": "39a1101820cdc83f16361044da6544742e217e68b90646f7980ce8afa7ca0fcc"
+      "sha256": "39a1101820cdc83f16361044da6544742e217e68b90646f7980ce8afa7ca0fcc",
+      "original_id": "FJSP511"
+    },
+    "mb:1a10f958-0f93-40bb-b180-da4adbd8f0a6": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "1a10f958-0f93-40bb-b180-da4adbd8f0a6",
+      "origin": "6cdbad8 / albums",
+      "sha256": "04c24d97e663dd3395ef176a7652ab3e026f37b35b516cac933d429422daa164"
+    },
+    "mb:4fd6a656-6f18-31c5-b920-4d8261c8fcc4": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "4fd6a656-6f18-31c5-b920-4d8261c8fcc4",
+      "origin": "6cdbad8 / albums",
+      "sha256": "ca3cafa9133758bbffdf21af178ceeeef0f6b015fb8bbad862607351ada1b1ed"
+    },
+    "mb:b00a525e-9b65-4665-b83f-5f031e41cf7e": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "b00a525e-9b65-4665-b83f-5f031e41cf7e",
+      "origin": "6cdbad8 / albums",
+      "sha256": "3b415ff2cb3b04e48050c102d853a667bbacebb4b44d792e064e665be6a065f5"
+    },
+    "mb:bbe4951b-3b18-4de8-9157-bd28b9708b1a": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "bbe4951b-3b18-4de8-9157-bd28b9708b1a",
+      "origin": "6cdbad8 / albums",
+      "sha256": "4501b4168155fcb1b81d5742bf06bd59eeb45830a3a2fbe436d6e776f8a38a74"
+    },
+    "mb:72fbfe84-3ba7-302e-b822-335a15eadf96": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "72fbfe84-3ba7-302e-b822-335a15eadf96",
+      "origin": "6cdbad8 / albums",
+      "sha256": "6911401043128c0669fc591c4e8ca3a249a53c535ae7f27b3a73bf8b2783feff"
+    },
+    "mb:b0f4cb56-a934-448c-9b6f-8bcf684f891b": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "b0f4cb56-a934-448c-9b6f-8bcf684f891b",
+      "origin": "6cdbad8 / albums",
+      "sha256": "70b458563d5d89cdb29059287a46bd19d7ab18e7ea5e57877bc8c770afb7628c"
+    },
+    "mb:131c74f6-f207-3e9b-9a84-0dc45df40552": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "131c74f6-f207-3e9b-9a84-0dc45df40552",
+      "origin": "6cdbad8 / albums",
+      "sha256": "dcb8cf1449acdd31d8f872317b1b074c913b2951b24f2340565983fa2f0399d8"
+    },
+    "mb:76c43b6e-5aba-4b0d-ad7b-677536512dc8": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "76c43b6e-5aba-4b0d-ad7b-677536512dc8",
+      "origin": "6cdbad8 / albums",
+      "sha256": "ba3fa105743d95368eb1509eb3fa723c5049751f2ea8827c9ca3bfef4eb1daea"
+    },
+    "mb:66d84438-2e2f-3ea4-9357-7ec0ad4d9b24": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "66d84438-2e2f-3ea4-9357-7ec0ad4d9b24",
+      "origin": "6cdbad8 / albums",
+      "sha256": "20256b15b689e4de52694b0a6f6cb914a49decb7f559ec156906374526e65f9f"
+    },
+    "mb:26f49379-79c0-4b47-90c3-a64cdc1e5283": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "26f49379-79c0-4b47-90c3-a64cdc1e5283",
+      "origin": "6cdbad8 / albums",
+      "sha256": "f9066e242e93b9870a4bf84c732a0ba55c763963c843f034452f9f9504e6c33e"
+    },
+    "mb:cace5f82-2485-4b12-8d76-faf00c96f450": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "cace5f82-2485-4b12-8d76-faf00c96f450",
+      "origin": "6cdbad8 / albums",
+      "sha256": "5952986fee9f3cd310287f99ec89f6c7a2876ad6211ede1f1b42ce3a10e0aa69"
+    },
+    "mb:f0955d8d-b5f1-4eac-822d-de0e369910bc": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f0955d8d-b5f1-4eac-822d-de0e369910bc",
+      "origin": "6cdbad8 / albums",
+      "sha256": "5df5241f7798aca7cec744d9746831709f1929cd2b149e0ec5635b114ccc21dd"
+    },
+    "mb:0e519cd8-f061-4832-9407-30525179f2c0": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "0e519cd8-f061-4832-9407-30525179f2c0",
+      "origin": "6cdbad8 / albums",
+      "sha256": "7bbb7bb4c336f2cf7c590bfcfa5f053f4c7eb081faaa5ac9489a7894a7618b8f"
+    },
+    "mb:eec0dc49-b8b0-3480-9f37-2e67e4571252": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "eec0dc49-b8b0-3480-9f37-2e67e4571252",
+      "origin": "6cdbad8 / albums",
+      "sha256": "76ea6cd536aebc8621ef77b5a833807323abb4329b96ae3c55d7bf56d2a98c06"
+    },
+    "mb:b3940e49-3c5e-48b5-b9e1-f2b7e01feaff": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "b3940e49-3c5e-48b5-b9e1-f2b7e01feaff",
+      "origin": "6cdbad8 / albums",
+      "sha256": "5c9da744b2a176328da772841c810a47339a56cfb965c6be772e431cec9fe4d3"
+    },
+    "mb:cc77ac55-b93a-4354-8c4b-5552adbe9fd1": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "cc77ac55-b93a-4354-8c4b-5552adbe9fd1",
+      "origin": "6cdbad8 / albums",
+      "sha256": "9cb20d72851f456147cbf156fcf9032737a71e4a27308b498341e1a58185a193"
+    },
+    "mb:dae97ce9-a1f1-36cd-aa73-156fa9b9771f": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "dae97ce9-a1f1-36cd-aa73-156fa9b9771f",
+      "origin": "6cdbad8 / albums",
+      "sha256": "ec35523a47284c09109dacb72748c17b0a09a20df22ff14d33800b8cf61e5eea"
+    },
+    "mb:35065b62-7125-4311-86c2-66f748b6d811": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "35065b62-7125-4311-86c2-66f748b6d811",
+      "origin": "6cdbad8 / albums",
+      "sha256": "51d37a979d09e45be02ed092d8cbdbe9e697c990304633cf98e17729fc7590ac"
+    },
+    "mb:eb0c85b1-d16f-39d2-9c24-f9f2bdc006a4": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "eb0c85b1-d16f-39d2-9c24-f9f2bdc006a4",
+      "origin": "6cdbad8 / albums",
+      "sha256": "f98cb9e1166ac871e8eff1a808daa7f88bb8068c21b34435487fc904007f5fae"
+    },
+    "mb:48552bdf-5920-4780-a765-31a8a5f3e569": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "48552bdf-5920-4780-a765-31a8a5f3e569",
+      "origin": "6cdbad8 / albums",
+      "sha256": "46c590d4dbfb9861bca1768d34e1face9fc5c1eb868c2fa8fd65bb688a11bdb0"
+    },
+    "mb:b4b06b51-424c-311f-b22c-a8ed0b6f5e57": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "b4b06b51-424c-311f-b22c-a8ed0b6f5e57",
+      "origin": "6cdbad8 / albums",
+      "sha256": "1b3944ae3ad8e6456ce78bb950ec3e45a112ff2d3b93a11d6e6f3c40250d74b8"
+    },
+    "mb:8bd54c84-6479-4685-9ad7-3aee670866cd": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "8bd54c84-6479-4685-9ad7-3aee670866cd",
+      "origin": "6cdbad8 / albums",
+      "sha256": "531530ccdcd1e4333dc2e919de600b6239d69333cd243aa3e2f20fe2768f6101"
+    },
+    "mb:a2e6e6eb-3563-45b4-9461-3d5df3e9eaac": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "a2e6e6eb-3563-45b4-9461-3d5df3e9eaac",
+      "origin": "6cdbad8 / albums",
+      "sha256": "8252643f2ea2840fcb236a6122ed35c9f943d73277fa90a0d7770f91914a4700"
+    },
+    "mb:f3578417-4c90-3891-a2cf-d1eab06cc084": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f3578417-4c90-3891-a2cf-d1eab06cc084",
+      "origin": "6cdbad8 / albums",
+      "sha256": "0f3d38811164f2cecc78850759ecce34974e77f97b8e5944109f301f9167ed3c"
+    },
+    "mb:e8ee4638-c618-3200-991b-020c97ba2902": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "e8ee4638-c618-3200-991b-020c97ba2902",
+      "origin": "6cdbad8 / albums",
+      "sha256": "de70165ac75fd1d909e563ffd779d8c3eb1ec0857e64bfdf844844eff0b475d3"
+    },
+    "mb:79e9593d-3d7e-3dfd-8126-794b76d803e8": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "79e9593d-3d7e-3dfd-8126-794b76d803e8",
+      "origin": "6cdbad8 / albums",
+      "sha256": "efecb40f1b07e95bfc21ae0e1f36a8fe4b8c7f5730a3f7a34061f9fc3ee94b4f"
+    },
+    "mb:410dea03-fb37-36a4-8233-66014219cff4": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "410dea03-fb37-36a4-8233-66014219cff4",
+      "origin": "6cdbad8 / albums",
+      "sha256": "0f4cac9feac4f9ac0d5ee12399977a225c6e2207d2f80fc557761eac2874aa4a"
+    },
+    "mb:f6b2cc38-f037-3529-bc72-c09b5bbebbfa": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f6b2cc38-f037-3529-bc72-c09b5bbebbfa",
+      "origin": "6cdbad8 / albums",
+      "sha256": "9dae74d28c21501ea6d60527d073f731bb8d4ebded3e50e5b0b870bc607f86f4"
+    },
+    "mb:262ab7e8-236e-393f-adff-12ecc228653d": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "262ab7e8-236e-393f-adff-12ecc228653d",
+      "origin": "6cdbad8 / albums",
+      "sha256": "42c657fa017aa4f34e13de192eb079c613fae43c6f3e8f4c35ccd14f9250b9fa"
+    },
+    "mb:5baebed3-fcab-30ec-8eda-1eccf5921b22": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "5baebed3-fcab-30ec-8eda-1eccf5921b22",
+      "origin": "6cdbad8 / albums",
+      "sha256": "21ccd76286a06bf57860c9c1331f71027adcb2a9b8d8b6b23f7b9826b93d71ec"
+    },
+    "mb:69fc86ce-0eb5-312f-a28a-e756b2e2d62b": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "69fc86ce-0eb5-312f-a28a-e756b2e2d62b",
+      "origin": "6cdbad8 / albums",
+      "sha256": "9a22b4db79e67aeef27fe97c47dc648e308551e1ef3db8793e3391a102117f34"
+    },
+    "mb:50fdc0ae-b5fb-3717-9841-a9aee5f4ca04": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "50fdc0ae-b5fb-3717-9841-a9aee5f4ca04",
+      "origin": "6cdbad8 / albums",
+      "sha256": "4c86324982e4450651710d255de76ce90c8cebf13444dd47629e5d01938ed3f9"
+    },
+    "mb:c5590dd5-a592-3099-92e0-519b82b6fa27": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "c5590dd5-a592-3099-92e0-519b82b6fa27",
+      "origin": "6cdbad8 / albums",
+      "sha256": "ccac8b7e7cdd5a3f39e3be56f7984af5699004bcffba190b3d651b175fc1ed65"
+    },
+    "mb:55bfda75-5dcb-3168-a79c-8f15fca41dfe": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "55bfda75-5dcb-3168-a79c-8f15fca41dfe",
+      "origin": "6cdbad8 / albums",
+      "sha256": "9c58d19cbf0085306526af2e6b51a5aeb5b700653a16d40dd418662468dab590"
+    },
+    "mb:55db0d1f-ff75-4ba5-a3db-f1cec3ebe3e1": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "55db0d1f-ff75-4ba5-a3db-f1cec3ebe3e1",
+      "origin": "6cdbad8 / albums",
+      "sha256": "4c2c8eacf03fec80921fb7414a2edbbd4303f66083850229ab30d31f80e7eff4"
+    },
+    "mb:d798359b-d42d-33e8-8de3-69c13f834b57": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "d798359b-d42d-33e8-8de3-69c13f834b57",
+      "origin": "6cdbad8 / albums",
+      "sha256": "a310c246fb03d97887a9507d54766373c8eb21cb6c0305e95b4294d50d7c83c2"
+    },
+    "mb:be26395f-2dad-425c-95ca-28134d1f09ec": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "be26395f-2dad-425c-95ca-28134d1f09ec",
+      "origin": "6cdbad8 / albums",
+      "sha256": "bd9a9e3b5be5615c60b60291fc6f0f813a1b57d36781c91a631417e04fb12d43"
+    },
+    "mb:18213086-320d-47c3-985a-a91d0b185e9d": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "18213086-320d-47c3-985a-a91d0b185e9d",
+      "origin": "6cdbad8 / albums",
+      "sha256": "c29ef08faedac5038153c348fd7e364430ff734316948024e645a68532787c5e"
+    },
+    "mb:d914e7dd-f09b-479d-b8de-7fe35e3fef4c": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "d914e7dd-f09b-479d-b8de-7fe35e3fef4c",
+      "origin": "6cdbad8 / albums",
+      "sha256": "a2225130a20f5e6f1c214ebcad4fea0f520c86c696d503aa4aecddf4813a5e0f"
+    },
+    "mb:bcd3138c-24bc-4868-9181-8f6e44fe3e76": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "bcd3138c-24bc-4868-9181-8f6e44fe3e76",
+      "origin": "6cdbad8 / albums",
+      "sha256": "f3b31ce165fcd6f5a61c027819184a450e01841caf38e4ed992e88810ac49482"
+    },
+    "mb:76bf26df-5143-4880-8fbb-c1ad24dd9b3e": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "76bf26df-5143-4880-8fbb-c1ad24dd9b3e",
+      "origin": "6cdbad8 / albums",
+      "sha256": "dc9a44136deee330e8887c02f8367c5ddaa933daa9be4e8c3cb8b8d9fa66821d"
+    },
+    "mb:d3c9cb06-901b-3a21-8d05-fd0fc731209b": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "d3c9cb06-901b-3a21-8d05-fd0fc731209b",
+      "origin": "6cdbad8 / albums",
+      "sha256": "e3c1ef3daca4f7cd2ed1b8db461d3894fef0f1c0c7a277f9ef8279cf14327071"
+    },
+    "mb:15904e7c-3fae-3786-a7ef-4cfa4e3238e8": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "15904e7c-3fae-3786-a7ef-4cfa4e3238e8",
+      "origin": "6cdbad8 / albums",
+      "sha256": "83fcb9ce62eabe21684f860bc8d0bf52d4391d3efc7a4b3585bfda8cd3798bbe"
+    },
+    "mb:dfb594dc-652c-3bd5-8edd-97f1582714ba": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "dfb594dc-652c-3bd5-8edd-97f1582714ba",
+      "origin": "6cdbad8 / albums",
+      "sha256": "b517437a0fb71556813e4a12fcb58c4d102996624a4948a99bff0ac4f1ac77ba"
+    },
+    "mb:00c8ac77-2a2e-3c52-ac15-77c052d873cb": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "00c8ac77-2a2e-3c52-ac15-77c052d873cb",
+      "origin": "6cdbad8 / albums",
+      "sha256": "b3e25616cf40de9f387bb36edb44b1d39ec05b00e19a6d0e5d4b424f60a424de"
+    },
+    "mb:27102f2d-238e-3d58-aaa0-6879eca06596": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "27102f2d-238e-3d58-aaa0-6879eca06596",
+      "origin": "6cdbad8 / albums",
+      "sha256": "c68b76629cd82dedba419f10cb253751dd4f75973f2b8ca8033401895bcd5248"
+    },
+    "mb:a191ba8f-3231-4897-bdc2-031ef2089603": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "a191ba8f-3231-4897-bdc2-031ef2089603",
+      "origin": "6cdbad8 / albums",
+      "sha256": "71a7b2707b206e0463c09a318e3de9936e32fccc4d823e19f7be57c48645d1fb"
+    },
+    "mb:910fe665-bf5e-4423-9a4d-38271d648cd1": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "910fe665-bf5e-4423-9a4d-38271d648cd1",
+      "origin": "6cdbad8 / albums",
+      "sha256": "673ebad0202ec2cf074204b0600fb637c29f5d7804fdea844b7b3a67d88e402a"
+    },
+    "mb:71f47ad1-8e46-317d-baff-4dec9a617d03": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "71f47ad1-8e46-317d-baff-4dec9a617d03",
+      "origin": "6cdbad8 / albums",
+      "sha256": "34ce6e9b31c7d9e8fa25b7de6abec812776df18e676bf4674011994bd55aece8"
+    },
+    "mb:d7b7637e-87d9-4cd3-b091-e91db3aecfe2": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "d7b7637e-87d9-4cd3-b091-e91db3aecfe2",
+      "origin": "6cdbad8 / albums",
+      "sha256": "f7529710d0229c1548d2735914678c37d052e57d80f154a3a7dcf78252196cea"
+    },
+    "mb:4994d250-5278-4390-a248-5a8a33afa1a2": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "4994d250-5278-4390-a248-5a8a33afa1a2",
+      "origin": "6cdbad8 / albums",
+      "sha256": "b44c7e51b1f8dbb6916accb8ee595efea35e109e2109f773bab6f1cc4f2e1d78"
+    },
+    "mb:287a65ee-b62d-3a71-b23e-ddb5f97be9d5": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "287a65ee-b62d-3a71-b23e-ddb5f97be9d5",
+      "origin": "6cdbad8 / albums",
+      "sha256": "7adcaae8d9fd58b8a47421173f9270a079ea9bf116dbc4f19de5c9c41e4d8668"
+    },
+    "mb:f0f0cd4f-58ac-380a-926f-5b5503e41171": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f0f0cd4f-58ac-380a-926f-5b5503e41171",
+      "origin": "6cdbad8 / albums",
+      "sha256": "2fee2b89db040c8731bc2a88e8e91cfbdf4d48dec1119ba91f0974101a1660ba"
+    },
+    "mb:47c39c2e-6b73-33ba-9e5c-62bcb82e9943": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "47c39c2e-6b73-33ba-9e5c-62bcb82e9943",
+      "origin": "6cdbad8 / albums",
+      "sha256": "a8bce574ea55fcc821f52f529bed1bd0962cb19c3d357208977d9a9d8d83f1c1"
+    },
+    "mb:e8ff93d0-491a-397a-b50f-901d6e07e749": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "e8ff93d0-491a-397a-b50f-901d6e07e749",
+      "origin": "6cdbad8 / albums",
+      "sha256": "57ad5bd41cb667a76bcce42b831a5fb742b29cd376395c73339792141f1c5720"
+    },
+    "mb:6741fc87-f9c8-401b-8ad1-5d5b27edb081": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "6741fc87-f9c8-401b-8ad1-5d5b27edb081",
+      "origin": "6cdbad8 / albums",
+      "sha256": "876236eb07bd1242a021af3266e4632d2aa63a0366486ae9dfad3271bc7506d2"
+    },
+    "mb:7f5c2636-8732-3d84-8a24-d71037530056": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "7f5c2636-8732-3d84-8a24-d71037530056",
+      "origin": "6cdbad8 / albums",
+      "sha256": "3bbbb617ecb0d8b6c3bf460bebf9f13e1b56e29e73ca51475740ed90010ca1b4"
+    },
+    "mb:9f5b5f88-5b01-4c4a-9b8b-6474a61f08ed": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "9f5b5f88-5b01-4c4a-9b8b-6474a61f08ed",
+      "origin": "6cdbad8 / albums",
+      "sha256": "a5087744381319c6f072b0f66d9ba02fc628f319ec271f78e380bb743729a568"
+    },
+    "mb:87300370-5e35-435b-8cdc-cfce9fbc52e1": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "87300370-5e35-435b-8cdc-cfce9fbc52e1",
+      "origin": "6cdbad8 / albums",
+      "sha256": "3601478ad6b70a7d8b1c2d78d36b59579235e20c7c9ed3b4c83495c3bf17d13c"
+    },
+    "mb:9903ffe9-f778-4f99-8815-65356792400d": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "9903ffe9-f778-4f99-8815-65356792400d",
+      "origin": "6cdbad8 / albums",
+      "sha256": "b19240f23ca700169f7d07079a267325cbed5dc2b3e93b783a1bc95400ef2ac9"
+    },
+    "mb:28c78c54-510d-4e5d-9425-c118978dde47": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "28c78c54-510d-4e5d-9425-c118978dde47",
+      "origin": "6cdbad8 / albums",
+      "sha256": "02c464494d1c5ee0a9ef73540df97686eb12c16e6b4d56d4ab2d0098ec76d19a"
+    },
+    "mb:82c36db5-b560-45e6-9f7a-4c32901cc17e": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "82c36db5-b560-45e6-9f7a-4c32901cc17e",
+      "origin": "6cdbad8 / albums",
+      "sha256": "3d7e654a7ac6e4583048953e55bf8bb0966220eb317b80ad6af76983c028b65c"
+    },
+    "mb:72280482-9d92-42ad-8ff9-5ff98da302c5": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "72280482-9d92-42ad-8ff9-5ff98da302c5",
+      "origin": "6cdbad8 / albums",
+      "sha256": "558b72cd29c55eef7d68ca6625a9735c1d93ddc1cf36448ff69bbbb0b75d5830"
+    },
+    "mb:f9b7d50d-053f-41ba-9952-84b6c76dd107": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f9b7d50d-053f-41ba-9952-84b6c76dd107",
+      "origin": "6cdbad8 / albums",
+      "sha256": "38535cb96b73e172368f3b2e773f04d02d8745f933e2c11801e829a32b7cb58f"
+    },
+    "mb:f52505c6-9045-3d5a-8a4e-3bae109c5edb": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f52505c6-9045-3d5a-8a4e-3bae109c5edb",
+      "origin": "6cdbad8 / albums",
+      "sha256": "221dbe18d06654e6e4c5cc7d5d5dd48a76f9579fd93e73243721d5e84e2c33a7"
+    },
+    "mb:4c0732a3-a143-48f0-9be9-913b854b2e03": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "4c0732a3-a143-48f0-9be9-913b854b2e03",
+      "origin": "6cdbad8 / albums",
+      "sha256": "a20cb2a4be25fc97e03b3a2294c713035de929a93b14b6aa5000cf4146300c62"
+    },
+    "mb:1d6e4584-7f72-4567-81fa-5728a8c49619": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "1d6e4584-7f72-4567-81fa-5728a8c49619",
+      "origin": "6cdbad8 / albums",
+      "sha256": "28b003030df11e02185c1e96fe2480d2b0e14c6fb27bfefe903321b48971b053"
+    },
+    "mb:c1e21f0c-81e1-45e7-aba6-9f034205f3b5": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "c1e21f0c-81e1-45e7-aba6-9f034205f3b5",
+      "origin": "6cdbad8 / albums",
+      "sha256": "f3f58c3da5538e9970f681614e16c53b2b9ae44a6263e4fe81ab6c1fc5e56fa8"
+    },
+    "mb:0b2981a9-786b-4e47-a48a-a1719031076e": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "0b2981a9-786b-4e47-a48a-a1719031076e",
+      "origin": "6cdbad8 / albums",
+      "sha256": "bfc90f4be52568aa7eda57b0eb0b54e86a7815b6612ddf1c308061004f30a313"
+    },
+    "mb:23a9ddaf-8c30-4707-9121-fb826e167aaa": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "23a9ddaf-8c30-4707-9121-fb826e167aaa",
+      "origin": "6cdbad8 / albums",
+      "sha256": "889428b26a2c94811c41c4f424fb0e555537dda12277bc18bacab36f6b46ab24"
+    },
+    "mb:30231464-0279-4fe3-b631-83cd370fa220": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "30231464-0279-4fe3-b631-83cd370fa220",
+      "origin": "6cdbad8 / albums",
+      "sha256": "7c6e06718012f8b358ff1a28b4cd5e0a848839f80f1abfbad9cf6944f26ee896"
+    },
+    "mb:820a63a3-44a7-3fa1-9b7f-71442276ed13": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "820a63a3-44a7-3fa1-9b7f-71442276ed13",
+      "origin": "6cdbad8 / albums",
+      "sha256": "97b8ce0ee157475c5d2efab1cb5c3d053d2a9f30b7392e103a63c0c830162caa"
+    },
+    "mb:aacaafb2-aaae-4492-9800-6344f3ae360b": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "aacaafb2-aaae-4492-9800-6344f3ae360b",
+      "origin": "6cdbad8 / albums",
+      "sha256": "697e9fa0c15516d97f3f2becf3729de851d60bc0368a84f1ca7ad847a957882f"
+    },
+    "mb:03abe349-f944-4bb3-afa8-744da8eba72e": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "03abe349-f944-4bb3-afa8-744da8eba72e",
+      "origin": "6cdbad8 / albums",
+      "sha256": "4b41e42b20e1b9f6954715faaa9555c2edfdad3441607bab40ad2240bf59aca8"
+    },
+    "mb:df13ceb1-998a-405b-8fac-d3b2fa59e268": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "df13ceb1-998a-405b-8fac-d3b2fa59e268",
+      "origin": "6cdbad8 / albums",
+      "sha256": "ae6012d2e16b120e23f2dedf9b81aa4bd8c5d8bdba5cb801f4e4a161de45a112"
+    },
+    "mb:17d35d67-aa1b-47d0-a898-360a086e3261": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "17d35d67-aa1b-47d0-a898-360a086e3261",
+      "origin": "6cdbad8 / albums",
+      "sha256": "763173e8732ffb44254c442063c612b490b8ef7a59e0ab61b5b7fa90d3df80f2"
+    },
+    "mb:0eb511e2-d0f3-413c-b76d-f0dc8b811be6": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "0eb511e2-d0f3-413c-b76d-f0dc8b811be6",
+      "origin": "6cdbad8 / albums",
+      "sha256": "e3e3d3860cdb30235ca7dbe745ba74be0e2193bb019599767410947ea3d83984"
+    },
+    "mb:93378e50-2c88-3ea7-b0a9-3181715bdff7": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "93378e50-2c88-3ea7-b0a9-3181715bdff7",
+      "origin": "6cdbad8 / albums",
+      "sha256": "3a70414f397f7eee29383534782e186f404a948d236ba7818dfdf8f6d8c68994"
+    },
+    "mb:d2fa6ef2-9612-3bc6-9c9c-ace2b6a87896": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "d2fa6ef2-9612-3bc6-9c9c-ace2b6a87896",
+      "origin": "6cdbad8 / albums",
+      "sha256": "83e48a4019369f279dc102337f3ca4b69879b9d7901ccc63cdc3b47c2a6344c0"
+    },
+    "mb:6a7caa34-345a-3bd3-8a6d-15d89b9765e3": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "6a7caa34-345a-3bd3-8a6d-15d89b9765e3",
+      "origin": "6cdbad8 / albums",
+      "sha256": "60bc3f7dd3a085501eb71abe785a927909b9137e6b0ca6c7e6681b723df8f241"
+    },
+    "mb:33e5adf0-c20e-3c14-af80-b8be75d57ac0": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "33e5adf0-c20e-3c14-af80-b8be75d57ac0",
+      "origin": "6cdbad8 / albums",
+      "sha256": "6f473f49933211bc6a0f4d4824bab5680aaf7510be74dceccb8b369f197b7c13"
+    },
+    "mb:4babbe1a-f3d0-3611-a2ec-798a36c1c9a3": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "4babbe1a-f3d0-3611-a2ec-798a36c1c9a3",
+      "origin": "6cdbad8 / albums",
+      "sha256": "d13c916b4a55f09952123a93e49ed71c6a689cc5276d84ba5ee731ebf1d77af2"
+    },
+    "mb:fc38cdba-ea52-328c-aa3d-41edf8811a0c": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "fc38cdba-ea52-328c-aa3d-41edf8811a0c",
+      "origin": "6cdbad8 / albums",
+      "sha256": "414c2235f2f0b99f87f45b796d39c3c5e1829ed4afde4d14d74dc51167ab24f5"
+    },
+    "mb:a695e424-ab39-33e6-9fb9-8a5ef8282cb1": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "a695e424-ab39-33e6-9fb9-8a5ef8282cb1",
+      "origin": "6cdbad8 / albums",
+      "sha256": "0a9e5fbf1250b27f89b575b8480a50c0726a6e5c59176cf612012987efba238a"
+    },
+    "mb:0e567ab0-0dfe-4fa8-93e7-ce989b22eb82": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "0e567ab0-0dfe-4fa8-93e7-ce989b22eb82",
+      "origin": "6cdbad8 / albums",
+      "sha256": "ba8d941cade682b4e5bd0b3c65ed64371db6c9ecd015b8793acce8029d2b16a0"
+    },
+    "mb:f60d30ea-ee1b-4888-8fb7-c51f102a8075": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f60d30ea-ee1b-4888-8fb7-c51f102a8075",
+      "origin": "6cdbad8 / albums",
+      "sha256": "1c3eab3b7e8879c6217ae65e5386db61503dfcb47f71e170e5d38320a63c6767"
+    },
+    "mb:1503e683-bea1-478e-8c43-47b149c107fa": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "1503e683-bea1-478e-8c43-47b149c107fa",
+      "origin": "6cdbad8 / albums",
+      "sha256": "29b7aebfb57dcce0ada662394dcd8c9bff46db3ba836f7ab959fa8df360cef4d"
+    },
+    "mb:fc72539e-81b3-4379-a1bb-21e8f1e92deb": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "fc72539e-81b3-4379-a1bb-21e8f1e92deb",
+      "origin": "6cdbad8 / albums",
+      "sha256": "1c7b974218fff2e2e09071acd7e7c3763fe3c5c54a0183821171c856167528ba"
+    },
+    "mb:74a67b59-5102-378e-ae5c-e6c5141d6406": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "74a67b59-5102-378e-ae5c-e6c5141d6406",
+      "origin": "6cdbad8 / albums",
+      "sha256": "886b5bcf8c5b0dacf3a01d0f5e1ecf7b5e0ed89326055c13cd4cbaa58abb51a5"
+    },
+    "mb:fb1044e7-a7bf-4bed-9ee1-510709592ed6": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "fb1044e7-a7bf-4bed-9ee1-510709592ed6",
+      "origin": "6cdbad8 / albums",
+      "sha256": "4d2fa51f297192d14e1c16b0a453a89af00a86094a77dc5cc8491b6e7fa0bc53"
+    },
+    "mb:8669efca-3090-3875-afd6-1b3b179d3c91": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "8669efca-3090-3875-afd6-1b3b179d3c91",
+      "origin": "6cdbad8 / albums",
+      "sha256": "6d9d65045ad38eacd59177c8cd68840326085b62461e41cdcd08cbe934d94855"
+    },
+    "mb:72d4aba5-08a5-4b80-8de6-b3b0a5c2c952": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "72d4aba5-08a5-4b80-8de6-b3b0a5c2c952",
+      "origin": "6cdbad8 / albums",
+      "sha256": "f2431171118cf634810250fed62c50052455d026adc014da6e6cd7f8273f4d35"
+    },
+    "mb:20a18516-812f-4d8c-9600-a76b45f59165": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "20a18516-812f-4d8c-9600-a76b45f59165",
+      "origin": "6cdbad8 / albums",
+      "sha256": "cb2c3c13087493a41c88f8734c424a09d30de2ce0acc40357974b73418ba6e72"
+    },
+    "mb:96386750-a15e-4584-a2a1-ec7e83e1620b": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "96386750-a15e-4584-a2a1-ec7e83e1620b",
+      "origin": "6cdbad8 / albums",
+      "sha256": "e00ac3f8304b482874ad0227b098fb144b59ab49ae61d43a17e0975b9d1ae3b6"
+    },
+    "mb:a77519c6-5661-35af-b3e7-cc1ab2263fe8": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "a77519c6-5661-35af-b3e7-cc1ab2263fe8",
+      "origin": "6cdbad8 / albums",
+      "sha256": "b9c9c01c6b5e7c2d6a98e0bcb7bf2c8cd57c4e62fc34ba969ba81cebe7c206fd"
+    },
+    "mb:0efd75cf-6d5e-31fb-a8fe-f1f5a281c3ff": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "0efd75cf-6d5e-31fb-a8fe-f1f5a281c3ff",
+      "origin": "6cdbad8 / albums",
+      "sha256": "56d98d5ee41e92a9be7e189be9a57936f84064bbbd0eea477aab305cbda81279"
+    },
+    "mb:d8db31fd-0783-39d3-8786-70dce2d5e7c8": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "d8db31fd-0783-39d3-8786-70dce2d5e7c8",
+      "origin": "6cdbad8 / albums",
+      "sha256": "4f8598c263ce0d930d35825eb7a357bb73e67623ecc60addc28c4aa0ddcc0a93"
+    },
+    "mb:03465cef-22bd-3b03-b0e4-1e922ce40691": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "03465cef-22bd-3b03-b0e4-1e922ce40691",
+      "origin": "6cdbad8 / albums",
+      "sha256": "b50fab0e6003b6b3c33af14aa0b21487a80811806df60b17ff24c829ea3f38f0"
+    },
+    "mb:ed8525d9-beab-4a1d-b60d-db233d33167e": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "ed8525d9-beab-4a1d-b60d-db233d33167e",
+      "origin": "6cdbad8 / albums",
+      "sha256": "3e3e1eb7ac9fbf47fe7a3c76c8cb24f84616252d1a7fe36be15a9a9e70a78e4c"
+    },
+    "mb:abe1d334-fa8d-439b-9c9c-a4a006f62be6": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "abe1d334-fa8d-439b-9c9c-a4a006f62be6",
+      "origin": "6cdbad8 / albums",
+      "sha256": "0daf2051372bb9619a4558f99e6341642ec82de078ba65fa82ca658d65a47168"
+    },
+    "mb:344d5661-e6ac-4da8-acf8-2a8186dc9e35": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "344d5661-e6ac-4da8-acf8-2a8186dc9e35",
+      "origin": "6cdbad8 / albums",
+      "sha256": "045366a816c0949ca0279820fd4cbd5f7f94b6bde82fb7756285102ef4ad52f1"
+    },
+    "mb:e1af2de3-9d67-35d5-8342-b11340afff09": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "e1af2de3-9d67-35d5-8342-b11340afff09",
+      "origin": "2b1f1ee / album_credits",
+      "sha256": "4229bdd0dadb910be30c832bdf1c9a0b98f1ee2573a2f86848209c59d006ff75"
+    },
+    "mb:f29a0f5d-239c-303e-bd6f-a882289de08b": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f29a0f5d-239c-303e-bd6f-a882289de08b",
+      "origin": "2b1f1ee / album_credits",
+      "sha256": "51b85a798e3b6af107c22cc1dc970c697f8de9573b736585e5a9a6aacc8c9a53"
+    },
+    "mb:1666a264-7916-3bb2-b248-6ac792857adc": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "1666a264-7916-3bb2-b248-6ac792857adc",
+      "origin": "mb_graph / API 既存分 2026-12-17",
+      "sha256": "371bd335f07214bf00ace8d90baef7934e5923083d4062c454bc37ea545e7202"
+    },
+    "mb:7663042b-55aa-46aa-bea5-4839a76f849a": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "7663042b-55aa-46aa-bea5-4839a76f849a",
+      "origin": "mb_graph / API 既存分 2026-12-17",
+      "sha256": "2a0aad54183ff107d17645ff869904f545f78db097f3aad9f9d5398f7b931fbd"
+    },
+    "mb:8824ffd9-11a2-4e39-b814-12ef3ae65476": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "8824ffd9-11a2-4e39-b814-12ef3ae65476",
+      "origin": "mb_graph / API 既存分 2026-12-17",
+      "sha256": "30f1a139b0f2646cf92610cbc18631fe6fd5a21991f3fef40808506317a7942f"
+    },
+    "mb:11252b43-1e50-3504-9881-c94601c57a1c": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "11252b43-1e50-3504-9881-c94601c57a1c",
+      "origin": "mb_graph / API 既存分 2026-12-17",
+      "sha256": "beb357e23188156087227ddd20edb4ea10ba7b3bfeca21b18a365a2b6fd076e0"
+    },
+    "mb:a7445647-9451-425f-94ec-1cf03709fd6b": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "a7445647-9451-425f-94ec-1cf03709fd6b",
+      "origin": "mb_graph / API 既存分 2026-12-17",
+      "sha256": "7454d2b454a6ff3ca032740eafbc6cf6b18d134c886bf5d6e71bfb694ca65949"
+    },
+    "mb:f23c84b6-222b-3634-97bf-1d2d891f2606": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "f23c84b6-222b-3634-97bf-1d2d891f2606",
+      "origin": "mb_graph / API 既存分 2026-12-17",
+      "sha256": "7512796748ec43d5152341221d68ea014434b930667ca426c7b130f812a8d178"
+    },
+    "ia:04-fiesta": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "04-fiesta",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "5fd0ab2e5731ce78e26af8baa1c9c029fc6285be002ba142838ccf9024c716ed"
+    },
+    "ia:04-akai-hankachi-omae-to-futari-odoriko": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "04-akai-hankachi-omae-to-futari-odoriko",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "7de2ca380f12d47396266661ea4cd6bb5c0451c4a1b678711455c15b6587e7e0"
+    },
+    "ia:blast-mix-2-with-antronin-artaud": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "blast-mix-2-with-antronin-artaud",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "57f14fe4c5878f4fe182671a2849db072ee0383b3c7ebe93308f53ccb119acdb"
+    },
+    "ia:MOTHER1989soundtrackFLAC": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "MOTHER1989soundtrackFLAC",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "98633c8bc3611d69698b1fd507c0c64270437200e2effbe892bc55d133aa9321"
+    },
+    "ia:kidorikko_st": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "kidorikko_st",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "25c0a6fc35ca4365324bf87361a5761c9cd7b7a3216943efce630d51ce51af99"
+    },
+    "ia:metrofarcematsuri": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "metrofarcematsuri",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "75beca8c3232dc3fc7b451059bcdff398d5223d3cce798565c22175d4b059d72"
+    },
+    "ia:metrofarcematsurim": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "metrofarcematsurim",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "170232b4cf6342706a069b92d9529c0791bf2364ec9b2933ba9ef9fb10e7e724"
+    },
+    "ia:MikuHalmens": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "MikuHalmens",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "4fc77dd3caeb2f35ffd5cdbe93eb0a0de69af850080486139647132f0548a9f6"
+    },
+    "ia:extra-noir-episode-77-japanese-special-part-2": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "extra-noir-episode-77-japanese-special-part-2",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "f938b09ca5eb16bc5cad376869e3c9212118da9bb8af41ba1b45fe1c7a6f77d4"
+    },
+    "ia:79Simon-Dance-punk": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "79Simon-Dance-punk",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "259ba0e505bbb0a2ccc49a81c924a62a4db2298d4671e45f7a1a2825244da7e1"
+    },
+    "ia:ProximoOriente053": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "ProximoOriente053",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "7a4dd397ddee907b0a8f91e963acd12f56538035bf556ad2673c096a5018ba7f"
+    },
+    "ia:the-beatniks-exitentialism": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "the-beatniks-exitentialism",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "5105b258fc52cae8cfb856698bf7de6a73e93464bd99b06555533c839434840b"
+    },
+    "ia:agp141": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "agp141",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "0bae62778fa365b20be8f8e458bd48a672e7c877432cc4017219e3fa2e8c4701"
+    },
+    "ia:agp142": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "agp142",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "73b2ab761d72b49600355cfbec927e1d4af4acd4721193dcf286e2c7899fd4b7"
+    },
+    "ia:agp143": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "agp143",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "ac006500156ab14146e32a4c9321da19da9196922add247e92fa58ffe2e2d79f"
+    },
+    "ia:agp144": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "agp144",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "fa303ce5a4f0ab8e6ef36fa664f043db5e5579529741b27d7492fb4f4c8b0d39"
+    },
+    "ia:agp181": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "agp181",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "268dcd3454e484806188404959ccc956c2d8f5cc9d1f007af38c6bc23aa10830"
+    },
+    "ia:agp_182": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "agp_182",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "c66c51c38eb0bb6a995f47fb059b4d1540578d229c92b8bf7459fca165a172e7"
+    },
+    "ia:MusicUnderTheMoon2011-04-05": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "MusicUnderTheMoon2011-04-05",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "7d98f1dcc3a34247acd247a9a54096c1508fb0b22d3957b3d118a570a7e0c3b4"
+    },
+    "ia:MusicUnderTheMoon2011-10-18": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "MusicUnderTheMoon2011-10-18",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "c3cdce2f0e2642cf1807c9734beb742fbcfd8f3e51acc346b363e4aaf0bb7198"
+    },
+    "ia:MusicUnderTheMoon2011-08-09": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "MusicUnderTheMoon2011-08-09",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "a91f5d9b4249c49ebddca45415363b81122423eb6da2c910e09f36f4d3021abe"
+    },
+    "ia:LeBeauBizarre20110911": {
+      "state": "approved",
+      "terms": "ia-index",
+      "original_id": "LeBeauBizarre20110911",
+      "origin": "6cdbad8 / archive.csv",
+      "sha256": "ccf8a71424c0b12febc1e72ed9a8e4a869b72d18986100e43c12db9d7b7c1acc"
+    },
+    "gig-pm-19791124": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19791124",
+      "origin": "4f795fd",
+      "sha256": "4a4d3867d465140b7b9552c253c0b271ae317a530777d8a21f291d003ea42df4"
+    },
+    "gig-pm-19791209": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19791209",
+      "origin": "4f795fd",
+      "sha256": "25b3c3e7f66180d09432187e66e48c341b75532d8074ac0c4ebaeab38f5ef71e"
+    },
+    "gig-pm-19910923": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19910923",
+      "origin": "4f795fd",
+      "sha256": "c13b91ab7fdaa39c8b81df797a68f55d7b326ece36479fe16e058db73d5e071f"
+    },
+    "gig-pm-19930621": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19930621",
+      "origin": "4f795fd",
+      "sha256": "fb01b69235e497908e26c9dc9fda7fb36e76113682cc30b1e5190733df48220b"
+    },
+    "gig-pm-19971022": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19971022",
+      "origin": "4f795fd",
+      "sha256": "ed870a9133e359363530d058a600f26d9a7efd34a64b473d0c6d74ce745c20c7"
+    },
+    "gig-pm-19791124/trk-pm-0001": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19791124/trk-pm-0001",
+      "origin": "4f795fd",
+      "sha256": "1896decec6004daab7c12f9a6b961976227fbcd9931fd7a33cc5c8e9fff2f410"
+    },
+    "gig-pm-19791124/trk-pm-0002": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19791124/trk-pm-0002",
+      "origin": "4f795fd",
+      "sha256": "807b7e95fad4e0cee8857bb26c61e9ca82b88d1f961b526a290ed0622e43da69"
+    },
+    "gig-pm-19791209/trk-pm-0001": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19791209/trk-pm-0001",
+      "origin": "4f795fd",
+      "sha256": "0473565576019aa01ede6b15db293806cd395addf98442d4a6c70aea2c0bc01a"
+    },
+    "gig-pm-19910923/trk-pm-0004": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19910923/trk-pm-0004",
+      "origin": "4f795fd",
+      "sha256": "31794a3f48d0c33c5988f2415b9d8c6acf0fba8cf89847e92d28b84786d259cc"
+    },
+    "gig-pm-19930621/trk-pm-0003": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19930621/trk-pm-0003",
+      "origin": "4f795fd",
+      "sha256": "f66a7cd2968bbc9f0b3511be5ee27dda03ca8235672b7cb319e7855e5b7cacb4"
+    },
+    "gig-pm-19930621/trk-pm-0005": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19930621/trk-pm-0005",
+      "origin": "4f795fd",
+      "sha256": "33804dd7301fb3aff12947fb46c4eb5f32345c412018ed19f5ca7352d88c9b43"
+    },
+    "gig-pm-19971022/trk-pm-0003": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19971022/trk-pm-0003",
+      "origin": "4f795fd",
+      "sha256": "4e6bd92299294f866593fc68b9fe17507df989c1cb7e77c0156ae04f97ba415c"
+    },
+    "gig-pm-19971022/trk-pm-0005": {
+      "state": "approved",
+      "terms": "concert",
+      "original_id": "gig-pm-19971022/trk-pm-0005",
+      "origin": "4f795fd",
+      "sha256": "42d9a579c2c543ddb510636a9974d4b5212283892dfb56e2bcea09ec7479d095"
+    },
+    "video:gig-pm-19791124": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://www.youtube.com/watch?v=DTC2Y0FCDko",
+      "origin": "4f795fd / 記事中の参照",
+      "sha256": "22fb3a91044fbfb564eeb1ba55f627b2b42e048ce582ef278125d8f3f8c783d2"
+    },
+    "video:gig-pm-19791209": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://www.youtube.com/watch?v=6BTU9TkcJSE",
+      "origin": "4f795fd / 記事中の参照",
+      "sha256": "876bba595ab6d1c8b9fa2abcc564c5dc8f967abb95c8c540273aba842655995e"
+    },
+    "segment:trk-0001:1:U5s40-A6gxQ": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/U5s40-A6gxQ",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "c6efea9af137a73db74c2975db293ce3584ddff0f214e252612221233069fcac"
+    },
+    "segment:trk-0001:1:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "7dc39219eab26adb17843dc70239f5332c04d6070e51e3a97028628503deaf43"
+    },
+    "segment:trk-0002:2:U5s40-A6gxQ": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/U5s40-A6gxQ",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "4d2f2a60648e648c06bd3817245ae7235da32acf02a100f0c232225218e2adc3"
+    },
+    "segment:trk-0002:8:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "8e76117849aba9731fad2270af7d9b73c4176a1470502f39757d8fb3c8248935"
+    },
+    "segment:trk-0003:3:U5s40-A6gxQ": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/U5s40-A6gxQ",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "c5ac52ee8d8a2930240204789eff485225d7d3b0cc7604059c34ef8734feefe3"
+    },
+    "segment:trk-0003:2:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "0113ce6ea87d00adb15b363c304561f8c27e751a1747090ab93a8bfdf5d88aa2"
+    },
+    "segment:trk-0004:4:U5s40-A6gxQ": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/U5s40-A6gxQ",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "531ddb4a4eb5534158427074628beb67640663de353fdf5513c1041a01adb09e"
+    },
+    "segment:trk-0004:3:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "60c50cee141be210be99788a99165b1206adb2c88233339bd9e97b24d72e2e71"
+    },
+    "segment:trk-0005:1:f_CsIyWdeRw": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/f_CsIyWdeRw",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "fac4943d4c9841e0a1fa8d360af1fce0ca3ede48542bb3c34a7a818d5c0d8641"
+    },
+    "segment:trk-0005:9:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "263198684332fa7c0aa6e86307903031f7c7f56415c4b7e5aaee3d23688d8ff5"
+    },
+    "segment:trk-0006:2:f_CsIyWdeRw": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/f_CsIyWdeRw",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "928e287086a34ee239381171a4f4d6fafed773a63d5767e9f5f6b757a7482ba8"
+    },
+    "segment:trk-0006:12:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "58b7b6d4492921598c78865cfd5e50c8ceb72c15262edb18718aca8e9fe7ae14"
+    },
+    "segment:trk-0007:3:f_CsIyWdeRw": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/f_CsIyWdeRw",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "118225abb890e359af5328a20038b91de3026aff8ce60f3bd329472a1d0b997e"
+    },
+    "segment:trk-0007:11:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "db4e71e59c101ce0e681c84c3fb8adac9a3838b458c5eb92e25b7481c90db849"
+    },
+    "segment:trk-0008:4:f_CsIyWdeRw": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/f_CsIyWdeRw",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "2be7ba72ebc933185e7f97efafe7463418dc97c0b02e12253e60ec9dc94c13cf"
+    },
+    "segment:trk-0008:10:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "8df8ac936118fb595f42bc93b481026165acf7d31a8b07ad26dff3b14dde19dc"
+    },
+    "segment:trk-0009:4:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "27a22e4b2d7c982033001ddb5f4d566f36c778ea854b20b3a6d034333720019e"
+    },
+    "segment:trk-0010:5:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "de1e5260b960944fe6c72f7eb8ba9da58b8ff4db59acc6e24aba3c0f4ff77b06"
+    },
+    "segment:trk-0011:6:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "e51335256470439869b5365a523e2a0d3927765558606d2fe67a3e696c661ff6"
+    },
+    "segment:trk-0012:7:NbF3cuIRn1I": {
+      "state": "approved",
+      "terms": "yt-reference",
+      "original_id": "https://youtu.be/NbF3cuIRn1I",
+      "origin": "59fd8da / 手動曲順対照",
+      "sha256": "e725d895eb5be9bd090a75aa0fa68e0da87e894487cb81d7f1dbe83a2708d0c0"
+    },
+    "rel-ad-1989-recrec": {
+      "state": "approved",
+      "terms": "edition",
+      "original_id": "rel-ad-1989-recrec",
+      "origin": "販売店と照合済みの旧書誌。掲載表記に限定",
+      "sha256": "f4f972211445cd0816b41c6df1c90fbefda2afcb21372463b43080434085d847"
+    },
+    "rel-ad-1989-zero": {
+      "state": "approved",
+      "terms": "edition",
+      "original_id": "rel-ad-1989-zero",
+      "origin": "販売店と照合済みの旧書誌。掲載表記に限定",
+      "sha256": "e3db8fe17698ab108f5f04d9ea81f03006f0ddd848f23ca9fbc195815d45e650"
+    },
+    "rel-ad-2001-rer": {
+      "state": "approved",
+      "terms": "edition",
+      "original_id": "rel-ad-2001-rer",
+      "origin": "販売店と照合済みの旧書誌。掲載表記に限定",
+      "sha256": "8001de7bd4725a406c2636dad2db4dfd829b941bf6a6bc87cdd24236772e3277"
+    },
+    "mb-member:ent-0001:ent-0002": {
+      "state": "approved",
+      "terms": "mb-core",
+      "original_id": "8914bfb7-21dc-45e3-8610-6fbe99b90145/b96d4cb4-873c-4853-a2e0-d4a3ba5af147",
+      "origin": "mb_graph 2026-12-17 双方向の名義IDと所属方向を照合",
+      "sha256": "b2f7f140e379e8e7addb58915b6066fe89b8ba09bc646258203143fcbfa7c6df"
     }
   },
   "withdrawn": []

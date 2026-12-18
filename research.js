@@ -19,7 +19,10 @@ function sourceMatrix(entry){
     note: rights.attribution+' · '+rights.license+' · 編集確認 '+rights.checked})
    continue
   }
-  add(row[0]==='MusicBrainz'?'database':'recordings',{service:row[0],title:row[1],url:row[2],row,note:row[3]})
+  const evidence=editorial&&[...D.albums,...D.ia,...D.web_items].find(x=>x.url===row[2]||(x.release_group&&row[2].endsWith('/'+x.release_group)))
+  const policy=evidence&&D.provenance[evidence.evidence]
+  const note=policy?[row[3],policy.attribution,policy.license].join(' · '):row[3]
+  add(row[0]==='MusicBrainz'?'database':'recordings',{service:row[0],title:row[1],url:row[2],row,note})
  }
  for(const id of entry.groups)add('database',{service:'MusicBrainz',title:'作品グループ',url:'https://musicbrainz.org/release-group/'+id})
  for(const x of D.external_links||[]){
@@ -89,9 +92,11 @@ function renderResearchMemo(root,key,title,urls){
  try{area.value=localStorage.getItem(storage)||''}catch{}
  const status=put(disclosure,'small','この端末だけに保存。')
  area.oninput=()=>{try{localStorage.setItem(storage,area.value);status.textContent='保存済み（この端末）'}catch{status.textContent='保存できません'}}
- btn(disclosure,'資料リスト・メモをJSON出力',()=>{
+ const permitted=new Set(Object.values(D.provenance||{}).filter(x=>x.bulk).map(x=>x.source))
+ const include=!editorial||urls.every(url=>permitted.has(url))
+ btn(disclosure,include?'資料リスト・メモをJSON出力':'自分のメモのみJSON出力',()=>{
   if(!globalThis.Blob||!globalThis.URL?.createObjectURL)return
-  const blob=new Blob([JSON.stringify({version:1,key,title,urls,note:area.value},null,2)],{type:'application/json'})
+  const blob=new Blob([JSON.stringify({version:1,...(include?{key,title,urls}:{}),note:area.value},null,2)],{type:'application/json'})
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='onban-research.json';link.click();URL.revokeObjectURL(url)
  })
 }
@@ -167,6 +172,13 @@ function openResearchIndex(kind,value,write=true){
 function renderResearchIndexes(criteria){
  const root=$('indexResults');root.replaceChildren();root.hidden=true
  if(criteria.mode!=='explore'||criteria.current||!criteria.q||criteria.area||criteria.channel||criteria.source||criteria.recordKind||criteria.iaCollection)return
+ const tokens=words(criteria.q)
+ const concerts=tokens.length?D.concerts.filter(g=>tokens.every(t=>norm([g.title,g.venue,g.date,label(g.artist_id)].join(' ')).includes(t))):[]
+ if(concerts.length){
+  root.hidden=false
+  put(root,'h3','公演記録 · '+concerts.length+' 件')
+  for(const g of concerts)concertAnchor(root,g)
+ }
  const matches=featureMatches(criteria.q)
  if(matches.length){
   root.hidden=false

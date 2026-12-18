@@ -79,12 +79,15 @@ export(Path('catalogue.json'))
     def test_provenance(self):
         for bulk in (True,False):
             d=catalog(bulk=bulk)
-            for k in ('rows','metrics','ia','discogs_catalog','discogs_credits','credits','artwork','work_matches'):
+            for k in ('rows','metrics','discogs_catalog','discogs_credits','credits','artwork','work_matches'):
                 self.assertFalse(d[k])
             for k in ('documents','entity_links','entity_places','work_places','web_items'):
                 for row in d[k]:
                     evidence = d['provenance'][row['evidence']]
-                    self.assertEqual(evidence['source'],row.get('source_url',row.get('url')))
+                    if row.get('source')=='YouTube':
+                        self.assertEqual(evidence['source'].split('&')[0].split('=')[-1],row['url'].split('/')[-1])
+                    else:
+                        self.assertEqual(evidence['source'],row.get('source_url',row.get('url')))
                     self.assertTrue(evidence['license'] and evidence['attribution'])
                     self.assertTrue(not bulk or evidence['bulk'])
             self.assertTrue(all(d['provenance'][p['place_id']]['license'] for p in d['places']))
@@ -137,3 +140,58 @@ export(Path('catalogue.json'))
             cache.update('test','y','private',now,end)
             cache.revoke('test')
             self.assertIsNone(cache.read('test','y'))
+
+    def test_independent_purposes_and_eligibility(self):
+        policy=publication.load('publication.json')
+        value={'paper':'test'}
+        policy['decisions']['example']=dict(terms='index',state='approved',
+                                          sha256=publication.fingerprint(value))
+        terms=policy['terms']['index']
+        terms.update(display=True,bulk=False)
+        self.assertTrue(publication.permit(policy,'example',value))
+        self.assertIsNone(publication.permit(policy,'example',value,True))
+        terms.update(display=False,bulk=True)
+        self.assertIsNone(publication.permit(policy,'example',value))
+        self.assertTrue(publication.permit(policy,'example',value,True))
+        terms.update(display=True)
+        for field,invalid in [('permanent',False),('link',False),('eligibility','unknown'),
+                              ('license',''),('terms_version',''),('acquisition','api')]:
+            with patch.dict(terms,{field:invalid}):
+                self.assertIsNone(publication.permit(policy,'example',value))
+
+    def test_core_columns_and_withdrawn_sources(self):
+        load=publication.load
+        records=load('permanent/records.json')
+        refs=load('references/records.json')
+        policy=load('publication.json')
+        mb=next(k for k in records if k.startswith('mb:'))
+        records[mb]['fields'].update(tags='SUPPLEMENTARY',rating='SCORE',cover='IMAGE')
+        policy['decisions'][mb]['sha256']=publication.fingerprint([records[mb],refs[mb]])
+        policy['withdrawn']=['gig-pm-19791124','agp141','trk-0001','ent-0002']
+        def changed(name):
+            return {'publication.json':policy,'permanent/records.json':records}.get(name) or load(name)
+        with patch('publication.load',side_effect=changed):
+            for bulk in (True,False):
+                d=catalog(bulk=bulk)
+                self.assertEqual(d['provenance'][mb]['license_url'],
+                                 'https://creativecommons.org/publicdomain/zero/1.0/')
+                raw=json.dumps(d)
+                for forbidden in ('SUPPLEMENTARY','SCORE','IMAGE','agp141','gig-pm-19791124',
+                                  'DTC2Y0FCDko','trk-0001','ent-0002'):
+                    self.assertNotIn(forbidden,raw)
+
+    def test_portable_bundle(self):
+        from publish import bundle
+        with tempfile.TemporaryDirectory() as tmp:
+            dest=Path(tmp)/'site'
+            bundle(dest)
+            with self.assertRaises(FileExistsError):
+                bundle(dest)
+            self.assertEqual({p.name for p in dest.iterdir()},{'catalogue.json','index.html','pages'})
+            display=(dest/'index.html').read_text()
+            bulk=(dest/'catalogue.json').read_text()
+            for token in ['youtu.be/U5s40-A6gxQ','gig-pm-19791124','archive.org/details/agp141']:
+                self.assertIn(token,display)
+                self.assertNotIn(token,bulk)
+            self.assertNotIn('ytmusicapi',display)
+            self.assertNotIn('<iframe',display)

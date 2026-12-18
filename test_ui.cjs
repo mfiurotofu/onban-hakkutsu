@@ -282,10 +282,10 @@ console.log('UI logic OK')
 }else{
  eval(script+'\n'+`
  assert(editorial)
- assert.equal(items.length,D.web_items.length)
+ assert.equal(items.length,D.web_items.length+D.ia.length+D.albums.length)
  assert(!D.rows.length&&!D.credits.length&&!D.discogs_catalog.length)
  for(const item of D.web_items){
-  assert.equal(D.provenance[item.evidence].source,item.url)
+  if(item.source==='編集書誌')assert.equal(D.provenance[item.evidence].source,item.url)
   assert(openRecord('source:'+item.url,false))
   closeRecord(false)
  }
@@ -302,6 +302,20 @@ console.log('UI logic OK')
   assert.equal(featureMatches('ＦＪＳＰ５１１')[0][0].key,'edition:gozira-lp')
  }
  for(const key of Object.keys(D.features)){assert(openRecord(key,false));closeRecord(false)}
+ for(const album of D.albums){
+  assert(records.byKey.has('mb:'+album.release_group))
+  assert(D.provenance[album.evidence].license.startsWith('CC0'))
+ }
+ for(const [prefix,rows,field] of [['concert:',D.concerts,'concert_id'],['track:',D.tracks,'track_id'],['release:',D.releases,'release_id']]){
+  for(const x of rows){assert(openRecord(prefix+x[field],false));closeRecord(false)}
+ }
+ for(const e of D.entities){
+  const links=outboundGroups(e)
+  if(!['person','group','work'].includes(e.entity_type))continue
+  assert(links.listen.some(x=>x.name==='YouTube Music'&&x.kind==='search'))
+  assert(links.database.some(x=>x.name==='国立国会図書館サーチ'))
+  assert(!Object.values(links).flat().some(x=>['Bandcamp','Discogs'].includes(x.name)))
+ }
  console.log('Public UI logic OK')
  `)
 }

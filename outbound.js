@@ -8,7 +8,7 @@ function outboundGroups(e,options={}){
  const releaseIds=[...new Set([...(options.releaseIds||[]),...D.releases.filter(x=>x.release_group_id===e.entity_id).map(x=>x.release_group_mbid).filter(Boolean)])]
  const confirmed=(D.external_links||[]).filter(x=>e.entity_id&&x.entity_id===e.entity_id&&x.checked_at)
  const shops=[['OTOTOY',web('ototoy.jp')],['mora',web('mora.jp')],['レコチョク',web('recochoku.jp')],['iTunes',web('music.apple.com')],['タワーレコード',web('tower.jp')],['HMV',web('hmv.co.jp')],['ディスクユニオン',web('diskunion.net')],['Amazon','https://www.amazon.co.jp/s?k='+q],['公式ショップ','https://www.google.com/search?q='+q+'%20official%20shop']]
- const streams=[['YouTube','https://www.youtube.com/results?search_query='+q],['Spotify','https://open.spotify.com/search/'+q],['Apple Music','https://music.apple.com/jp/search?term='+q]]
+ const streams=[['YouTube','https://www.youtube.com/results?search_query='+q],['YouTube Music','https://music.youtube.com/search?q='+q],['SoundCloud','https://soundcloud.com/search?q='+q],['Spotify','https://open.spotify.com/search/'+q],['Apple Music','https://music.apple.com/jp/search?term='+q]]
  const addService=(group,name,url,kind='search')=>{
   const known=confirmed.filter(x=>x.purpose===group&&x.service===name&&x.kind==='direct')
   if(known.length){for(const x of known)add(group,name,x.url,'direct','確認 '+x.checked_at)}
@@ -19,9 +19,11 @@ function outboundGroups(e,options={}){
  const page=(D.link_pages||[]).find(x=>e.entity_id&&x.entity_id===e.entity_id&&x.checked_at&&['supplement','replace'].includes(x.mode))
  if(page)add('listen',page.service+'（外部配信一覧）',page.url,'direct','確認 '+page.checked_at)
  if(page?.mode!=='replace')for(const [name,url] of streams.slice(1))addService('listen',name,url)
- addService('database','Discogs',e.discogs_id&&['person','group'].includes(e.entity_type)?'https://www.discogs.com/artist/'+e.discogs_id:'https://www.discogs.com/search/?q='+q,e.discogs_id&&['person','group'].includes(e.entity_type)?'direct':'search')
+ if(!D.provenance)addService('database','Discogs',e.discogs_id&&['person','group'].includes(e.entity_type)?'https://www.discogs.com/artist/'+e.discogs_id:'https://www.discogs.com/search/?q='+q,e.discogs_id&&['person','group'].includes(e.entity_type)?'direct':'search')
  if(releaseIds.length){for(const id of new Set(releaseIds))add('database','MusicBrainz','https://musicbrainz.org/release-group/'+id,'direct')}
  else addService('database','MusicBrainz',e.mbid&&['person','group'].includes(e.entity_type)?'https://musicbrainz.org/artist/'+e.mbid:'https://musicbrainz.org/search?query='+q+'&type='+(e.entity_type==='work'?'release_group':e.entity_type==='track'?'recording':'artist'),e.mbid&&['person','group'].includes(e.entity_type)?'direct':'search')
+ addService('database','国立国会図書館サーチ','https://ndlsearch.ndl.go.jp/search?keyword='+q)
+ if(!e.wikidata_id)addService('database','Wikidata','https://www.wikidata.org/w/index.php?search='+q)
  addService('database','Wikipedia','https://ja.wikipedia.org/w/index.php?search='+q)
  if(e.wikidata_id)add('database','Wikidata','https://www.wikidata.org/wiki/'+e.wikidata_id,'direct')
  addService('database','Internet Archive','https://archive.org/search?query='+q)

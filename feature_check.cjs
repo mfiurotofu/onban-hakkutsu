@@ -131,6 +131,17 @@ async function check(browser,width){
  assert.equal(await p.locator('#list .record').count(),1)
  await p.close()
 
+ const archive=await visit(browser,width,'index.html#record=mb%3Ab00a525e-9b65-4665-b83f-5f031e41cf7e')
+ assert.match(await archive.locator('#recordDetail h2').innerText(),/London Scene/)
+ assert.equal(await archive.locator('iframe,video,audio').count(),0)
+ assert(await archive.locator('a[href^="https://music.youtube.com/search"]').count())
+ await follow(archive,'#recordBack button','一覧')
+ await archive.locator('#q').fill('同志社大学祭')
+ await follow(archive,'#indexResults a','同志社大学祭')
+ await follow(archive,'#recordDetail a','ヘルス・エンジェル')
+ assert.match(await archive.locator('#recordDetail h2').innerText(),/ヘルス/)
+ await archive.close()
+
  const s=await visit(browser,width,'feature-gozira.html',false)
  for(const [caption,file] of [['FJSP511','edition-gozira-lp.html'],['レコードの日','document-record-day-fjsp511.html'],['FJSP511','edition-gozira-lp.html'],['MR.KITE','credit-gozira-mr-kite.html']]){
   await s.locator('a').filter({hasText:caption}).first().press('Enter')

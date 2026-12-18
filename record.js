@@ -61,6 +61,7 @@ function recordAnchor(parent,title,entry){
  return link
 }
 function artworkOptions(entry,row){
+ if(D.provenance)return [] // No image rights follow from a bibliographic grant.
  const out=[]
  const verified=(D.artwork||[]).filter(x=>x.record_key===entry.key||x.record_key==='source:'+row?.[2])
  for(const x of verified)out.push({url:x.image_url,label:'確認済みアートワーク',source:x.source_url,kind:'cover'})
@@ -123,6 +124,7 @@ function openRecord(key,write=true){
  const info=put(head,'div');put(info,'small',entry.kind)
  const h=put(info,'h2',entry.title);h.dir='auto'
  if(entry.kind==='編集書誌')put(info,'p',row[3])
+ else if(editorial&&row[0]==='YouTube')put(info,'p','当室の曲順対照から辿る外部資料です。使用盤や録音の一致は未確認です。')
  else if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
  const credit=put(info,'div');credit.id='recordArtCredit'
  const artists=workArtists(entry.work);for(const artist of artists)btn(info,caption(artist),()=>openNode(artist))
@@ -143,8 +145,9 @@ function openRecord(key,write=true){
  renderRecordRelations(root,entry,ids)
  renderWorkMatchEvidence(root,entry)
  renderSourceCredits(root,[entry.work])
- if(entry.work){
-  const editions=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
+ const relatedWork=entry.work||(entry.kind==='編集書誌'&&ids.find(id=>entities.get(id)?.entity_type==='work'))
+ if(relatedWork){
+  const editions=(D.releases||[]).filter(x=>x.release_group_id===relatedWork)
   if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
  }
  renderEditionComparison(root,entry)
