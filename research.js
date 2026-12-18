@@ -132,7 +132,7 @@ function renderArtistWorks(root,id){
  if(!works.length)return
  const details=put(root,'details');put(details,'summary','作品ページ')
  for(const w of works){const line=put(details,'div'),entry=records.byKey.get('work:'+w)
-  if(entry)recordAnchor(line,entry.title,entry);else btn(line,label(w),()=>openNode(w))
+  if(entry)recordAnchor(line,entry.title,entry);else btn(line,label(w),()=>openEntity(w))
  }
 }
 function subjectTags(x){return [...new Set((x.topics||'').split(' | ').map(s=>s.trim()).filter(Boolean))]}
@@ -291,7 +291,7 @@ function openReleasePage(id,write=true){
  put(hero,'h2',label(r.release_group_id));put(hero,'p',releaseCaption(r))
  trailAnchor(hero,r.release_group_id)
  const work=records.byKey.get('work:'+r.release_group_id)
- if(work)recordAnchor(hero,'作品全体へ',work);else btn(hero,'作品情報へ',()=>openNode(r.release_group_id))
+ if(work)recordAnchor(hero,'作品全体へ',work);else btn(hero,'作品情報へ',()=>openEntity(r.release_group_id))
  const info=put(root,'section');put(info,'h3','版情報')
  for(const [field,title] of [['release_date','発売時期'],['label','レーベル'],['catalog_no','規格番号'],['release_country','発売国']]){
   const line=put(info,'article');put(line,'small',title)
@@ -340,7 +340,7 @@ function renderEnrichedRelations(root,subjects){
   list.replaceChildren()
   for(const x of rows.slice(0,limit)){
    const line=put(list,'article'),id=local.get(x.target_id)
-   if(id&&x.kind!=='identity_candidate')btn(line,label(id),()=>openNode(id))
+   if(id&&x.kind!=='identity_candidate')btn(line,label(id),()=>openEntity(id))
    else if(x.kind!=='identity_candidate')recordAnchor(line,x.title,{key:'mbartist:'+x.target_id})
    else a(line,x.title+' ↗','https://musicbrainz.org/artist/'+x.target_id)
    put(line,'small',({artist_relation:'関係記載',co_credit:'同一作品の名義クレジット',identity_candidate:'名称一致候補'}[x.kind])+' · '+[x.detail,x.date_from,x.date_to].filter(Boolean).join(' · '))
@@ -365,13 +365,13 @@ function renderRecordRelations(root,entry,ids){
  const section=put(root,'section');put(section,'h3','関連名義・作品')
  for(const id of related){
   if(!entities.has(id)||id===entry.work)continue
-  const line=put(section,'article');btn(line,caption(id),()=>openNode(id))
+  const line=put(section,'article');btn(line,caption(id),()=>openEntity(id))
   for(const edge of explicit.filter(x=>x.subject_id===id||x.object_id===id)){
    const row=put(line,'div');put(row,'span',edge.detail||edge.predicate);if(edge.source_url)a(row,'出典 ↗',edge.source_url)
   }
  }
  const others=[...new Set(links.flatMap(x=>[x.subject_id,x.object_id]))].filter(id=>!keys.has(id)&&id!==entry.work&&entities.has(id))
- if(others.length){const details=put(section,'details');put(details,'summary','登録済み関係をたどる（'+others.length+'件）');for(const id of others.slice(0,40))btn(details,caption(id),()=>openNode(id))}
+ if(others.length){const details=put(section,'details');put(details,'summary','登録済み関係をたどる（'+others.length+'件）');for(const id of others.slice(0,40))btn(details,caption(id),()=>openEntity(id))}
  const distinct=[...new Map(albums.map(x=>[x.release_group,x])).values()]
  if(distinct.length){const details=put(section,'details');put(details,'summary','関連名義の作品（'+distinct.length+'件）')
   const list=put(details,'div')
@@ -419,7 +419,7 @@ function renderWorkMatchEvidence(root,entry){
   for(const x of credits){
    const row=put(subsection,'article')
    const local=D.entities.filter(e=>e.mbid===x.artist_mbid)
-   if(local.length===1)btn(row,x.credited_name,()=>openNode(local[0].entity_id))
+   if(local.length===1)btn(row,x.credited_name,()=>openEntity(local[0].entity_id))
    else a(row,x.credited_name,'https://musicbrainz.org/artist/'+x.artist_mbid)
    put(row,'small',x.role);a(row,'版の出典',x.source_url)
   }

@@ -126,7 +126,7 @@ if(editorial){
  $('q').placeholder='名義・作品・書誌・公演・URL'
 }
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]));options('iaCollection',D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))
-let current='',trail=[],hits=[],pos=0,mode='explore'
+let current='',trail=[],hits=[],hitMatches=null,pos=0,mode='explore'
 /*CONCERT_MODULE*/
 /*TRACK_MODULE*/
 /*RESEARCH_MODULE*/
@@ -231,11 +231,11 @@ function showReading(p,x,full){
  if(x.evidence){
   put(line,'small',x.kind+' · '+new URL(x.url).hostname)
   recordAnchor(line,x.title,{key:'source:'+x.url})
-  if(full)for(const id of x.subjects||[x.entity_id])trailAnchor(line,id)
+  if(full){const who=put(line,'div');for(const id of x.subjects||[x.entity_id])trailAnchor(who,id)}
   return
  }
  put(line,'small',(x.category||x.kind+' · '+x.credit)+' · '+x.url.split('/')[2])
- if(full)btn(line,label(x.entity_id),()=>openNode(x.entity_id))
+ if(full)btn(line,label(x.entity_id),()=>openEntity(x.entity_id)).className='docEntity'
  a(line,x.title+' ↗',x.url)
  if(x.edition)put(line,'div',x.edition)
 }
@@ -361,6 +361,8 @@ function renderSharedDocuments(id){
  }
  if(shared.length>20)put(root,'small','先頭20件を表示。全件は文献タブから確認できます。')
 }
+// One door for names: the fixed page when the name has one, the index panel otherwise.
+function openEntity(id){if(hasRoute(id))return openEntityPage(id);openNode(id);return true}
 function openNode(id,record=true){
  if(recordActive)closeRecord(true)
  if(record&&current!==id){
@@ -497,6 +499,25 @@ function lookupCatalogueURL(input){
  return {matching,entityMatches,placeMatches,unsupported:service==='unsupported'&&!verified.size}
 }
 let loose=false
+// Which field of a row a free-text query matched, strongest first. Matching
+// uses search-only normalisation; stored titles, labels and text never change.
+function matchField(row,tokens,raw){
+ const [src,t,u,desc,ch,area,id,ids]=row
+ const keyOf=s=>words(s).join(' ')+' '+norm(s)
+ const every=keys=>tokens.every(tok=>keys.some(k=>has(k,tok)))
+ if(ids.flatMap(i=>relations.editions(i)).some(x=>x.catalog_no&&tokens.includes(norm(x.catalog_no))))return {rank:0,field:'品番'}
+ if(norm(t)===norm(raw))return {rank:0,field:'原題'}
+ if(every([keyOf(t)]))return {rank:1,field:'原題'}
+ if(every(ids.flatMap(i=>entities.get(i)?.labels||[]).map(keyOf)))return {rank:2,field:'名義'}
+ if(every([keyOf(desc)]))return {rank:3,field:'説明'}
+ return {rank:4,field:'本文'}
+}
+function candidateRank(e,tokens,raw){
+ const keyOf=s=>words(s).join(' ')+' '+norm(s)
+ if(e.labels.some(n=>norm(n)===norm(raw)))return 0
+ if(e.labels.some(n=>tokens.every(tok=>has(keyOf(n),tok))))return 1
+ return 2
+}
 function readCriteria(free){
  return {
   mode,current,free,q:$('q').value.trim(),
@@ -531,6 +552,11 @@ function searchCatalog(criteria,saved){
  })
  const order=criteria.order||(mode==='dig'&&!editorial?'low':'catalogue')
  hits=orderCatalogue(hits,order==='low'&&mode!=='dig'?'catalogue':order,row=>observation(row,metric)?.[0])
+ let matches=null
+ if(q&&!current&&!urlResult&&!ambiguous&&mode==='explore'&&order==='catalogue'){
+  matches=new Map(hits.map(row=>[row,matchField(row,tokens,q)]))
+  hits=hits.slice().sort((a,b)=>matches.get(a).rank-matches.get(b).rank)
+ }
  const documents=mode==='explore'&&!current&&q&&!ambiguous&&!b&&!c&&!source&&!recordKind&&!iaCollection
   ?[...D.documents,...D.reading].filter(x=>{
    if(urlResult)return x.url===q||x.archive_url===q||urlResult.entityMatches.some(e=>e.entity_id===x.entity_id)
@@ -538,7 +564,8 @@ function searchCatalog(criteria,saved){
    const key=words(text).join(' ')+' '+norm(text)
    return groups.every(g=>g.some(k=>has(key,k)))
   }):[]
- return {hits,ambiguous,candidates:candidates.slice(0,12),urlResult,documents}
+ const rankedCandidates=q&&!urlResult?candidates.slice().sort((a,b)=>candidateRank(a,tokens,q)-candidateRank(b,tokens,q)):candidates
+ return {hits,ambiguous,candidates:rankedCandidates.slice(0,12),urlResult,documents,matches}
 }
 function filter(free=loose){
  loose=free
@@ -546,7 +573,7 @@ function filter(free=loose){
  renderedQuery=$('q').value
  const {q,area:b,channel:c,source,recordKind,iaCollection}=criteria
  const result=searchCatalog(criteria,bookmarks)
- hits=result.hits
+ hits=result.hits;hitMatches=result.matches||null
  renderTrackResults(criteria)
  const featureCount=renderResearchIndexes(criteria)
  const {ambiguous,candidates,urlResult}=result
@@ -559,7 +586,7 @@ function filter(free=loose){
  $('limit').disabled=criteria.limitMode==='missing'
  const s=$('suggest')
  s.replaceChildren()
- for(let e of candidates)btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
+ for(let e of candidates)btn(s,caption(e.entity_id),()=>openEntity(e.entity_id))
  for(const p of urlResult?.placeMatches||[])btn(s,p.display_name+'（場所）',()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw();$('locations').scrollIntoView({block:'start'})})
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?(editorial?'書誌を掘る':'無名盤発掘'):q||b||c||source||recordKind||iaCollection?'検索結果':'全資料'
@@ -599,7 +626,7 @@ function drawWander(){
  if(!row){put(root,'p','すべて引きました。リセットすると再び引けます。');return}
  drawSeen.add(row[2]);const el=put(root,'article')
  put(el,'small',shelfKey(row)+' · '+drawSeen.size+' 件目')
- recordAnchor(el,row[1],records.byRow.get(row));for(const id of row[7])btn(el,caption(id),()=>openNode(id))
+ recordAnchor(el,row[1],records.byRow.get(row));for(const id of row[7])btn(el,caption(id),()=>openEntity(id))
  const mark=btn(el,'',()=>toggleSave(mark,row));saveLabel(mark,row)
  $('wanderDraw').disabled=!hits.some(x=>!drawSeen.has(x[2]))
 }
@@ -614,7 +641,7 @@ $('digShuffle').onclick=()=>{
  drawSeen.add(row[2]);$('wanderDraw').disabled=!hits.some(x=>!drawSeen.has(x[2]))
  put(p,'small','現在の抽出条件内から無作為に選択')
  recordAnchor(p,row[1],records.byRow.get(row))
- for(const id of row[7])btn(p,caption(id),()=>openNode(id))
+ for(const id of row[7])btn(p,caption(id),()=>openEntity(id))
 }
 function medium(t){return t.match(/cassette|\btape\b|\bDIY\b|self[- ]released|private press|カセット|自主制作/i)?.[0]}
 function idsForRow(row){return row[7]}
@@ -649,6 +676,7 @@ function more(){
   let el=put(outer,'div')
   const title=recordAnchor(el,t,entry);title.className='title';title.dir='auto'
   renderMetadata(el,src,archiveByUrl.get(u),c?desc:desc.split('　')[0])
+  if(hitMatches?.has(row))put(el,'small',hitMatches.get(row).field+'に一致').className='matchField'
   if(!c&&desc.includes('　'))put(el,'small',desc.slice(desc.indexOf('　')+1))
   const save=btn(outer,'',()=>toggleSave(save,row));save.className='save';saveLabel(save,row)
   if(mode==='dig'&&!editorial){
@@ -687,7 +715,7 @@ function draw(){
    pin.title=title+' · '+label(id);pin.style.left=(180+Number(p.lon))/3.6+'%';pin.style.top=(90-Number(p.lat))/1.8+'%'
   }
   el.tabIndex=-1;put(el,'b',(located?i+'　':'未測位　')+title);put(el,'div',kind+' · '+(x.period_label||'時期不明')+' · '+({city:'都市',venue:'会場',country:'国',region:'地域'}[p.precision]||'精度不明'))
-  btn(el,label(id),()=>openNode(id));a(el,'出典',x.source_url)
+  btn(el,label(id),()=>openEntity(id));a(el,'出典',x.source_url)
   if(located&&p.geonames_id)a(el,'座標出典','https://www.geonames.org/'+p.geonames_id)
   if(located&&p.wikidata_id)a(el,'Wikidata','https://www.wikidata.org/wiki/'+p.wikidata_id)
   if(x.note)put(el,'div',x.note);if(x.work_id)put(el,'small','発売国 · '+(D.releases.find(r=>r.release_group_id===id)?.release_country||'未照合'))
@@ -710,7 +738,7 @@ function renderDirectory(limit=80){
   if(provisional){
    if(!tokens.every(t=>e.term.includes(t)))continue
    if(++count>limit)continue
-   const row=btn(list,'',()=>openNode(e.entity_id))
+   const row=btn(list,'',()=>openEntity(e.entity_id))
    const block=put(row,'span',e.display_name)
    put(block,'span',e.channel).className='creditSource'
    put(row,'small',e.total+' 本')
@@ -719,7 +747,7 @@ function renderDirectory(limit=80){
   const type=e.entity_type
   if(kind&&(kind==='rest'?['person','group'].includes(type):kind!==type))continue
   if(!tokens.every(t=>e.labels.some(name=>norm(name).includes(t))))continue
-  const row=btn(list,e.display_name,()=>openNode(e.entity_id))
+  const row=btn(list,e.display_name,()=>openEntity(e.entity_id))
   put(row,'small',types[type]||'その他')
   count++
  }

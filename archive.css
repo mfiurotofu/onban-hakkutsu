@@ -118,6 +118,8 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 .record details a,#root a,#queries a{display:inline-block;margin-right:14px;padding:9px 0;font-size:14px}
 .record small,.record .score{display:block}
 .record .score{color:var(--red);font-size:13px}
+.record .matchField{color:var(--pine);font-weight:700}
+#docs .docEntity,#shelf .docEntity,#crossDocs .docEntity{display:block;margin:2px 0}
 .save{width:44px;height:44px;border:0;background:var(--tint);display:grid;place-items:center;color:var(--pine)}
 .save[aria-pressed=true]{color:white;background:var(--pine)}
 #more,#top{display:block;margin:18px auto;border:1px solid var(--pine);padding-inline:22px}
@@ -137,6 +139,8 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 #archiveContext h3,#relationMap h3{font-size:13px;margin:0 0 8px;color:var(--sub)}
 .archiveContextGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
 .archiveContextGrid button{text-align:left;background:var(--white);font-weight:600;padding:10px}
+.archiveContextGrid>div{background:var(--white);font-weight:600;padding:10px}
+.archiveContextGrid>div strong{display:block;font-size:24px;line-height:1.2;color:var(--pine);font-variant-numeric:tabular-nums}
 .archiveContextGrid button strong{display:block;font-size:24px;line-height:1.2;color:var(--pine);font-variant-numeric:tabular-nums}
 #nodeContents{display:flex;flex-wrap:wrap;gap:0 10px;margin:0 0 10px;border-bottom:1px solid var(--ink);padding-bottom:6px}
 #nodeContents button{padding:5px 0;min-height:44px;color:var(--pine);font-size:13px;text-align:left;text-decoration:underline;text-underline-offset:3px}
