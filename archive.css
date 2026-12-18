@@ -118,6 +118,8 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 .record details a,#root a,#queries a{display:inline-block;margin-right:14px;padding:9px 0;font-size:14px}
 .record small,.record .score{display:block}
 .record .score{color:var(--red);font-size:13px}
+.record .matchField{color:var(--pine);font-weight:700}
+#docs .docEntity,#shelf .docEntity,#crossDocs .docEntity{display:block;margin:2px 0}
 .save{width:44px;height:44px;border:0;background:var(--tint);display:grid;place-items:center;color:var(--pine)}
 .save[aria-pressed=true]{color:white;background:var(--pine)}
 #more,#top{display:block;margin:18px auto;border:1px solid var(--pine);padding-inline:22px}
