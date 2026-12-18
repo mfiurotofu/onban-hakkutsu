@@ -10,15 +10,10 @@ function archiveBranches(id,links){
  }
  return [...grouped.values()].sort((a,b)=>a.id.localeCompare(b.id))
 }
-function sharedArchiveDocuments(id,documents,reading){
- const byURL=new Map()
- for(const row of [...documents,...reading]){
-  if(!row.url)continue
-  if(!byURL.has(row.url))byURL.set(row.url,[])
-  byURL.get(row.url).push(row)
- }
+function sharedArchiveDocuments(id,index){
  const out=[]
- for(const [url,rows] of byURL){
+ for(const url of new Set(index.documents(id).map(row=>row.url).filter(Boolean))){
+  const rows=index.mentions(url)
   const own=rows.find(x=>x.entity_id===id)
   if(!own)continue
   const others=[...new Set(rows.map(x=>x.entity_id).filter(x=>x&&x!==id))]
@@ -26,11 +21,11 @@ function sharedArchiveDocuments(id,documents,reading){
  }
  return out
 }
-function archiveContext(id,data,items){
+function archiveContext(id,index,items){
  const media=items.filter(x=>x[7].includes(id))
- const docs=[...data.documents,...data.reading].filter(x=>x.entity_id===id)
- const relations=archiveBranches(id,data.entity_links)
- return {counts:[['音源・作品資料',media.length,'results'],['文献・読み物',docs.length,'readPanel'],['関連名義・作品',relations.length,'graphPanel'],['地理記録',[...(data.entity_places||[]),...(data.work_places||[])].filter(x=>(x.entity_id||x.work_id)===id).length,'placePanel']]}
+ const docs=index.documents(id)
+ const relations=archiveBranches(id,index.adjacent(id))
+ return {counts:[['音源・作品資料',media.length,'results'],['文献・読み物',docs.length,'readPanel'],['関連名義・作品',relations.length,'graphPanel'],['地理記録',index.entityPlaces(id).length+index.workPlaces(id).length,'placePanel']]}
 }
 
 // Fixed, deterministic radial positions; no centrality or popularity ranking.

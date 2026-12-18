@@ -84,6 +84,7 @@ const types={candidate:'原題候補',group:'楽団',person:'人物',work:'作�
 const caption=id=>label(id)+'（'+types[entities.get(id).entity_type]+'）'
 const exact=v=>D.entities.filter(e=>e.labels.some(n=>norm(n)===norm(v)))
 const archiveByUrl=new Map(D.ia.map(x=>[x.url,x]))
+const relations=relationIndex(D)
 const byVideo=new Map()
 for(const {video_id,entity_id} of D.video_ids){
  if(!byVideo.has(video_id))byVideo.set(video_id,[])
@@ -97,8 +98,8 @@ const tentative=D.credits.map(([name,channel,ids],i)=>{
  for(const video of ids)byVideo.set(video,[id])
  return e
 }).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name,'ja'))
-const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,[x.relation,x.subjects,x.note,x.collections,x.topics,x.recorded_date,x.venue].filter(Boolean).join(' · '),'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
-...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id),...(D.work_matches||[]).filter(r=>r.release_group_mbid===x.release_group).map(r=>r.work_id)]]),
+const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,[x.relation,x.subjects,x.note,x.collections,x.topics,x.recorded_date,x.venue].filter(Boolean).join(' · '),'','',x.youtube_id,relations.archive(x.identifier).map(y=>y.entity_id)]),
+...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...relations.groups(x.release_group).map(r=>r.release_group_id),...relations.matches(x.release_group).map(r=>r.work_id)]]),
 ...(D.web_items||[]).map(x=>x.subjects?
  [x.source,x.title,x.url,[x.note,...x.subjects.map(label)].join(' · '),'','','',x.subjects]:
  [x.source,x.title,x.url,[x.artist,x.release_title,x.note,...(entities.get(x.entity_id)?.labels||[])].filter(Boolean).join(' · '),'','','',x.entity_id?[x.entity_id]:[]]),
@@ -268,7 +269,7 @@ function renderOutbound(e){
 }
 function renderRelationPaths(id){
  const root=$('paths');root.replaceChildren();$('pathPanel').open=false
- const paths=relationPaths(id,D.entity_links).filter(x=>entities.has(x.via)&&entities.has(x.target))
+ const paths=relationPaths(id,relations).filter(x=>entities.has(x.via)&&entities.has(x.target))
  $('pathPanel').hidden=!paths.length
  function show(limit){
   root.replaceChildren()
@@ -292,7 +293,7 @@ function renderNodeContents(){
 /*ARCHIVE_MODULE*/
 function renderArchiveContext(id){
  const root=$('archiveContext');root.replaceChildren()
- const context=archiveContext(id,D,items)
+ const context=archiveContext(id,relations,items)
  if(!context.counts.some(x=>x[1]))return
  put(root,'h3','この名義の資料構成')
  const grid=put(root,'div');grid.className='archiveContextGrid'
@@ -323,7 +324,7 @@ function renderNetworkDiagram(root,id,branches){
 }
 function renderArchiveNetwork(id){
  const root=$('relationMap');root.replaceChildren()
- const branches=archiveBranches(id,D.entity_links)
+ const branches=archiveBranches(id,relations.adjacent(id))
  if(!branches.length)return
  put(root,'h3','関係図')
  const select=put(root,'select');select.setAttribute('aria-label','関係の種類')
@@ -341,7 +342,7 @@ function renderArchiveNetwork(id){
    for(const edge of branch.edges.filter(e=>!select.value||e.predicate===select.value)){
     put(node,'small',relationDescription(edge,id));a(node,'出典',edge.source_url)
    }
-   const beyond=archiveBranches(branch.id,D.entity_links).filter(x=>x.id!==id).length
+   const beyond=archiveBranches(branch.id,relations.adjacent(branch.id)).filter(x=>x.id!==id).length
    if(beyond)put(node,'small','さらに '+beyond+' 名義・作品へ')
   }
   if(shown.length>limit)btn(grid,'続きを表示（'+shown.length+'件）',()=>show(limit+12))
@@ -350,7 +351,7 @@ function renderArchiveNetwork(id){
 }
 function renderSharedDocuments(id){
  const root=$('relatedDocuments');root.replaceChildren()
- const shared=sharedArchiveDocuments(id,D.documents,D.reading)
+ const shared=sharedArchiveDocuments(id,relations)
  if(!shared.length)return
  put(root,'h3','同じ資料に登場する名義')
  for(const x of shared.slice(0,20)){
@@ -377,7 +378,7 @@ function openNode(id,record=true){
  if(e.entity_type==='candidate')put(r,'small',e.channel+' の原題から自動抽出。表記が同じ投稿をまとめています。本人・作品は未確認です。')
  else if(e.status==='provisional')put(r,'small','仮登録 · 名義の同定は未確定です。')
  if(e.entity_type==='work'){
-  for(const x of D.releases.filter(x=>x.release_group_id===id)){
+  for(const x of relations.editions(id)){
    const bits=[x.label,x.catalog_no,x.release_date,x.release_country].filter(Boolean).join(' · ')
    if(bits)put(r,'div',bits)
    if(x.note)put(r,'small',x.note)
@@ -393,9 +394,9 @@ function openNode(id,record=true){
    $('src').value='Internet Archive';filter(true)
   })
  }
- for(let x of [...D.documents,...D.reading])if(x.entity_id===id)showReading($('reading'),x,false)
+ for(let x of relations.documents(id))showReading($('reading'),x,false)
  renderOutbound(e)
- let links=D.entity_links.filter(x=>[x.subject_id,x.object_id].includes(id)).sort((a,b)=>Number(a.predicate==='member_of')-Number(b.predicate==='member_of'))
+ let links=relations.adjacent(id).sort((a,b)=>Number(a.predicate==='member_of')-Number(b.predicate==='member_of'))
  for(let x of links){
   let other=x.subject_id===id?x.object_id:x.subject_id,line=put($('graph'),'article')
   btn(line,label(other),()=>openNode(other));put(line,'small',relationDescription(x,id));a(line,'出典',x.source_url)

@@ -134,7 +134,7 @@ function openRecord(key,write=true){
  const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
  if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
  if(entry.kind==='編集書誌'){
-  const credits=D.documents.filter(x=>x.url===row[2]&&x.credit!=='関連資料')
+  const credits=relations.mentions(row[2]).filter(x=>x.credit!=='関連資料')
   for(const x of credits)put(info,'p',x.credit+' · '+label(x.entity_id))
  }
  const groups=sourceMatrix(entry)
@@ -147,7 +147,7 @@ function openRecord(key,write=true){
  renderSourceCredits(root,[entry.work])
  const relatedWork=entry.work||(entry.kind==='編集書誌'&&ids.find(id=>entities.get(id)?.entity_type==='work'))
  if(relatedWork){
-  const editions=(D.releases||[]).filter(x=>x.release_group_id===relatedWork)
+  const editions=relations.editions(relatedWork)
   if(editions.length){const section=put(root,'section');put(section,'h3','盤・版情報');for(const r of editions){const line=put(section,'article');recordAnchor(line,releaseCaption(r),{key:'release:'+r.release_id});if(r.label)labelAnchor(line,r.label);if(r.note)put(line,'small',r.note);if(r.source_url)a(line,'出典',r.source_url)}}
  }
  renderEditionComparison(root,entry)
@@ -164,7 +164,7 @@ function openRecord(key,write=true){
    put(line,'small','資料元の記載。作品・公演・権利の同定は未確認。')
   }
  }
- const documents=[...D.documents,...D.reading].filter(x=>entry.work&&x.entity_id===entry.work)
+ const documents=relations.documents(entry.work)
  if(documents.length){const section=put(root,'section');put(section,'h3','文献・読み物');for(const x of documents)showReading(section,x,false)}
  renderRecordSearch(root,entry,groups)
  renderResearchMemo(root,entry.key,entry.title,[...new Set([...entry.rows.map(r=>r[2]),...[...groups.values()].flat().map(x=>x.url),...documents.map(x=>x.url)])])

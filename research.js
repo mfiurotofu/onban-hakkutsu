@@ -1,6 +1,6 @@
 // A work page aggregates evidence without silently merging recordings or editions.
 function workArtists(id){
- return [...new Set(D.entity_links.filter(x=>x.object_id===id&&x.predicate==='has_work').map(x=>x.subject_id).filter(x=>entities.has(x)))]
+ return [...new Set(relations.incoming(id).filter(x=>x.predicate==='has_work').map(x=>x.subject_id).filter(x=>entities.has(x)))]
 }
 function workQuery(entry){return [...workArtists(entry.work).map(label),entry.title.replace(/[『』]/g,'')].join(' ')}
 function sourceMatrix(entry){
@@ -110,7 +110,7 @@ function renderURLInvestigation(root,url){
  btn(details,'調査コマンドをコピー',()=>globalThis.navigator?.clipboard?.writeText(command))
 }
 function renderEditionComparison(root,entry){
- const rows=(D.releases||[]).filter(x=>x.release_group_id===entry.work)
+ const rows=relations.editions(entry.work)
  if(rows.length<2)return
  const section=put(root,'section');const comparison=put(section,'details');comparison.className='editionComparison';put(comparison,'summary','版・出典の比較（'+rows.length+'件）')
  put(comparison,'small','版単位の記載。異なる発売年は矛盾とは限りません。空欄は未確認。')
@@ -124,7 +124,7 @@ function renderEditionComparison(root,entry){
 
 function renderArtistWorks(root,id){
  const artist=D.entities.find(e=>e.entity_id===id);if(artist?.discogs_id)renderDiscogsCatalog(root,artist.discogs_id,id)
- const works=[...new Set(D.entity_links.filter(x=>x.subject_id===id&&x.predicate==='has_work').map(x=>x.object_id))]
+ const works=[...new Set(relations.outgoing(id).filter(x=>x.predicate==='has_work').map(x=>x.object_id))]
  const own=records.byKey.get('work:'+id)
  if(own)recordAnchor(root,'作品詳細ページ',own)
  if(!works.length)return
@@ -332,15 +332,15 @@ function renderEnrichedRelations(root,subjects){
  show(30)
 }
 function renderRecordRelations(root,entry,ids){
- const explicit=(D.entity_links||[]).filter(x=>entry.work&&(x.subject_id===entry.work||x.object_id===entry.work))
+ const explicit=relations.adjacent(entry.work)
  const creditIds=[...new Set(explicit.map(x=>x.subject_id===entry.work?x.object_id:x.subject_id))]
  const related=[...new Set([...ids,...workArtists(entry.work),...creditIds])].filter(id=>id!==entry.work)
  const keys=new Set(related)
  for(const r of entry.rows)if(r[0]==='YouTube')keys.add('video:'+r[6])
  // A candidate grouping is channel-local; use its stable sample video from the source index.
  for(const id of related){const e=entities.get(id);if(e?.entity_type==='candidate'){const sample=(D.credits||[]).find(c=>c[0]===e.display_name&&c[1]===e.channel)?.[2]?.[0];if(sample)keys.add('video:'+sample)}}
- const albums=(D.albums||[]).filter(x=>keys.has(x.entity_id)&&!entry.groups.includes(x.release_group))
- const links=D.entity_links.filter(x=>keys.has(x.subject_id)||keys.has(x.object_id))
+ const albums=[...keys].flatMap(relations.albums).filter(x=>!entry.groups.includes(x.release_group))
+ const links=[...new Set([...keys].flatMap(relations.adjacent))]
  const evidence=mbEvidence([...keys])
  if(!related.length&&!albums.length&&!links.length&&!evidence.length)return
  const section=put(root,'section');put(section,'h3','関連名義・作品')

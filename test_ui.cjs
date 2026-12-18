@@ -142,14 +142,14 @@ assert.equal(drawCatalogue(sampleRows,'shelf',new Set(),()=>0.51)[2],'u3')
 assert.equal(drawCatalogue(sampleRows,'item',new Set(['u1','u2','u3']),()=>0),null)
 assert.equal(orderCatalogue(sampleRows,'title',()=>0)[0][2],'u2')
 assert.equal(sampleRows[0][2],'u1')
-const paths=relationPaths('a',[{subject_id:'a',object_id:'b',predicate:'p',source_url:'1'},{subject_id:'b',object_id:'c',predicate:'q',source_url:'2'}])
+const paths=relationPaths('a',relationIndex({entity_links:[{subject_id:'a',object_id:'b',predicate:'p',source_url:'1'},{subject_id:'b',object_id:'c',predicate:'q',source_url:'2'}]}))
 assert.equal(paths.length,1);assert.equal(paths[0].via,'b');assert.equal(paths[0].target,'c')
 buttons.explore.onclick();reset();$('wanderDraw').onclick();assert.equal(drawSeen.size,1)
 $('wanderDraw').onclick();assert.equal(drawSeen.size,2)
 $('wanderReset').onclick();assert.equal(drawSeen.size,0)
 const branches=archiveBranches('a',[{subject_id:'a',object_id:'b',predicate:'member_of'},{subject_id:'b',object_id:'a',predicate:'performed_on'},{subject_id:'b',object_id:'c',predicate:'p'}])
 assert.equal(branches.length,1);assert.equal(branches[0].edges.length,2)
-assert.deepEqual(sharedArchiveDocuments('a',[{entity_id:'a',url:'u',title:'Book'},{entity_id:'b',url:'u',title:'Book'}],[]),[{url:'u',title:'Book',others:['b']}])
+assert.deepEqual(sharedArchiveDocuments('a',relationIndex({documents:[{entity_id:'a',url:'u',title:'Book'},{entity_id:'b',url:'u',title:'Book'}]})),[{url:'u',title:'Book',others:['b']}])
 openNode('ent-0001')
 assert($('relationMap').children.length>0)
 assert($('archiveContext').children.length>0)
@@ -282,6 +282,26 @@ console.log('UI logic OK')
 }else{
  eval(script+'\n'+`
  assert(editorial)
+ for(const edge of D.entity_links){
+  assert(relations.outgoing(edge.subject_id).includes(edge))
+  assert(relations.incoming(edge.object_id).includes(edge))
+  assert(edge.source_url && edge.evidence)
+ }
+ const announced={concert_id:'show',artist_id:'',name_as_listed:'Same',status:'announced'}
+ const slot={concert_id:'show',track_id:'',position:2,evidence:['statement-1']}
+ const probe=relationIndex({concerts:[announced],concert_tracks:[slot],
+  entity_links:[{subject_id:'a',object_id:'b',detail:'作曲'},{subject_id:'a',object_id:'b',detail:'編曲'},
+  {subject_id:'b',object_id:'c'},{subject_id:'c',object_id:''}]})
+ assert.deepEqual(probe.concerts('Same'),[])
+ assert.deepEqual(probe.concerts(''),[])
+ assert.equal(probe.songs('show')[0],slot)
+ assert.deepEqual(probe.performances(''),[])
+ assert.equal(probe.adjacent('c').length,1)
+ assert.equal(relationPaths('a',probe).length,2)
+ for(const song of D.concert_tracks){
+  assert(relations.songs(song.concert_id).includes(song))
+  assert(relations.performances(song.track_id).includes(song))
+ }
  assert.equal(items.length,D.web_items.length+D.ia.length+D.albums.length)
  assert(!D.rows.length&&!D.credits.length&&!D.discogs_catalog.length)
  for(const item of D.web_items){
