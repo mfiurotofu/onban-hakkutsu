@@ -134,7 +134,7 @@ function openRecord(key,write=true){
  else if(editorial&&row[0]==='YouTube')put(info,'p','当室の曲順対照から辿る外部資料です。使用盤や録音の一致は未確認です。')
  else if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
  const credit=put(info,'div');credit.id='recordArtCredit'
- const artists=workArtists(entry.work);for(const artist of artists)btn(info,caption(artist),()=>openNode(artist))
+ const artists=workArtists(entry.work);for(const artist of artists)btn(info,caption(artist),()=>openEntity(artist))
  const images=artworkOptions(entry,row)
  if(images.length)btn(credit,'画像を外部から取得 · '+[...new Set(images.map(x=>new URL(x.url).hostname))].join(' / '),()=>renderRecordArt(art,entry,row,credit))
  else put(credit,'small','索引用の抽象図形')
@@ -299,7 +299,14 @@ function openEntityPage(id,write){
  const info=put(head,'div')
  put(info,'small','関係をたどる · '+types[entity.entity_type])
  const title=put(info,'h2',label(id));title.tabIndex=-1
+ if(entity.labels.length>1)put(info,'div',entity.labels.slice(1).join(' / '))
  if(entity.status!=='confirmed')put(info,'small','仮登録 · 表記の同定は未確定です。')
+ const context=archiveContext(id,relations,items)
+ if(context.counts.some(x=>x[1])){
+  const shelf=put(root,'section');put(shelf,'h3','この名義の資料構成')
+  const grid=put(shelf,'div');grid.className='archiveContextGrid'
+  for(const [name,count] of context.counts){if(!count)continue;const cell=put(grid,'div');put(cell,'strong',String(count));put(cell,'span',name)}
+ }
  const section=put(root,'section');section.className='routeLinks'
  put(section,'h3','つながりと根拠')
  for(const edge of relations.adjacent(id)){
@@ -315,24 +322,29 @@ function openEntityPage(id,write){
  }
  const docs=put(root,'section');docs.className='routeLinks'
  put(docs,'h3','関連資料・作品')
- const shown=new Set()
- for(const row of relations.documents(id)){
-  const entry=records.byKey.get('source:'+row.url)
-  const line=put(docs,'article')
-  if(!entry){a(line,row.title,row.url);continue}
-  shown.add(entry)
-  recordAnchor(line,row.title,entry)
-  put(line,'small',[row.kind,row.credit].filter(Boolean).join(' · '))
- }
  for(const entry of records.bySubject.get(id)||[]){
-  if(shown.has(entry))continue
   const line=put(docs,'article')
   recordAnchor(line,entry.title,entry)
   put(line,'small',entry.rows[0][0]+' · '+entry.kind)
  }
  for(const row of relations.editions(id))recordAnchor(put(docs,'article'),releaseCaption(row),{key:'release:'+row.release_id})
  renderArtistConcerts(docs,id)
- for(const block of [section,docs])block.hidden=block.children.length===1
+ const reading=put(root,'section');reading.className='routeLinks'
+ put(reading,'h3','文献・読み物')
+ for(const row of relations.documents(id))showReading(reading,row,false)
+ const locations=geo.filter(x=>(x.entity_id||x.work_id)===id)
+ if(locations.length){
+  const shelf=put(root,'section');shelf.className='routeLinks';put(shelf,'h3','関連する場所')
+  for(const record of locations){const p=places.get(record.place_id);if(!p)continue;const line=put(shelf,'article');btn(line,p.display_name,()=>{closeRecord(false);switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw()});put(line,'small',relationLabel(record)+' · '+(record.period_label||'時期不明'));a(line,'出典',record.source_url)}
+ }
+ const shared=sharedArchiveDocuments(id,relations)
+ if(shared.length){
+  const shelf=put(root,'section');shelf.className='routeLinks';put(shelf,'h3','同じ資料に登場する名義')
+  for(const x of shared.slice(0,20)){const line=put(shelf,'article');a(line,x.title,x.url);for(const other of x.others)trailAnchor(line,other)}
+ }
+ const out=put(root,'section');put(out,'h3','外部リンク')
+ renderOutboundGroups(out,outboundGroups(entity))
+ for(const block of [section,docs,reading,out])block.hidden=block.children.length===1
  title.focus({preventScroll:true})
  globalThis.scrollTo?.(0,0)
  return true
