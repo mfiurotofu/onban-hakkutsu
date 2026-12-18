@@ -108,3 +108,10 @@ identity_evidence.csv: 自動補完したMBID、根拠となった既存Discogs/
 |entityPlaces / workPlaces|entity_id / work_id で場所の記録を引く。会場表記から地点を作らない|
 
 `#record=entity%3Aent-0003` は既存IDの関係ページ。作品の版、曲、資料の固定URLは従来通り。候補キーを公開IDにせず、仮登録は表示で明示する。索引に公開可否を決める権限はなく、公開用投影を通った行だけを入力する。
+
+## 第二便の資料と掲載名義
+
+- `records.bySubject` は公開済みの各資料行の明示IDから詳細ページ集合を引く。収録・言及・演奏を一律に参加関係へ変換しない。旧画面の `openNode` は絞り込みと関係図を担当し、`#record=entity%3A…` は出典や版を読み進める独立ページを担当する。
+- `permanent/notes.json` の任意の `guide` は当室の短評。元の索引と同じ内容検査・撤回を経て `web_items` に渡す。外部の本文は格納しない。
+- `permanent/notices.json` は告知専用。show_id・日付・地域・表題・source_id・status（announced）と出演枠 slots を保持。slot_id は告知内の編集用キー、name_as_listed は採録表記、identified は Kaala 側の同定状況。出演実績、恒久名義ID、掲載順を表さない。各枠の根拠は同じ告知の source_id と evidence から引く。異なる根拠の混在は今回扱わない。
+- `#record=notice%3AKS001188` とそのキーに `/korruption` 等を足した枠ページを使用。show_id、source_id、show_id/slot_id、出典URLのいずれかが撤回対象なら告知単位で掲載を止める。
