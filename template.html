@@ -562,7 +562,7 @@ function filter(free=loose){
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
  $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?(editorial?'書誌を掘る':'無名盤発掘'):q||b||c||source||recordKind||iaCollection?'検索結果':'全資料'
  $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':entities.get(current).status==='confirmed'?' · 確認済み':' · 暫定'):'')
- if(featureCount)$('count').textContent+=' · 特集索引 '+featureCount+' 件'
+ if(featureCount)$('count').textContent+=' · 特集・関係索引 '+featureCount+' 件'
  const active=[b,c,source,recordKind,iaCollection].filter(Boolean)
  $('applied').replaceChildren()
  for(let k of ['area','ch','src','recordKind','iaCollection'])if($(k).value)btn($('applied'),(k==='recordKind'?liveLabels[$(k).value]:$(k).value)+' ×',()=>{$(k).value='';filter()})

@@ -52,7 +52,7 @@ function recordAnchor(parent,title,entry){
   if(event&&(event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return
   event?.preventDefault()
   if(!recordActive)recordOrigin=link
-  else if(Object.hasOwn(D.features,recordActive)&&globalThis.history){
+  else if(globalThis.history){
    // Only a local catalogue key and position, never a search term or a note.
    history.replaceState({target:entry.key,y:globalThis.scrollY},'')
   }
@@ -98,6 +98,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('entity:'))return openEntityPage(key.slice(7),write)
  if(Object.hasOwn(D.features,key))return openFeature(D.features[key],write)
  if(key.startsWith('discogs:'))return openDiscogsRelease(key.slice(8),write)
  if(key.startsWith('discogsartist:'))return openDiscogsArtist(key.slice(14),write)
@@ -142,6 +143,12 @@ function openRecord(key,write=true){
  renderDiscogsSourceCandidates(root,entry)
  renderTrackList(root,entry)
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
+ const linked=ids.filter(id=>relations.adjacent(id).length)
+ if(linked.length){
+  const routes=put(root,'section');routes.className='routeLinks'
+  put(routes,'h3','資料から関係をたどる')
+  for(const id of linked)trailAnchor(routes,id)
+ }
  renderRecordRelations(root,entry,ids)
  renderWorkMatchEvidence(root,entry)
  renderSourceCredits(root,[entry.work])
@@ -181,7 +188,17 @@ function closeRecord(write){
 function syncRecordRoute(){
  const hash=globalThis.location?.hash||''
  if(hash.startsWith('#record=')){
-  try{if(openRecord(decodeURIComponent(hash.slice(8)),false))return}catch{}
+  try{
+   if(openRecord(decodeURIComponent(hash.slice(8)),false)){
+    const resume=globalThis.history?.state
+    if(resume?.target){
+     const link=[...$('recordDetail').querySelectorAll('a')].find(x=>x.hash===recordHash({key:resume.target}))
+     link?.focus({preventScroll:true})
+     globalThis.scrollTo?.(0,resume.y)
+    }
+    return
+   }
+  }catch{}
  }
  closeRecord(false)
  if(hash.startsWith('#record='))$('hint').textContent='この資料は現在公開されていません。しおりはそのまま保持されます。'
@@ -221,5 +238,73 @@ function openFeature(page,write){
  const previous=resume?.target&&[...root.querySelectorAll('.featureLinks a')].find(a=>a.hash===recordHash({key:resume.target}))
  ;(previous||title).focus({preventScroll:true})
  globalThis.scrollTo?.(0,previous?resume.y:0)
+ return true
+}
+
+// A relation page is an ID, not a representative edition or a name match.
+function trailAnchor(parent,id){
+ return recordAnchor(parent,caption(id),{key:'entity:'+id})
+}
+function claimText(edge){
+ const from=label(edge.subject_id),to=label(edge.object_id)
+ const verb={
+  performed_on:from+'が'+to+'に参加',
+  original_work_for:to+'に'+from+'の原曲を収録',
+  member_of:from+'は'+to+'に所属した記録があります',
+  founded:from+'が'+to+'を設立',
+  participated_in:from+'が'+to+'に参加'
+ }[edge.predicate]||from+' → '+to+'（'+(relationWords[edge.predicate]||edge.detail||'関係')+'）'
+ return [verb,edge.detail!=='参加'&&edge.detail,[edge.valid_from,edge.valid_to].filter(Boolean).join(' – ')].filter(Boolean).join(' · ')
+}
+function openEntityPage(id,write){
+ const entity=entities.get(id)
+ if(!entity||entity.entity_type==='candidate')return false
+ if(!recordActive)recordReturnY=globalThis.scrollY||0
+ recordActive='entity:'+id
+ for(const name of ['explore','atlas','library'])$(name).hidden=true
+ $('recordPage').hidden=false
+ const hash=recordHash({key:recordActive})
+ if(write&&globalThis.history&&location.hash!==hash)history.pushState(null,'',hash)
+ const back=$('recordBack');back.replaceChildren()
+ btn(back,'← '+tabs[mode]+'に戻る',()=>closeRecord(true))
+ renderShare(back)
+ const root=$('recordDetail');root.replaceChildren()
+ const head=put(root,'div');head.className='recordHero'
+ put(head,'div').className='disc motif1'
+ const info=put(head,'div')
+ put(info,'small','関係をたどる · '+types[entity.entity_type])
+ const title=put(info,'h2',label(id));title.tabIndex=-1
+ if(entity.status!=='confirmed')put(info,'small','仮登録 · 表記の同定は未確定です。')
+ const section=put(root,'section');section.className='routeLinks'
+ put(section,'h3','つながりと根拠')
+ for(const edge of relations.adjacent(id)){
+  const other=edge.subject_id===id?edge.object_id:edge.subject_id
+  if(!entities.has(other)||!edge.source_url)continue
+  const line=put(section,'article')
+  trailAnchor(line,other)
+  put(line,'div',claimText(edge))
+  if(entities.get(other).status!=='confirmed')put(line,'small','仮登録 · 名義の同定は未確定です。')
+  const source=records.byKey.get('source:'+edge.source_url)
+  if(source)recordAnchor(line,'書誌を読む',source)
+  a(line,'出典 ↗',edge.source_url)
+ }
+ const docs=put(root,'section');docs.className='routeLinks'
+ put(docs,'h3','関連資料・作品')
+ for(const row of relations.documents(id)){
+  const entry=records.byKey.get('source:'+row.url)
+  if(!entry)continue
+  const line=put(docs,'article')
+  recordAnchor(line,row.title,entry)
+  put(line,'small',[row.kind,row.credit].filter(Boolean).join(' · '))
+ }
+ for(const row of relations.albums(id)){
+  const entry=records.byKey.get('mb:'+row.release_group)
+  if(entry)recordAnchor(put(docs,'article'),row.title,entry)
+ }
+ for(const row of relations.editions(id))recordAnchor(put(docs,'article'),releaseCaption(row),{key:'release:'+row.release_id})
+ renderArtistConcerts(docs,id)
+ for(const block of [section,docs])block.hidden=block.children.length===1
+ title.focus({preventScroll:true})
+ globalThis.scrollTo?.(0,0)
  return true
 }

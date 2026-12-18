@@ -261,3 +261,5 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 .featureHero p{grid-column:1/-1;font-size:16px;color:var(--ink);max-width:45em}
 #recordArtCredit button{white-space:normal;overflow-wrap:anywhere;text-align:left}
 #recordBack button{min-width:44px}
+#recordDetail .routeLinks a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#recordDetail .routeLinks article>a:first-child{font-weight:700;color:var(--pine)}
