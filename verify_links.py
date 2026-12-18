@@ -1,4 +1,5 @@
 """Resolve explicit external URL relationships of already identified MusicBrainz artists."""
+import collection_policy
 import argparse
 import csv
 import json
@@ -60,6 +61,7 @@ def merge(old,new):
     for r in new:rows.setdefault((r['entity_id'],r['url']),r)
     return list(rows.values())
 
+@collection_policy.paused
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply',action='store_true')

@@ -1,4 +1,5 @@
 """Expand the public IA metadata catalogue, not audio files or confirmed identities."""
+import collection_policy
 import argparse
 import csv
 import json
@@ -6,7 +7,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 ROOT = Path(__file__).resolve().parent
 FIELDS = 'identifier title mediatype relation subjects note youtube_id url collections recorded_date venue license_url topics discovered_at discovery_scope'.split()
@@ -31,12 +32,7 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 def request(url):
-    req=Request(url,headers={'User-Agent':'OnbanHakkutsu/1.0 (public metadata index; github.com/mfiurotofu/onban-hakkutsu)'})
-    with urlopen(req,timeout=45) as response:
-        data=response.read(8000001)
-    if len(data)>8000000:
-        raise ValueError('Oversized IA response')
-    return json.loads(data)
+    collection_policy.deny()
 
 def fetch_page(query,page=1,limit=PAGE_SIZE,recent=False,fetch=request):
     params={'q':query,'fl[]':REMOTE_FIELDS,'rows':limit,'page':page,'output':'json',
@@ -130,6 +126,7 @@ def write_csv(path,rows):
         writer.writerows(rows)
     tmp.replace(path)
 
+@collection_policy.paused
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply',action='store_true')

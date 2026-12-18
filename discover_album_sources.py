@@ -1,6 +1,7 @@
 """Discover albums from already reconciled Bandcamp artist profiles.
 Register the source itself, not an inferred MusicBrainz identity.
 """
+import collection_policy
 import argparse
 import hashlib
 import json
@@ -31,6 +32,7 @@ def source_row(url,entity,metadata,day):
     if not title or normalized(artist) not in {normalized(n) for n in entity['labels'] if n} or not tracks:return None
     return dict(zip(FIELDS,['bc-'+hashlib.sha256(url.encode()).hexdigest()[:24],'Bandcamp',entity['entity_id'],title,artist,title,url,day,'登録済みBandcamp名義ページから発見。原資料の名義・題名を照合。作品グループ・版の照合は別工程。']))
 
+@collection_policy.paused
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--apply',action='store_true');p.add_argument('--limit',type=int,default=4)

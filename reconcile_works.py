@@ -1,6 +1,7 @@
 """Compare a registered Bandcamp album with MusicBrainz release metadata.
 Only work identity is inferred; the matching track list does not identify a pressing.
 """
+import collection_policy
 import argparse
 import csv
 import json
@@ -146,6 +147,7 @@ def merge_rows(old,new,fields):
     for r in new:out.setdefault(tuple(r[k] for k in fields),r)
     return list(out.values())
 
+@collection_policy.paused
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--apply',action='store_true');p.add_argument('--limit',type=int,default=2)

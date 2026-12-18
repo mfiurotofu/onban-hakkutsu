@@ -21,6 +21,7 @@ readers' needs differ. Each row carries `priority` (lower first)
 and `access` (open / free / subscription) so the site can sort
 and label without re-deciding the policy.
 """
+import collection_policy
 import csv
 import sys
 from pathlib import Path
@@ -124,6 +125,7 @@ def bandcamp_pages():
     return pages
 
 
+@collection_policy.paused
 def main():
     pages = bandcamp_pages()
     rows = []

@@ -1,4 +1,5 @@
 """Bounded traversal of Discogs IDs; retain source-scoped evidence, never merge by title."""
+import collection_policy
 import os,json,argparse
 from pathlib import Path
 from datetime import datetime,timezone
@@ -39,6 +40,7 @@ def merge(old,new,fields):
     out={tuple(r[k] for k in fields):r for r in old}
     for r in new:out[tuple(r[k] for k in fields)]=r
     return list(out.values())
+@collection_policy.paused
 def main():
     p=argparse.ArgumentParser();p.add_argument('--apply',action='store_true');args=p.parse_args()
     token=os.environ.get('DISCOGS_TOKEN')

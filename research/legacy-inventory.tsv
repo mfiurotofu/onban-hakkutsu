@@ -1,0 +1,75 @@
+path	rows_or_keys	first_commit	last_commit	commits	date_columns	fields
+data/album_credit_import.json	5	2b1f1ee	2b1f1ee	1	date	added,credits,date,new_names,report
+data/album_discovery_state.json	0	04193c5	04193c5	1		
+data/albums.csv	101	6cdbad8	6cdbad8	1		name,title,release_group
+data/aliases.csv	16	6cdbad8	6cdbad8	1		name,aliases
+data/archive.csv	22	6cdbad8	6cdbad8	1		identifier,title,mediatype,relation,subjects,note,youtube_id,url
+data/archive_imports.csv	493	a53e705	b1ba572	2	recorded_date,discovered_at	identifier,title,mediatype,relation,subjects,note,youtube_id,url,collections,recorded_date,venue,license_url,topics,discovered_at,discovery_scope
+data/candidates.csv	1867	59fd8da	59fd8da	1		video_id,artist_candidate,work_candidate,parse_status,cross_channel
+data/channel_queries.csv	36	c438275	d7d8b37	2		query
+data/channels.csv	8	59fd8da	59fd8da	1		チャンネル,表示本数※,動画欄,投稿リスト,ID統合,Parallel照合,YouTube,投稿一覧
+data/credit_state.json	5	d479bb8	17dac9f	3		
+data/cross_channel.csv	65	59fd8da	59fd8da	1		名義候補,作品候補,投稿者,投稿,判定メモ
+data/discogs_state.json	11	e309102	17dac9f	2		
+data/discovered_sources.csv	0	c438275	c438275	1	discovered_at	channel_id,channel,discovered_at,queries,sample_count,music_count,status
+data/expansion.csv	11204	9d5db93	9d5db93	1		video_id,channel,position,duration_seconds,section,original_title
+data/guide.csv	22	9d5db93	9d5db93	1		section,channel,indexed,playlist_count,from_playlist,extra,notes,videos,sample,sample_url
+data/ia_initial_report.json	4	a53e705	a53e705	1	date	added,date,queries,report
+data/ia_scan_state.json	2	4b646d0	b1ba572	2		artist_offset,pages
+data/identity_reconcile_state.json	4	91f76f2	17dac9f	4		
+data/link_verify_state.json	6	f3267f7	17dac9f	4		
+data/links.csv	141	6cdbad8	6cdbad8	1		a,b,role,url
+data/mb_enrichment_state.json	2	5999f44	17dac9f	4		cursor_0,offsets
+data/metrofarce.csv	12	59fd8da	59fd8da	1		曲名（短縮表記）,8インチ盤,EP曲順,EP開始,CD曲順,CD開始,EP投稿,CD編集盤投稿
+data/profiles.csv	130	6cdbad8	6cdbad8	1		name,alternate,discogs,mbid
+data/reading.csv	59	e7bddb3	e7bddb3	1		name,category,title,url
+data/references.csv	16	59fd8da	59fd8da	1		名義候補,作品候補,投稿者,投稿,照合の範囲,参考資料,規格番号・メモ（動画の使用盤は未確定）
+data/sources.csv	30	4021d02	4021d02	1		channel_id,channel,section
+data/titles.csv	1867	59fd8da	59fd8da	1		video_id,original_title
+data/updates.csv	3	9f9b9e1	4021d02	2	published	video_id,channel,section,original_title,published
+data/v1/album_credits.csv	2	2b1f1ee	2b1f1ee	1		release_group,entity_id,credited_name,source_url
+data/v1/albums.csv	103	9f9b9e1	2b1f1ee	2		entity_id,title,release_group
+data/v1/archive_ids.csv	45	9f9b9e1	9f9b9e1	1		identifier,entity_id
+data/v1/artwork.csv	0	e54c648	e54c648	1	checked_at	record_key,image_url,source_url,checked_at,note
+data/v1/concert_references.csv	4	4f795fd	4f795fd	1		artist_id,title,url,note
+data/v1/concert_sources.csv	3	4f795fd	4f795fd	1		concert_id,track_id,kind,url,evidence_url,status,note
+data/v1/concert_tracks.csv	8	4f795fd	4f795fd	1		concert_id,track_id,position,source_url,note
+data/v1/concerts.csv	5	4f795fd	4f795fd	1	date	concert_id,artist_id,date,title,venue,status,source_url,note
+data/v1/discogs_catalog.csv	101	e309102	17dac9f	2	checked_at	artist_id,release_id,master_id,title,role,year,checked_at
+data/v1/discogs_credits.csv	114	e309102	17dac9f	2	checked_at	release_id,artist_id,name,role,tracks,checked_at
+data/v1/discogs_tracks.csv	73	8ed19f2	17dac9f	2	checked_at	release_id,position,title,checked_at
+data/v1/discogs_work_matches.csv	0	8ed19f2	8ed19f2	1	checked_at	work_id,release_id,source_url,track_count,checked_at
+data/v1/documents.csv	10	9f9b9e1	1d61482	2		entity_id,kind,title,credit,edition,url
+data/v1/entities.csv	207	9f9b9e1	22f1618	6		entity_id,entity_type,display_name,status,discogs_id,mbid,wikidata_id
+data/v1/entity_links.csv	162	9f9b9e1	1dc25f1	3		subject_id,predicate,object_id,detail,valid_from,valid_to,source_url,source_detail
+data/v1/entity_places.csv	5	9f9b9e1	9f9b9e1	1		entity_id,place_id,place_relation,period_label,valid_from,valid_to,source_url,confidence,note
+data/v1/external_links.csv	41	6aa3ab0	17dac9f	6	checked_at	entity_id,service,purpose,kind,url,checked_at,note
+data/v1/identity_evidence.csv	2	91f76f2	22f1618	3	checked_at	entity_id,mbid,identifier_type,identifier,source_url,checked_at
+data/v1/link_checks.csv	0	ec486d3	ec486d3	1	checked_at	url,state,http_status,checked_at
+data/v1/link_pages.csv	0	6aa3ab0	6aa3ab0	1	checked_at	entity_id,service,url,mode,checked_at,note
+data/v1/mb_graph.csv	18	5999f44	17dac9f	4	checked_at	subject_id,kind,target_id,title,detail,date_from,date_to,source_url,checked_at
+data/v1/names.csv	247	9f9b9e1	66bc052	2		entity_id,name_text,name_kind,script,source_url
+data/v1/observations.csv	4	9f9b9e1	9f9b9e1	1	checked	scope,metric,subject,value,checked,url
+data/v1/places.csv	12	9f9b9e1	9f9b9e1	1		place_id,display_name,place_kind,precision,lat,lon,parent_place_id,geonames_id,wikidata_id
+data/v1/reading.csv	59	9f9b9e1	9f9b9e1	1		entity_id,category,title,url
+data/v1/release_sources.csv	1	63e3374	63e3374	1		release_id,record_url,source_url,note
+data/v1/releases.csv	6	9f9b9e1	7a87db4	3	release_date	release_id,release_group_id,release_group_mbid,label,catalog_no,release_country,release_date,source_url,note
+data/v1/source_credits.csv	0	d479bb8	d479bb8	1	checked_at	entity_id,source,source_url,release_title,credited_name,role,external_id,checked_at
+data/v1/track_sources.csv	27	4b6f122	7a87db4	2		track_id,record_url,start_seconds,position,kind,source_url,note
+data/v1/tracks.csv	23	4b6f122	7a87db4	3		track_id,title,artist_id,status
+data/v1/video_ids.csv	571	9f9b9e1	66bc052	2		video_id,entity_id
+data/v1/views-2026-12-15.csv	13071	9f9b9e1	9f9b9e1	1		video_id,views
+data/v1/web_items.csv	1	c00b473	1d61482	2	checked_at	item_id,source,entity_id,title,artist,release_title,url,checked_at,note
+data/v1/work_matches.csv	0	fda7ed1	fda7ed1	1	checked_at	work_id,artist_id,release_group_mbid,witness_release_mbid,source_url,source_title,source_artist,track_count,checked_at
+data/v1/work_places.csv	1	9f9b9e1	9f9b9e1	1		work_id,place_id,place_relation,period_label,source_url,note
+data/v1/work_release_credits.csv	0	fda7ed1	fda7ed1	1	checked_at	work_id,release_mbid,artist_mbid,credited_name,role,source_url,checked_at
+data/videos.csv	1867	59fd8da	59fd8da	1		video_id,channel,position,duration_seconds,tags,source,parallel_check
+data/web_sources.csv	3	1626511	1626511	1		source,name,url,section
+data/work_reconcile_state.json	1	fda7ed1	17dac9f	4		
+examples/map-01/entities.csv	11	07887a8	07887a8	1		entity_id,entity_type,display_name,status,discogs_id,mbid,wikidata_id
+examples/map-01/entity_links.csv	6	07887a8	07887a8	1		subject_id,predicate,object_id,detail,valid_from,valid_to,source_url,source_detail
+examples/map-01/entity_places.csv	1	07887a8	07887a8	1		entity_id,place_id,place_relation,period_label,valid_from,valid_to,source_url,confidence,note
+examples/map-01/names.csv	20	07887a8	07887a8	1		entity_id,name_text,name_kind,script,source_url
+examples/map-01/places.csv	5	07887a8	07887a8	1		place_id,display_name,place_kind,precision,lat,lon,parent_place_id,geonames_id,wikidata_id
+examples/map-01/releases.csv	1	07887a8	07887a8	1	release_date	release_id,release_group_id,release_group_mbid,label,catalog_no,release_country,release_date,source_url,note
+examples/map-01/work_places.csv	1	07887a8	07887a8	1		work_id,place_id,place_relation,period_label,source_url,note

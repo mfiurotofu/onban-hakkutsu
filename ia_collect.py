@@ -1,4 +1,5 @@
 """Search Internet Archive metadata. Output is an unreviewed local queue."""
+import collection_policy
 import argparse
 import csv
 import hashlib
@@ -10,7 +11,6 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
 from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parent
@@ -33,24 +33,7 @@ def query(terms, field):
 
 
 def fetch(q):
-    params = dict(q=q, rows=100, output='json', sort=['identifier asc'])
-    params['fl[]'] = ['identifier', 'title', 'creator', 'mediatype', 'description']
-    url = 'https://archive.org/advancedsearch.php?' + urlencode(params, doseq=True)
-    file = CACHE / (hashlib.sha256(url.encode()).hexdigest() + '.json')
-    if file.exists():
-        return json.loads(file.read_text(encoding='utf8'))
-    for attempt in range(3):
-        try:
-            with urlopen(url, timeout=35) as r:
-                result = json.load(r)['response']
-            if not isinstance(result['docs'], list) or 'numFound' not in result:
-                raise ValueError('Malformed response')
-            file.write_text(json.dumps(result, ensure_ascii=False), encoding='utf8')
-            return result
-        except (OSError, ValueError, KeyError) as exc:
-            if attempt == 2 or (isinstance(exc, HTTPError) and exc.code in (400,403,404)):
-                return {'error': str(exc)}
-            time.sleep(5 * (attempt + 1))
+    collection_policy.deny()
 
 
 def parts(value):
@@ -82,6 +65,7 @@ def run(job):
     return (state, result.get('numFound', ''), json.dumps(terms, ensure_ascii=False)), items
 
 
+@collection_policy.paused
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('terms', nargs='*', help='Search a single name or list of aliases')
