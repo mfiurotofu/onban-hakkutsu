@@ -1,7 +1,7 @@
 # 第六報の実装試作（隔離・オフライン）
 
 研究ノート06の六段階を一本の経路として試す、Python標準ライブラリのみの小型実験。
-本番のコード、既存CSV、公開サイト、CI、外部APIには触れない。入力は全て架空資料。
+本番のコード、既存CSV、公開サイト、CI、外部APIには触れない。初回は架空資料のみ。今回、固定版の現行13表で読み取り互換試験を追加（実データはコミットしない）。
 このディレクトリから実行:
 
 ```sh
@@ -34,7 +34,7 @@ README上では出典は statements/sources に分かれているため、実ada
 入力は provider/version/previous/records/edges の全量バッチ（差分入力は未実装）。
 同じprovider/versionで異なる内容を拒否。型とsource-local IDの組から安定IDを生成し、
 新しい完全版をtransaction内で確定。過去版も作業DBに保持。
-バッチが完全版であると確認済みの合成テストのみで用いる。
+合成テストと固定版の13表の実データ試験で用いる。現行全体の完全移行ではない。
 記録単位の display / export は明示bool。実サービスには項目別権利ゲートが別途必要。
 
 候補の承認はリンクを出すだけで物理統合しない。候補内容と生成版のfingerprintが変われば再審査。
@@ -79,3 +79,17 @@ index構築: 1万件0.082秒、10万件1.232秒。意味精度の実データ比
 3. 既存の審査・ID・公開物への互換経路を追加し、旧URLやしおりを回帰検査。
 4. 現行JS/MiniSearch/Pagefind/SQLiteを同一検索fixtureで比較。実機サイズ・メモリ・操作を計測。
 5. 増分・並行更新、撤回と古い公開版、権利のフィルタ、復旧演習。
+
+## 現行CSV互換試験（2026-12-18）
+
+詳細: [COMPATIBILITY.md](COMPATIBILITY.md)。現行 main の固定コミットを入力にする。
+CSVを取得済みのローカルディレクトリで実行:
+
+```sh
+python3 current_adapter.py /path/to/data/v1 917326da45b6eb0904503cc0f34ed99f9e060234
+python3 -m unittest -v
+python3 kaala_audit.py /path/to/kaala-database-1.2.0.zip
+```
+
+任意の `--audit` は原行全体を含む私用監査ファイルを書き出す。公開ディレクトリ・Gitには置かない。
+Kaala監査は公式チェックサムに合うZIPの実ファイルでのみ動く。現時点では合成fixtureの確認のみ。

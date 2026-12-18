@@ -5,9 +5,23 @@ from collections import defaultdict, deque
 from pathlib import Path
 from contextlib import closing
 
-TYPES = {"person","group","performer","venue","event","release","recording","document"}
+TYPES = {"person","group","performer","venue","event","release","recording","document","work","track","other","place"}
 RELATIONS = {"announced_at":("event","venue"),"announced_performer":("event",None),
              "recorded_on":("recording","release"),"mentions":("document",None)}
+ARTISTS = {"person","group"}
+RELATIONS.update({
+    "member_of":("person","group"), "performed_on":(ARTISTS,{"work","track"}),
+    "original_work_for":(ARTISTS,"work"), "participated_in":(ARTISTS,"group"),
+    "founded":(ARTISTS,"group"), "has_work":(ARTISTS,"work"),
+    "composed":(ARTISTS,"work"), "wrote":(ARTISTS,"work"), "produced":(ARTISTS,"work"),
+    "born":(ARTISTS,"place"), "active":(ARTISTS,"place"), "recorded_at":("work","place"),
+    "parent_place":("place","place"), "release_of":("release","work"),
+    "track_artist":("track",ARTISTS), "reported_artist":("event",ARTISTS),
+    "reported_track":("event","track"), "document_reference":("document",TYPES),
+    "reading_reference":("document",TYPES), "concert_reference":("document",ARTISTS),
+})
+def type_allowed(actual, expected):
+    return expected is None or actual == expected or (isinstance(expected,set) and actual in expected)
 FIELDS = {"id","type","name","aliases","keys","source","locator","display","export"}
 def canonical(obj):
     return json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
@@ -59,7 +73,7 @@ def validate(batch):
         require(isinstance(e["from"],list) and isinstance(e["to"],list) and len(e["from"])==len(e["to"])==2,"typed endpoints required")
         a,b=tuple(e["from"]),tuple(e["to"]); require(a in records and b in records,"dangling edge")
         require(e["predicate"] in RELATIONS,"unknown predicate")
-        src,dst=RELATIONS[e["predicate"]]; require(a[0]==src and (dst is None or b[0]==dst),"edge type mismatch")
+        src,dst=RELATIONS[e["predicate"]]; require(type_allowed(a[0],src) and type_allowed(b[0],dst),"edge type mismatch")
         if e["predicate"]=="announced_performer": require(b[0] in {"person","group","performer"},"performer type mismatch")
         require(e["id"] not in edges,"duplicate edge")
         edges.add(e["id"])
