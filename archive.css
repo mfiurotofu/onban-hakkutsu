@@ -263,3 +263,5 @@ h1{font:900 clamp(40px,5.6vw,68px)/1.18 var(--sans);letter-spacing:.025em;-webki
 #recordBack button{min-width:44px}
 #recordDetail .routeLinks a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
 #recordDetail .routeLinks article>a:first-child{font-weight:700;color:var(--pine)}
+#detours{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:0 18px;margin:0 0 16px}
+#detours a{display:flex;align-items:center;border-bottom:1px solid var(--line);min-height:44px;padding:6px 0;font-weight:700}

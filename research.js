@@ -181,6 +181,15 @@ function renderResearchIndexes(criteria){
   put(root,'h3','公演記録 · '+concerts.length+' 件')
   for(const g of concerts)concertAnchor(root,g)
  }
+ const notices=(D.notices||[]).filter(g=>{
+  const text=norm([noticeCaption(g),g.show_id,g.source_id,...g.slots.map(s=>s.name_as_listed)].join(' '))
+  return tokens.length&&tokens.every(t=>text.includes(t))
+ })
+ if(notices.length){
+  root.hidden=false
+  put(root,'h3','公演告知 · '+notices.length+' 件')
+  for(const g of notices)noticeAnchor(root,g)
+ }
  const routes=D.entities.filter(e=>hasRoute(e.entity_id)&&
   tokens.length&&tokens.every(t=>e.labels.some(name=>norm(name).includes(t))))
  if(routes.length){
@@ -199,7 +208,7 @@ function renderResearchIndexes(criteria){
  const collections=[...new Set(D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))].filter(x=>x.toLowerCase().includes(q))
  const topics=[...new Set(D.ia.flatMap(subjectTags))].filter(x=>x.toLowerCase().includes(q))
  const channels=(D.channels||[]).filter(x=>x.channel.toLowerCase().includes(q))
- if(!labels.length&&!collections.length&&!topics.length&&!channels.length)return concerts.length+matches.length+routes.length
+ if(!labels.length&&!collections.length&&!topics.length&&!channels.length)return notices.length+concerts.length+matches.length+routes.length
  root.hidden=false;put(root,'h3','資料索引')
  if(channels.length){const line=put(root,'div');put(line,'small','YouTube投稿元');for(const ch of channels.slice(0,20))recordAnchor(line,ch.channel,{key:'channel:'+ch.channel_id})}
  for(const [kind,title,list] of [['label','レーベル表記',labels],['collection','IAコレクション',collections],['tag','IA主題表記',topics]]){
@@ -207,7 +216,7 @@ function renderResearchIndexes(criteria){
   const line=put(root,'div');put(line,'small',title)
   for(const v of list.sort().slice(0,20))recordAnchor(line,v,{key:kind+':'+v})
  }
- return concerts.length+matches.length+routes.length
+ return notices.length+concerts.length+matches.length+routes.length
 }
 function renderShare(root){
  btn(root,'共有',async()=>{

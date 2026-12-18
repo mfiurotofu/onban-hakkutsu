@@ -1,0 +1,42 @@
+{
+  "kaala:KS001188": {
+    "show_id": "KS001188",
+    "date": "2019-03-09",
+    "region": "仙台",
+    "title": "grind freaks",
+    "status": "announced",
+    "source_id": "KD003124",
+    "slots": [
+      {
+        "slot_id": "unholy-grave",
+        "name_as_listed": "UNHOLY GRAVE",
+        "identified": true
+      },
+      {
+        "slot_id": "gotsu",
+        "name_as_listed": "兀突骨",
+        "identified": true
+      },
+      {
+        "slot_id": "little-bastards",
+        "name_as_listed": "Little Bastards",
+        "identified": true
+      },
+      {
+        "slot_id": "butcher-abc",
+        "name_as_listed": "BUTCHER ABC",
+        "identified": true
+      },
+      {
+        "slot_id": "peaceful-collapse",
+        "name_as_listed": "Peaceful Collapse",
+        "identified": false
+      },
+      {
+        "slot_id": "korruption",
+        "name_as_listed": "Korruption",
+        "identified": false
+      }
+    ]
+  }
+}

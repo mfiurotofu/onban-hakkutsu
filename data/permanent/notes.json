@@ -72,8 +72,21 @@
         "work",
         "Paradise of Replica",
         "confirmed"
+      ],
+      "ent-0049": [
+        "group",
+        "After Dinner",
+        "provisional"
       ]
-    }
+    },
+    "relations": [
+      [
+        "ent-0049",
+        "has_work",
+        "wrk-after-dinner-paradise",
+        "作品評の名義"
+      ]
+    ]
   },
   "after-dinner": {
     "title": "After Dinner を読む　Trouser Press",
@@ -83,6 +96,11 @@
         "work",
         "Paradise of Replica",
         "confirmed"
+      ],
+      "ent-0049": [
+        "group",
+        "After Dinner",
+        "provisional"
       ]
     }
   },

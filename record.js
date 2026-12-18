@@ -103,6 +103,7 @@ function renderRecordArt(parent,entry,row,credit=null){
  attempt()
 }
 function openRecord(key,write=true){
+ if(key.startsWith('notice:'))return openNotice(key,write)
  if(key.startsWith('entity:'))return openEntityPage(key.slice(7),write)
  if(Object.hasOwn(D.features,key))return openFeature(D.features[key],write)
  if(key.startsWith('discogs:'))return openDiscogsRelease(key.slice(8),write)
@@ -259,6 +260,7 @@ function trailAnchor(parent,id){
 function claimText(edge){
  const from=label(edge.subject_id),to=label(edge.object_id)
  const verb={
+  has_work:from+'の作品として'+to+'を掲載',
   performed_on:from+'が'+to+'に参加',
   original_work_for:to+'に'+from+'の原曲を収録',
   member_of:from+'は'+to+'に所属した記録があります',

@@ -76,6 +76,23 @@ export(Path('catalogue.json'))
                              {k:v for k,v in catalog(bulk=True).items() if k!='land'})
             self.assertIn('編集書誌',(root/'index.html').read_text())
 
+    def test_notice_scope(self):
+        data = catalog()
+        show, = data['notices']
+        self.assertEqual(show['status'], 'announced')
+        self.assertEqual(len(show['slots']), 6)
+        self.assertEqual([s['name_as_listed'] for s in show['slots'] if not s['identified']],
+                         ['Peaceful Collapse', 'Korruption'])
+        self.assertEqual(data['provenance'][show['evidence']]['license'], 'CC BY 4.0')
+        self.assertNotIn('KS001188', json.dumps(catalog(bulk=True)))
+        self.assertNotIn('KS001188', json.dumps(data['concerts']))
+        original = publication.load
+        policy = original('publication.json')
+        for token in ['KD003124', 'KS001188', 'KS001188/korruption']:
+            policy['withdrawn'] = [token]
+            with patch('publication.load', side_effect=lambda n: policy if n=='publication.json' else original(n)):
+                self.assertNotIn('Korruption', json.dumps(catalog()))
+
     def test_provenance(self):
         for bulk in (True,False):
             d=catalog(bulk=bulk)

@@ -23,6 +23,7 @@
 <div id="suggest"></div><section id="indexResults" hidden aria-label="資料索引の検索結果"></section><section id="trackResults" hidden aria-label="楽曲の検索結果"></section><section id="crossDocs" hidden aria-label="文献・読み物の検索結果"></section>
 <div id="dig" hidden>
 <div class="featureDoor" id="featureDoor"></div>
+<nav id="detours" aria-label="資料を入り口に寄り道する"></nav>
 <label><select id="metric" aria-label="発掘指標"><option value="views">動画の再生数</option><option value="owners">参考盤のDiscogs所有数</option><option value="ratings">作品のRYM評価件数</option></select> </label><div class="options"><input id="limit" type="number" min="0" value="99" aria-label="数値の上限"><select id="limitMode" aria-label="集計条件"><option value="max">以下</option><option value="missing">未取得のみ</option></select></div>
 <label><input type="checkbox" id="tape"> 原題にカセット・自主制作等の記載</label>
 <button id="digShuffle" type="button">この条件から一枚引く</button><div id="digPick" aria-live="polite"></div>
@@ -230,7 +231,7 @@ function showReading(p,x,full){
  if(x.evidence){
   put(line,'small',x.kind+' · '+new URL(x.url).hostname)
   recordAnchor(line,x.title,{key:'source:'+x.url})
-  if(full)for(const id of x.subjects||[x.entity_id])btn(line,label(id),()=>openNode(id))
+  if(full)for(const id of x.subjects||[x.entity_id])trailAnchor(line,id)
   return
  }
  put(line,'small',(x.category||x.kind+' · '+x.credit)+' · '+x.url.split('/')[2])
