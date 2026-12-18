@@ -1,4 +1,5 @@
 """Collect explicit release credits and structured official discographies."""
+import collection_policy
 import argparse, os, re, json
 from datetime import date
 from pathlib import Path
@@ -55,6 +56,7 @@ def official_rows(entity,url,html,names,day):
                 if isinstance(person,dict) and isinstance(person.get('name'),str):
                     out.append(dict(zip(FIELDS,[entity,'Official',url,title,person['name'],role,'',day])))
     return out
+@collection_policy.paused
 def main():
     p=argparse.ArgumentParser();p.add_argument('--apply',action='store_true');p.add_argument('--limit',type=int,default=4);args=p.parse_args()
     base=ROOT/'data/v1';path=base/'source_credits.csv';old=read(path)

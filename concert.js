@@ -1,7 +1,7 @@
 // Concert metadata, performed song and public source are separate claims.
 function concertAnchor(root,g){return recordAnchor(root,g.date+' · '+g.title,{key:'concert:'+g.concert_id})}
 function renderArtistConcerts(root,id){
- const gigs=[...concertCatalogue.values()].filter(x=>x.artist_id===id).sort((a,b)=>a.date.localeCompare(b.date))
+ const gigs=relations.concerts(id).slice().sort((a,b)=>a.date.localeCompare(b.date))
  const refs=(D.concert_references||[]).filter(x=>x.artist_id===id)
  if(!gigs.length&&!refs.length)return
  const details=put(root,'details');put(details,'summary','公演記録（'+gigs.length+'件）')
@@ -9,7 +9,7 @@ function renderArtistConcerts(root,id){
  for(const r of refs){const line=put(details,'div');a(line,r.title,r.url);put(line,'small',r.note)}
 }
 function renderTrackConcerts(root,id){
- const links=(D.concert_tracks||[]).filter(x=>x.track_id===id)
+ const links=relations.performances(id)
  const sources=(D.concert_sources||[]).filter(x=>x.track_id===id)
  if(!links.length&&!sources.length)return
  const section=put(root,'section');put(section,'h3','公演記録・別演奏')
@@ -36,7 +36,7 @@ function openConcertPage(id,write=true){
  put(hero,'h2',g.title);put(hero,'p',g.date+' · '+g.venue)
  btn(hero,label(g.artist_id),()=>openNode(g.artist_id));a(hero,'公演記録の出典',g.source_url)
  if(g.note)put(hero,'small',g.note)
- const songs=(D.concert_tracks||[]).filter(x=>x.concert_id===id).sort((a,b)=>(Number(a.position)||999)-(Number(b.position)||999))
+ const songs=relations.songs(id).slice().sort((a,b)=>(Number(a.position)||999)-(Number(b.position)||999))
  const section=put(root,'section');put(section,'h3','演奏曲（部分索引）')
  for(const x of songs){const line=put(section,'article');const t=trackCatalogue.tracks.get(x.track_id);if(!t)continue;put(line,'small',x.position?'曲順 '+x.position:'曲順未照合');trackAnchor(line,t.title,t.track_id);a(line,'出典',x.source_url)}
  if(!songs.length)put(section,'p','演奏曲未登録')

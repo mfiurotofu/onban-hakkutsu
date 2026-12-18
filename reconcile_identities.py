@@ -1,4 +1,5 @@
 """Resolve missing artist MBIDs through existing independent identifiers, not name scores."""
+import collection_policy
 import argparse
 import csv
 import json
@@ -104,6 +105,7 @@ def write(path,rows,fields):
     with tmp.open('w',encoding='utf8',newline='') as f:
         w=csv.DictWriter(f,fields,lineterminator='\n');w.writeheader();w.writerows(rows)
     tmp.replace(path)
+@collection_policy.paused
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--apply',action='store_true')

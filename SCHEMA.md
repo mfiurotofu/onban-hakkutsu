@@ -1,3 +1,5 @@
+> **公開用データの現行仕様**　[公開台帳と判定方法](research/PUBLICATION.md) を参照。以下の旧 CSV はローカルの照合・回帰試験用で、公開ビルドへ自動採用しません。陸域図の保存先は data/permanent/land.b64 です。
+
 # v1.0 の正本
 
 - 初回と追加22組は従来の動画表を保持し、data/updates.csv で巡回分を追記。video_id が全表で一意。旧名義表は v0.6 の凍結資料です。旧表を改変せず移行済みの data/v1/ 以下を編集してください。
@@ -91,3 +93,18 @@ After Dinner公式Bandcampに基づき16名の参加クレジットと作詞・�
 外部リンク照合: `verify_links.py` は既存のMusicBrainz artist IDから明示URL関係を取得し、暫定名義ではDiscogs IDの一致も必要とする。同名検索だけでは自動採用しない。既存の外部リンク・注釈を保持し、日次12名を上限に照合。接続状況は別の link_audit.py の責務。
 
 identity_evidence.csv: 自動補完したMBID、根拠となった既存Discogs/Wikidata ID、MusicBrainz関係ページ、確認日を記録する。名義全体のstatusを自動でconfirmedに変更しない。識別子の照合と作品・参加関係の確認は独立。
+
+## 公開画面の共通関係索引
+
+`exploration.js` の `relationIndex(D)` は単一HTMLの読込時に一度作る。各関数は原行の配列（未登録・空キーなら空配列）を返す。呼出側で変更せず、並べ替えはコピーして行う。
+
+|関数|キーと意味|
+|---|---|
+|outgoing / incoming / adjacent|entity_links の subject_id / object_id / 両方向。predicate・detail・期間・source_url・evidence を行ごと保持。逆引きで主客を入れ替えない|
+|documents / mentions|documents・reading の entity_id / url。同じ文献への言及は共演を意味しない|
+|editions / groups / matches|版を release_group_id / release_group_mbid から、作品照合を release_group_mbid から参照|
+|albums / archive|作品グループの entity_id / IA 関連行の identifier|
+|concerts / songs / performances|公演の artist_id / 曲順行の concert_id / 同じ行の track_id。公演記録と曲順の根拠は別|
+|entityPlaces / workPlaces|entity_id / work_id で場所の記録を引く。会場表記から地点を作らない|
+
+`#record=entity%3Aent-0003` は既存IDの関係ページ。作品の版、曲、資料の固定URLは従来通り。候補キーを公開IDにせず、仮登録は表示で明示する。索引に公開可否を決める権限はなく、公開用投影を通った行だけを入力する。

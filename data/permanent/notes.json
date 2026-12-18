@@ -1,0 +1,610 @@
+{
+  "shinoda-book": {
+    "title": "我方他方　サックス吹き・篠田昌已読本",
+    "kind": "書籍",
+    "subjects": {
+      "ent-0001": [
+        "person",
+        "篠田昌已",
+        "confirmed",
+        "篠田昌巳",
+        "Masami Shinoda",
+        "Shinoda Masami"
+      ],
+      "ent-0030": [
+        "person",
+        "大熊ワタル",
+        "provisional"
+      ]
+    },
+    "roles": {
+      "ent-0001": "対象人物",
+      "ent-0030": "編者"
+    }
+  },
+  "millennium": {
+    "title": "千年女優の音楽をめぐる今敏のインタビュー",
+    "kind": "映画",
+    "subjects": {
+      "ent-0067": [
+        "person",
+        "平沢進",
+        "provisional"
+      ]
+    },
+    "roles": {
+      "ent-0067": "音楽"
+    }
+  },
+  "remolienda": {
+    "title": "La remolienda と Víctor Jara の演出",
+    "kind": "舞台",
+    "subjects": {
+      "ent-0005": [
+        "person",
+        "Víctor Jara",
+        "confirmed"
+      ]
+    },
+    "roles": {
+      "ent-0005": "演出"
+    }
+  },
+  "shinoda-ndl": {
+    "title": "我方他方　国立国会図書館の書誌",
+    "kind": "書誌",
+    "subjects": {
+      "ent-0001": [
+        "person",
+        "篠田昌已",
+        "confirmed",
+        "篠田昌巳",
+        "Masami Shinoda",
+        "Shinoda Masami"
+      ]
+    }
+  },
+  "replica-review": {
+    "title": "Paradise of Replica を読む　Pitchfork",
+    "kind": "批評",
+    "subjects": {
+      "wrk-after-dinner-paradise": [
+        "work",
+        "Paradise of Replica",
+        "confirmed"
+      ]
+    }
+  },
+  "after-dinner": {
+    "title": "After Dinner を読む　Trouser Press",
+    "kind": "批評",
+    "subjects": {
+      "wrk-after-dinner-paradise": [
+        "work",
+        "Paradise of Replica",
+        "confirmed"
+      ]
+    }
+  },
+  "jara": {
+    "title": "Víctor Jara の舞台演出　Los invasores から La casa vieja まで",
+    "kind": "舞台",
+    "subjects": {
+      "ent-0005": [
+        "person",
+        "Víctor Jara",
+        "confirmed"
+      ]
+    },
+    "roles": {
+      "ent-0005": "演出"
+    }
+  },
+  "p-model": {
+    "title": "P-MODEL のディスコグラフィー",
+    "kind": "公式",
+    "subjects": {
+      "ent-0059": [
+        "group",
+        "P-MODEL",
+        "provisional"
+      ]
+    }
+  },
+  "hirasawa": {
+    "title": "平沢進のプロフィール",
+    "kind": "公式",
+    "subjects": {
+      "ent-0067": [
+        "person",
+        "平沢進",
+        "provisional"
+      ]
+    }
+  },
+  "metro": {
+    "title": "メトロファルスの棟割長屋",
+    "kind": "公式",
+    "subjects": {
+      "ent-0009": [
+        "group",
+        "メトロファルス",
+        "confirmed"
+      ]
+    }
+  },
+  "metro-news": {
+    "title": "メトロファルス通信　1998年4月号",
+    "kind": "通信",
+    "subjects": {
+      "ent-0009": [
+        "group",
+        "メトロファルス",
+        "confirmed"
+      ],
+      "ent-0044": [
+        "person",
+        "ライオンメリィ",
+        "provisional"
+      ],
+      "ent-0041": [
+        "person",
+        "伊藤ヨタロウ",
+        "provisional"
+      ]
+    }
+  },
+  "edo": {
+    "title": "個人の聴取記録から辿るメトロファルス",
+    "kind": "個人ブログ",
+    "subjects": {
+      "ent-0009": [
+        "group",
+        "メトロファルス",
+        "confirmed"
+      ]
+    }
+  },
+  "shinoda-live": {
+    "title": "篠田昌已没後30年の公演記録",
+    "kind": "公演評",
+    "subjects": {
+      "ent-0001": [
+        "person",
+        "篠田昌已",
+        "confirmed",
+        "篠田昌巳",
+        "Masami Shinoda",
+        "Shinoda Masami"
+      ]
+    }
+  },
+  "aruku": {
+    "title": "Compostela『歩く人』を探す",
+    "kind": "レーベル",
+    "subjects": {
+      "ent-0002": [
+        "group",
+        "Compostela",
+        "confirmed"
+      ]
+    }
+  },
+  "compostela": {
+    "title": "『COMPOSTELA』の参加名義と原曲",
+    "kind": "レーベル",
+    "relations": [
+      [
+        "ent-0001",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0135",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0136",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0137",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0030",
+        "performed_on",
+        "ent-0003",
+        "参加（大熊亘名義）"
+      ],
+      [
+        "ent-0138",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0139",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0140",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0141",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0142",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0143",
+        "performed_on",
+        "ent-0003",
+        "参加"
+      ],
+      [
+        "ent-0005",
+        "original_work_for",
+        "ent-0003",
+        "原曲「耕す者への祈り」"
+      ]
+    ],
+    "subjects": {
+      "ent-0003": [
+        "work",
+        "『COMPOSTELA』",
+        "confirmed",
+        "Compostela",
+        "コンポステラ"
+      ],
+      "ent-0001": [
+        "person",
+        "篠田昌已",
+        "confirmed",
+        "篠田昌巳",
+        "Masami Shinoda",
+        "Shinoda Masami"
+      ],
+      "ent-0135": [
+        "person",
+        "中尾勘二",
+        "provisional"
+      ],
+      "ent-0136": [
+        "person",
+        "関島岳郎",
+        "provisional"
+      ],
+      "ent-0137": [
+        "person",
+        "駒沢裕城",
+        "provisional"
+      ],
+      "ent-0030": [
+        "person",
+        "大熊ワタル",
+        "provisional"
+      ],
+      "ent-0138": [
+        "person",
+        "北村賢治",
+        "provisional"
+      ],
+      "ent-0139": [
+        "person",
+        "西村卓也",
+        "provisional"
+      ],
+      "ent-0140": [
+        "person",
+        "久下惠生",
+        "provisional"
+      ],
+      "ent-0141": [
+        "person",
+        "今井次郎",
+        "provisional"
+      ],
+      "ent-0142": [
+        "person",
+        "高田光子",
+        "provisional"
+      ],
+      "ent-0143": [
+        "person",
+        "高田千代子",
+        "provisional"
+      ],
+      "ent-0005": [
+        "person",
+        "Víctor Jara",
+        "confirmed"
+      ]
+    }
+  },
+  "yokogawa": {
+    "title": "横川理彦の活動と参加グループ",
+    "kind": "公式",
+    "relations": [
+      [
+        "ent-0025",
+        "participated_in",
+        "ent-0145",
+        "参加"
+      ],
+      [
+        "ent-0025",
+        "participated_in",
+        "ent-0146",
+        "参加"
+      ]
+    ],
+    "subjects": {
+      "ent-0025": [
+        "person",
+        "横川理彦",
+        "provisional"
+      ],
+      "ent-0145": [
+        "group",
+        "4-D",
+        "provisional"
+      ],
+      "ent-0146": [
+        "group",
+        "Meatopia",
+        "provisional"
+      ]
+    }
+  },
+  "tarascon": {
+    "title": "横川理彦とタラスコン・イヤーズ",
+    "kind": "取材",
+    "subjects": {
+      "ent-0025": [
+        "person",
+        "横川理彦",
+        "provisional"
+      ]
+    }
+  },
+  "moon": {
+    "title": "ムーンライダーズの公式案内",
+    "kind": "公式",
+    "subjects": {
+      "ent-0074": [
+        "group",
+        "ムーンライダーズ",
+        "provisional"
+      ]
+    }
+  },
+  "suzuki": {
+    "title": "鈴木慶一の活動年譜",
+    "kind": "公式",
+    "relations": [
+      [
+        "ent-0058",
+        "founded",
+        "ent-0147",
+        "結成"
+      ]
+    ],
+    "subjects": {
+      "ent-0058": [
+        "person",
+        "鈴木慶一",
+        "provisional"
+      ],
+      "ent-0147": [
+        "group",
+        "はちみつぱい",
+        "provisional"
+      ]
+    }
+  },
+  "honzi": {
+    "title": "HONZI の one と Two を辿る",
+    "kind": "レーベル",
+    "relations": [
+      [
+        "ent-0026",
+        "participated_in",
+        "ent-0100",
+        "セッション参加"
+      ]
+    ],
+    "subjects": {
+      "ent-0026": [
+        "person",
+        "HONZI",
+        "provisional"
+      ],
+      "ent-0100": [
+        "group",
+        "フィッシュマンズ",
+        "provisional"
+      ]
+    }
+  },
+  "fishmans": {
+    "title": "フィッシュマンズの公式案内",
+    "kind": "公式",
+    "subjects": {
+      "ent-0100": [
+        "group",
+        "フィッシュマンズ",
+        "provisional"
+      ]
+    }
+  },
+  "togawa": {
+    "title": "戸川純のアーティスト案内",
+    "kind": "レーベル",
+    "subjects": {
+      "ent-0083": [
+        "person",
+        "戸川純",
+        "provisional"
+      ]
+    }
+  },
+  "sunra": {
+    "title": "Sun Ra の音盤を辿る個人目録",
+    "kind": "資料室",
+    "subjects": {
+      "ent-0101": [
+        "person",
+        "Sun Ra",
+        "provisional"
+      ]
+    }
+  },
+  "fela": {
+    "title": "Fela Kuti の年譜と作品",
+    "kind": "公式",
+    "subjects": {
+      "ent-0006": [
+        "person",
+        "Fela Kuti",
+        "confirmed"
+      ]
+    }
+  },
+  "tomze": {
+    "title": "作曲者から探す Tom Zé",
+    "kind": "資料室",
+    "subjects": {
+      "ent-0104": [
+        "person",
+        "Tom Zé",
+        "provisional"
+      ]
+    }
+  },
+  "fairuz": {
+    "title": "Fairuz の楽曲を探す",
+    "kind": "資料室",
+    "subjects": {
+      "ent-0105": [
+        "person",
+        "Fairuz",
+        "provisional"
+      ]
+    }
+  },
+  "lagos": {
+    "title": "ラゴスの活動記録と Koola Lobitos",
+    "kind": "地理",
+    "place": [
+      "plc-0001",
+      "active",
+      "1966"
+    ],
+    "subjects": {
+      "ent-0007": [
+        "group",
+        "Fela Ransome Kuti & His Koola Lobitos",
+        "confirmed"
+      ]
+    }
+  },
+  "tokyo": {
+    "title": "東京と鈴木慶一",
+    "kind": "地理",
+    "place": [
+      "plc-0006",
+      "born",
+      "1951"
+    ],
+    "subjects": {
+      "ent-0058": [
+        "person",
+        "鈴木慶一",
+        "provisional"
+      ]
+    }
+  },
+  "irara": {
+    "title": "Irará と Tom Zé",
+    "kind": "地理",
+    "place": [
+      "plc-0007",
+      "born",
+      "1936"
+    ],
+    "subjects": {
+      "ent-0104": [
+        "person",
+        "Tom Zé",
+        "provisional"
+      ]
+    }
+  },
+  "abeokuta": {
+    "title": "Abeokuta と Fela Kuti",
+    "kind": "地理",
+    "place": [
+      "plc-0008",
+      "born",
+      "1938"
+    ],
+    "subjects": {
+      "ent-0006": [
+        "person",
+        "Fela Kuti",
+        "confirmed"
+      ]
+    }
+  },
+  "baalbek": {
+    "title": "バールベックの祭典に載る Fairuz",
+    "kind": "地理",
+    "place": [
+      "plc-0009",
+      "active",
+      "1998"
+    ],
+    "subjects": {
+      "ent-0105": [
+        "person",
+        "Fairuz",
+        "provisional"
+      ]
+    }
+  },
+  "abbey": {
+    "title": "Fela’s London Scene と録音地",
+    "kind": "地理",
+    "place": [
+      "plc-0003",
+      "recorded_at",
+      "1971年初頭"
+    ],
+    "subjects": {
+      "ent-0008": [
+        "work",
+        "Fela's London Scene",
+        "confirmed"
+      ]
+    }
+  }
+}

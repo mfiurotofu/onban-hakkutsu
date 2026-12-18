@@ -1,6 +1,6 @@
 from unittest import TestCase
 from credits import credit, candidate_index
-from build import catalog
+from private_checks import legacy_fixture
 
 class CreditTests(TestCase):
     def test_order(self):
@@ -14,7 +14,7 @@ class CreditTests(TestCase):
         self.assertEqual(candidate_index(rows,{'1'}),[['Alex','A',['0']],['Alex','B',['2']]])
 
     def test_coverage(self):
-        d=catalog()
+        d=legacy_fixture()
         registered={r['video_id'] for r in d['video_ids']}
         candidates=[k for _,_,ids in d['credits'] for k in ids]
         self.assertEqual(len(candidates),len(set(candidates)))

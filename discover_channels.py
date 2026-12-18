@@ -2,6 +2,7 @@
 Preview by default. Automatic sources are marked unreviewed; no user profiles,
 subscriber counts, view counts, or recommendations are used.
 """
+import collection_policy
 import argparse
 import csv
 import hashlib
@@ -12,7 +13,6 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
 from sync import apply, FIELDS
 from search import sources, index, table
 from registry import registry
@@ -29,13 +29,7 @@ SEARCHES_PER_RUN = 3
 CANDIDATES_PER_RUN = 12
 
 def request(url):
-    # No automatic retries: each search request consumes daily quota,
-    # including invalid requests. Never retry quota errors blindly.
-    with urlopen(url, timeout=20) as response:
-        data = response.read(4000001)
-    if len(data)>4000000:
-        raise ValueError('Unexpected response size')
-    return data
+    collection_policy.deny()
 
 def hourly_queries(queries, now):
     queries = list(dict.fromkeys(q.strip() for q in queries if q.strip()))
@@ -97,7 +91,7 @@ def discover(key, queries, known, fetch=request):
                 evidence[cid]['queries'].add(query)
                 evidence[cid]['videos'].add(vid)
     return {cid:{'queries':sorted(v['queries']),'videos':sorted(v['videos'])}
-            for cid,v in evidence.items() if len(v['videos'])>=2}
+            for cid,v in evidence.items() if len(v['queries'])>=2 and len(v['videos'])>=3}
 
 def examine(key,cid,evidence,fetch=request):
     data=api(key,'channels',fetch,part='snippet,contentDetails',id=cid)['items']
@@ -109,13 +103,13 @@ def examine(key,cid,evidence,fetch=request):
     uploads=data[0]['contentDetails']['relatedPlaylists']['uploads']
     recent=api(key,'playlistItems',fetch,part='contentDetails',playlistId=uploads,maxResults=20)['items']
     ids=list(dict.fromkeys(x['contentDetails']['videoId'] for x in recent if VID.fullmatch(x['contentDetails']['videoId'])))
-    if len(ids)<3:
+    if len(ids)<8:
         return None
     videos=api(key,'videos',fetch,part='snippet,status',id=','.join(ids))['items']
     valid=[x for x in videos if x['id'] in ids and x['snippet'].get('channelId')==cid and x['status'].get('privacyStatus')=='public']
     music=[x for x in valid if x['snippet'].get('categoryId')=='10']
-    # Treat missing metadata as unknown. Require two music posts and half the sample.
-    if len(music)<2 or len(music)*2 < len(ids):
+    # Treat missing metadata as unknown. Use the documented minimum and 80% threshold.
+    if len(music)<8 or len(music)*5 < len(ids)*4:
         return None
     return {'channel_id':cid,'channel':name,'section':SECTION,'queries':evidence['queries'],
             'sample_count':len(ids),'music_count':len(music),'posts':[
@@ -151,6 +145,7 @@ def enroll(candidates, known, known_videos, limit=3):
         known_names.add(row['channel']);known_ids.add(row['channel_id'])
     return enrolled,posts
 
+@collection_policy.paused
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply',action='store_true',help='append qualified sources and their sampled music posts')

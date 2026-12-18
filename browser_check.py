@@ -1,5 +1,6 @@
 """Exercise the portable file in a locally installed Chromium browser."""
 from pathlib import Path
+import sys
 import shutil
 import subprocess
 import tempfile
@@ -58,6 +59,29 @@ document.body.replaceChildren('ONBAN_OK')
 with tempfile.TemporaryDirectory() as tmp:
     file=Path(tmp)/'probe.html'
     file.write_text(Path('index.html').read_text().replace('</html>',probe+'</html>'))
+    if '--offline' in sys.argv:
+        # Managed Chromium can deny file://. Serve exactly this probe in memory.
+        subprocess.run(['node', '-e', """
+const {chromium}=require('playwright')
+const [executablePath,file]=process.argv.slice(1)
+;(async()=>{
+ const browser=await chromium.launch({executablePath})
+ try{
+  for(const width of [390,1280]){
+   const page=await browser.newPage({viewport:{width,height:900},offline:true})
+   page.on('pageerror',err=>console.error(err))
+   const url='http://localhost/probe.html'
+   await page.route('**/*',route=>route.request().url()===url
+    ? route.fulfill({path:file,contentType:'text/html; charset=utf-8'}) : route.abort())
+   await page.goto(url)
+   if((await page.locator('body').textContent()).trim()!=='ONBAN_OK')throw Error('Probe failed at '+width)
+   console.log('Offline browser OK',width)
+   await page.close()
+  }
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1})
+""", browser, str(file)], check=True, timeout=60)
+        raise SystemExit(0)
     for w in (390,1280):
         run=subprocess.run([browser,'--headless','--disable-gpu','--user-data-dir='+tmp+'/user',
                             f'--window-size={w},900','--dump-dom',file.as_uri()],

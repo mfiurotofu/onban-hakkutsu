@@ -1,10 +1,14 @@
 // Minimal offline DOM smoke test. Browser layout needs separate inspection.
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const els={}
-function element(tag=''){return {tagName:String(tag).toUpperCase(),open:false,children:[],value:'',style:{setProperty(){}},setAttribute(){},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
+function element(tag=''){return {parentElement:{},tagName:String(tag).toUpperCase(),open:false,children:[],value:'',style:{setProperty(){}},setAttribute(){},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
 global.document={getElementById:id=>els[id]??=element(),createElement:element}
 global.Option=function(t,v){this.value=v}
-eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+ `
+let script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+if(process.argv.includes('--private-fixture')){
+ global.fixture=JSON.parse(fs.readFileSync(0,'utf8'))
+ script=script.replace(/^const D=.*;$/m,'const D=fixture;')
+ eval(script+'\n'+`
 const total=D.rows.length+D.ia.length+D.albums.length+(D.web_items||[]).length
 assert.equal(items.length,total)
 assert.equal($('seeds').children.length,D.entities.length)
@@ -123,7 +127,7 @@ const documentSample=D.documents[0]
 enter(documentSample.url)
 assert(searchCatalog(readCriteria(false),bookmarks).documents.some(x=>x.url===documentSample.url))
 const g=outboundGroups(D.entities[0])
-assert.equal(g.buy[0].name,'Bandcamp')
+assert(!g.buy.some(x=>x.name==='Bandcamp'))
 assert.equal(g.listen[0].name,'YouTube')
 assert(g.database.some(x=>x.name==='Last.fm'))
 assert(g.database.some(x=>x.name==='Internet Archive'))
@@ -138,14 +142,14 @@ assert.equal(drawCatalogue(sampleRows,'shelf',new Set(),()=>0.51)[2],'u3')
 assert.equal(drawCatalogue(sampleRows,'item',new Set(['u1','u2','u3']),()=>0),null)
 assert.equal(orderCatalogue(sampleRows,'title',()=>0)[0][2],'u2')
 assert.equal(sampleRows[0][2],'u1')
-const paths=relationPaths('a',[{subject_id:'a',object_id:'b',predicate:'p',source_url:'1'},{subject_id:'b',object_id:'c',predicate:'q',source_url:'2'}])
+const paths=relationPaths('a',relationIndex({entity_links:[{subject_id:'a',object_id:'b',predicate:'p',source_url:'1'},{subject_id:'b',object_id:'c',predicate:'q',source_url:'2'}]}))
 assert.equal(paths.length,1);assert.equal(paths[0].via,'b');assert.equal(paths[0].target,'c')
 buttons.explore.onclick();reset();$('wanderDraw').onclick();assert.equal(drawSeen.size,1)
 $('wanderDraw').onclick();assert.equal(drawSeen.size,2)
 $('wanderReset').onclick();assert.equal(drawSeen.size,0)
 const branches=archiveBranches('a',[{subject_id:'a',object_id:'b',predicate:'member_of'},{subject_id:'b',object_id:'a',predicate:'performed_on'},{subject_id:'b',object_id:'c',predicate:'p'}])
 assert.equal(branches.length,1);assert.equal(branches[0].edges.length,2)
-assert.deepEqual(sharedArchiveDocuments('a',[{entity_id:'a',url:'u',title:'Book'},{entity_id:'b',url:'u',title:'Book'}],[]),[{url:'u',title:'Book',others:['b']}])
+assert.deepEqual(sharedArchiveDocuments('a',relationIndex({documents:[{entity_id:'a',url:'u',title:'Book'},{entity_id:'b',url:'u',title:'Book'}]})),[{url:'u',title:'Book',others:['b']}])
 openNode('ent-0001')
 assert($('relationMap').children.length>0)
 assert($('archiveContext').children.length>0)
@@ -253,5 +257,85 @@ if(discogsSample){
  assert(headings.indexOf('収録資料候補（作品・版未同定）')<headings.indexOf('参加者・制作クレジット'))
  closeRecord(false)
 }
+// Printed credits never pick up a similarly titled upload, recording or player.
+const dossier=Object.values(D.features)
+for(const page of dossier){
+ assert(openRecord(page.key,false))
+ for(const targets of Object.values(page.links))for(const key of targets)assert(Object.hasOwn(D.features,key))
+ if(page.provider){
+  const matrix=sourceMatrix(page)
+  assert.deepEqual([...matrix.keys()],['reading'])
+  assert.equal(matrix.get('reading')[0].url,page.url)
+ }
+ if(page.key.startsWith('credit:'))assert(Object.values(page.links).flat().every(key=>key.startsWith('edition:')))
+ closeRecord(false)
+}
+const listed=dossier.find(x=>x.number==='FJSP511')
+if(listed){
+ for(const term of ['FJSP511','ＦＪＳＰ５１１','FJSP-511'])assert.equal(featureMatches(term)[0][0],listed)
+ assert.equal(featureMatches('MR. KITE')[0][0].title,'MR.KITE')
+ assert(!items.some(row=>row[7].some(id=>Object.hasOwn(D.features,id))))
+}
 console.log('UI logic OK')
 `)
+
+}else{
+ eval(script+'\n'+`
+ assert(editorial)
+ for(const edge of D.entity_links){
+  assert(relations.outgoing(edge.subject_id).includes(edge))
+  assert(relations.incoming(edge.object_id).includes(edge))
+  assert(edge.source_url && edge.evidence)
+ }
+ const announced={concert_id:'show',artist_id:'',name_as_listed:'Same',status:'announced'}
+ const slot={concert_id:'show',track_id:'',position:2,evidence:['statement-1']}
+ const probe=relationIndex({concerts:[announced],concert_tracks:[slot],
+  entity_links:[{subject_id:'a',object_id:'b',detail:'作曲'},{subject_id:'a',object_id:'b',detail:'編曲'},
+  {subject_id:'b',object_id:'c'},{subject_id:'c',object_id:''}]})
+ assert.deepEqual(probe.concerts('Same'),[])
+ assert.deepEqual(probe.concerts(''),[])
+ assert.equal(probe.songs('show')[0],slot)
+ assert.deepEqual(probe.performances(''),[])
+ assert.equal(probe.adjacent('c').length,1)
+ assert.equal(relationPaths('a',probe).length,2)
+ for(const song of D.concert_tracks){
+  assert(relations.songs(song.concert_id).includes(song))
+  assert(relations.performances(song.track_id).includes(song))
+ }
+ assert.equal(items.length,D.web_items.length+D.ia.length+D.albums.length)
+ assert(!D.rows.length&&!D.credits.length&&!D.discogs_catalog.length)
+ for(const item of D.web_items){
+  if(item.source==='編集書誌')assert.equal(D.provenance[item.evidence].source,item.url)
+  assert(openRecord('source:'+item.url,false))
+  closeRecord(false)
+ }
+ for(const e of D.entities){
+  openNode(e.entity_id,false)
+  assert(hits.every(x=>x[7].includes(e.entity_id)))
+ }
+ reset()
+ if(entities.has('ent-0001')){
+  $('q').value='Masami Shinoda';filter()
+  assert(hits.length>0)
+ }
+ if(D.features['edition:gozira-lp']){
+  assert.equal(featureMatches('ＦＪＳＰ５１１')[0][0].key,'edition:gozira-lp')
+ }
+ for(const key of Object.keys(D.features)){assert(openRecord(key,false));closeRecord(false)}
+ for(const album of D.albums){
+  assert(records.byKey.has('mb:'+album.release_group))
+  assert(D.provenance[album.evidence].license.startsWith('CC0'))
+ }
+ for(const [prefix,rows,field] of [['concert:',D.concerts,'concert_id'],['track:',D.tracks,'track_id'],['release:',D.releases,'release_id']]){
+  for(const x of rows){assert(openRecord(prefix+x[field],false));closeRecord(false)}
+ }
+ for(const e of D.entities){
+  const links=outboundGroups(e)
+  if(!['person','group','work'].includes(e.entity_type))continue
+  assert(links.listen.some(x=>x.name==='YouTube Music'&&x.kind==='search'))
+  assert(links.database.some(x=>x.name==='国立国会図書館サーチ'))
+  assert(!Object.values(links).flat().some(x=>['Bandcamp','Discogs'].includes(x.name)))
+ }
+ console.log('Public UI logic OK')
+ `)
+}
