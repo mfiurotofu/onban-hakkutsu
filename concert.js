@@ -34,7 +34,7 @@ function openConcertPage(id,write=true){
  const hero=put(root,'div');hero.className='trackHero'
  put(hero,'small','公演記録 · '+(g.status==='confirmed'?'確認済み':'資料記載'))
  put(hero,'h2',g.title);put(hero,'p',g.date+' · '+g.venue)
- btn(hero,label(g.artist_id),()=>openNode(g.artist_id));a(hero,'公演記録の出典',g.source_url)
+ trailAnchor(hero,g.artist_id);a(hero,'公演記録の出典',g.source_url)
  if(g.note)put(hero,'small',g.note)
  const songs=relations.songs(id).slice().sort((a,b)=>(Number(a.position)||999)-(Number(b.position)||999))
  const section=put(root,'section');put(section,'h3','演奏曲（部分索引）')

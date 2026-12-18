@@ -43,7 +43,12 @@ function recordIndex(rows,data,entities){
  for(const [row,entry] of byRow)if(row[0]==='編集書誌'){
   for(const id of row[7])if(entities.get(id)?.entity_type==='work'&&!byKey.has('work:'+id))byKey.set('work:'+id,entry)
  }
- return {byKey,byRow}
+ const bySubject=new Map()
+ for(const [row,entry] of byRow)for(const id of row[7]){
+  if(!bySubject.has(id))bySubject.set(id,new Set())
+  bySubject.get(id).add(entry)
+ }
+ return {byKey,byRow,bySubject}
 }
 function recordHash(entry){return '#record='+encodeURIComponent(entry.key)}
 function recordAnchor(parent,title,entry){
@@ -143,7 +148,7 @@ function openRecord(key,write=true){
  renderDiscogsSourceCandidates(root,entry)
  renderTrackList(root,entry)
  const ids=[...new Set(entry.rows.flatMap(x=>x[7]))].filter(id=>entities.has(id))
- const linked=ids.filter(id=>relations.adjacent(id).length)
+ const linked=ids.filter(hasRoute)
  if(linked.length){
   const routes=put(root,'section');routes.className='routeLinks'
   put(routes,'h3','資料から関係をたどる')
@@ -230,6 +235,7 @@ function openFeature(page,write){
    recordAnchor(section,featureCaption(dest)+' →',dest)
   }
  }
+ if(page.label)labelAnchor(root,page.label)
  if(page.rights)put(root,'small',page.rights.attribution+' · '+page.rights.license)
  if(page.url){
   renderSourceMatrix(root,page,sourceMatrix(page))
@@ -242,6 +248,11 @@ function openFeature(page,write){
 }
 
 // A relation page is an ID, not a representative edition or a name match.
+function hasRoute(id){
+ const e=entities.get(id)
+ return e&&e.entity_type!=='candidate'&&Boolean(records.bySubject.has(id)||relations.adjacent(id).length||
+  relations.documents(id).length||relations.concerts(id).length||relations.editions(id).length)
+}
 function trailAnchor(parent,id){
  return recordAnchor(parent,caption(id),{key:'entity:'+id})
 }
@@ -258,7 +269,7 @@ function claimText(edge){
 }
 function openEntityPage(id,write){
  const entity=entities.get(id)
- if(!entity||entity.entity_type==='candidate')return false
+ if(!hasRoute(id))return false
  if(!recordActive)recordReturnY=globalThis.scrollY||0
  recordActive='entity:'+id
  for(const name of ['explore','atlas','library'])$(name).hidden=true
@@ -290,16 +301,20 @@ function openEntityPage(id,write){
  }
  const docs=put(root,'section');docs.className='routeLinks'
  put(docs,'h3','関連資料・作品')
+ const shown=new Set()
  for(const row of relations.documents(id)){
   const entry=records.byKey.get('source:'+row.url)
-  if(!entry)continue
   const line=put(docs,'article')
+  if(!entry){a(line,row.title,row.url);continue}
+  shown.add(entry)
   recordAnchor(line,row.title,entry)
   put(line,'small',[row.kind,row.credit].filter(Boolean).join(' · '))
  }
- for(const row of relations.albums(id)){
-  const entry=records.byKey.get('mb:'+row.release_group)
-  if(entry)recordAnchor(put(docs,'article'),row.title,entry)
+ for(const entry of records.bySubject.get(id)||[]){
+  if(shown.has(entry))continue
+  const line=put(docs,'article')
+  recordAnchor(line,entry.title,entry)
+  put(line,'small',entry.rows[0][0]+' · '+entry.kind)
  }
  for(const row of relations.editions(id))recordAnchor(put(docs,'article'),releaseCaption(row),{key:'release:'+row.release_id})
  renderArtistConcerts(docs,id)
