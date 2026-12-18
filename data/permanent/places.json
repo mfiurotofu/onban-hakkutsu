@@ -1,0 +1,62 @@
+{
+  "plc-0001": {
+    "place_id": "plc-0001",
+    "display_name": "Lagos",
+    "precision": "city",
+    "lat": "",
+    "lon": "",
+    "geonames_id": ""
+  },
+  "plc-0003": {
+    "place_id": "plc-0003",
+    "display_name": "Abbey Road Studios",
+    "precision": "venue",
+    "lat": "",
+    "lon": "",
+    "geonames_id": ""
+  },
+  "plc-0004": {
+    "place_id": "plc-0004",
+    "display_name": "London",
+    "precision": "city",
+    "lat": "",
+    "lon": "",
+    "geonames_id": ""
+  },
+  "plc-0006": {
+    "place_id": "plc-0006",
+    "display_name": "東京",
+    "precision": "city",
+    "lat": "35.69",
+    "lon": "139.692",
+    "geonames_id": "1850147",
+    "source": "https://www.geonames.org/1850147"
+  },
+  "plc-0007": {
+    "place_id": "plc-0007",
+    "display_name": "Irará",
+    "precision": "city",
+    "lat": "-12.04896",
+    "lon": "-38.7362",
+    "geonames_id": "6320880",
+    "source": "https://www.geonames.org/6320880"
+  },
+  "plc-0008": {
+    "place_id": "plc-0008",
+    "display_name": "Abeokuta",
+    "precision": "city",
+    "lat": "7.15571",
+    "lon": "3.345086",
+    "geonames_id": "2352947",
+    "source": "https://www.geonames.org/2352947"
+  },
+  "plc-0009": {
+    "place_id": "plc-0009",
+    "display_name": "Baalbek",
+    "precision": "city",
+    "lat": "34.005833",
+    "lon": "36.218056",
+    "geonames_id": "277130",
+    "source": "https://www.geonames.org/277130"
+  }
+}

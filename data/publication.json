@@ -1,0 +1,252 @@
+{
+  "terms": {
+    "index": {
+      "license": "独自の索引・書誌的事実のみ。外部資料は各権利者に帰属",
+      "attribution": "音盤発掘室",
+      "basis": "編集見出しと出典参照。本文・画像・外部IDは対象外",
+      "method": "手動選定・編集",
+      "checked": "2026-12-17",
+      "permanent": true,
+      "display": true,
+      "bulk": true
+    },
+    "feature": {
+      "license": "自作の案内と最小書誌・表示限定",
+      "attribution": "音盤発掘室 / レコードの日",
+      "basis": "先行研究第七・八報の採録を照合",
+      "method": "手動選定・編集",
+      "checked": "2026-12-17",
+      "permanent": true,
+      "display": true,
+      "bulk": false
+    },
+    "geo": {
+      "license": "CC BY 4.0",
+      "attribution": "GeoNames",
+      "basis": "https://creativecommons.org/licenses/by/4.0/",
+      "method": "手動選定・編集",
+      "checked": "2026-12-17",
+      "permanent": true,
+      "display": true,
+      "bulk": true
+    },
+    "map": {
+      "license": "Public domain",
+      "attribution": "Natural Earth via QGIS",
+      "basis": "SCHEMA.md / 1:10m v4.1.0",
+      "method": "手動選定・編集",
+      "checked": "2026-12-17",
+      "permanent": true,
+      "display": true,
+      "bulk": false
+    }
+  },
+  "decisions": {
+    "shinoda-book": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "a0f5515482370ed8d47c70af950b93499cdcee2780a53de8f6e192a01844e248"
+    },
+    "millennium": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "a630121766e65e239be98ef4c1571274fccd087461c945f72eebb3e923ff2742"
+    },
+    "remolienda": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "d9fb5f577f209ec4c549f14662536c668f5584529f60f5ec2ef9f9b130c1499b"
+    },
+    "shinoda-ndl": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "be10098ece4fd48bf67daec1afc702beca588954e2531a1ac492869db4160140"
+    },
+    "replica-review": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "9a1ae28c7a7ea594df4c1b74068ee5025977ec64b747923b33193b5c645ccdb2"
+    },
+    "after-dinner": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "b01ff47b49503cdfac107b893de61532223864050504aa460a00c6f38bae0e46"
+    },
+    "jara": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "758fc92a9b871fc138692e0d9a07c45e81c0fd30602bc2d066c86e95b35f025c"
+    },
+    "p-model": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "5ed3c23a74e0e8b500e2fc6621fc86336506162bbf6cb1b77d577176c3d24be4"
+    },
+    "hirasawa": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "97679ccfc521f547ad1603735864157fef5fc42e09632025e638d692ad69700f"
+    },
+    "metro": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "6c6b40c70d4b0d29910130c4e4f2a792b4b8e0c0ebcb34b92b72001e6968e236"
+    },
+    "metro-news": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "a962c45eac42b8df41efb886f26266ffb579bc0039da6aed60338b1ee4d532a2"
+    },
+    "edo": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "53083bef5bf5ed010c7d4930dcf683f6c0625dc90bc16677db64181d93ac532c"
+    },
+    "shinoda-live": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "82d7872ef679c5eaa2dcede8837c2e4a9729ad8b53eba70c0eb4c231db297946"
+    },
+    "aruku": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "62e0065758b0a22fb7b20f6ab2a798ba291fe19acbfde689c7dfb34a3f4a107c"
+    },
+    "compostela": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "760ba175a7a21090e5c47d43076a6fd2909e8aaa19749f4bebde3e950f5e0b49"
+    },
+    "yokogawa": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "abba95f6c2fb57a94f6b5dc8e93bc5fdb7a8bcb59f0f28efb57bd78c890936a2"
+    },
+    "tarascon": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "ef9efe6776294237eaecb899a01e71f08a965987d5e4e00a335e8aaa97d2510d"
+    },
+    "moon": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "2917bb67368bbbd8b16feb829b6476f384badd96e707d3baaf40e6f34993b6ce"
+    },
+    "suzuki": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "efc38c3ac18664330f24072e1a6dd4bf124f54a93bd9c3c16542a29687f4354c"
+    },
+    "honzi": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "04ea9b82259053b94aec9871fa0d07bbf90d8a23b5c1ac3af81e5f245f170121"
+    },
+    "fishmans": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "8148674fa5df2c51d670aa5a037a265320fe4a242b332e593755ca9562b64471"
+    },
+    "togawa": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "bb4a9e4a46444dd5a313b69b799c3d0a79a286823434f3bd8a3db59ab8e89a69"
+    },
+    "sunra": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "c69dc29693c166e89d90d33aec873a47fb6cea2e130a6d0db1c6fe291469a942"
+    },
+    "fela": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "863633c5a0d0cc498d3b136340a7f3ee8c8becfba3a448db76549cffc23b68b1"
+    },
+    "tomze": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "69c16e0282fd82e114f42c7651421c712ecfc39b82f29ccf86654df38e07ad26"
+    },
+    "fairuz": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "22e892c94842c62f766aefb540b28a25bd2cc9fd8550839c067f5afd975da6c7"
+    },
+    "lagos": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "51c5ec43018ea388cc015d5dbde9722bea8f353b3ea5d568c65462246db31f5c"
+    },
+    "tokyo": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "b1e6d2bab7be5a7f1dad13b955384011e85931e8dfba927489e7737e36e8bfd5"
+    },
+    "irara": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "86809210d85a01922a22bad3ce43dc456bad179679263649ce2301f185970d39"
+    },
+    "abeokuta": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "1d12f4d9a7b50b619f78988f684241c3479aac1e6c2a5191d9385f65816802a4"
+    },
+    "baalbek": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "71e3dc2dad35aa8a3cf233918d8549f6dbc86cedd032ae915a6979f8ac1869f6"
+    },
+    "abbey": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "5ba78ad10f130a80a48fb00593bbe0f92a56f38ac1aa1356febf91adae3b5152"
+    },
+    "plc-0001": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "6d09de5bd80b6250bd977eb025097725f2fc3fac8ac334e86aee86d9cc9addcb"
+    },
+    "plc-0003": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "6af4900476aa9c08ab1ae646c7b0cb8cb9808062010e27f2fe033c388ec56ecc"
+    },
+    "plc-0004": {
+      "terms": "index",
+      "state": "approved",
+      "sha256": "eb73bbec5c05c51e9d7f8ce8ee921177b1915c3168fce1c157ce1cb927b96165"
+    },
+    "plc-0006": {
+      "terms": "geo",
+      "state": "approved",
+      "sha256": "40e7fd21504258c04e5f3dc48c79ec37bfdbd1b2651b5fff27f8f082082fdd0f"
+    },
+    "plc-0007": {
+      "terms": "geo",
+      "state": "approved",
+      "sha256": "f9ecf2f97d6edb154ae5ffedea344b7e74d374fd0b3a207c350b9afa0b124fb4"
+    },
+    "plc-0008": {
+      "terms": "geo",
+      "state": "approved",
+      "sha256": "35e5d8c3409e730feeef61ce1a43dbf7d30997e571497afd18baccf18251814b"
+    },
+    "plc-0009": {
+      "terms": "geo",
+      "state": "approved",
+      "sha256": "1c535b6611f26d5678953c3c79d854c31a5fc4b03f81a19750bab8b412729bcb"
+    },
+    "land": {
+      "terms": "map",
+      "state": "approved",
+      "sha256": "541f431534a84f15c745a0f6c13167c6f3d75057d256bcdf2d17c37f22af20a8"
+    },
+    "feature:gozira-lp": {
+      "terms": "feature",
+      "state": "approved",
+      "sha256": "39a1101820cdc83f16361044da6544742e217e68b90646f7980ce8afa7ca0fcc"
+    }
+  },
+  "withdrawn": []
+}

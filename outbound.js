@@ -7,8 +7,8 @@ function outboundGroups(e,options={}){
  if(!named)return groups
  const releaseIds=[...new Set([...(options.releaseIds||[]),...D.releases.filter(x=>x.release_group_id===e.entity_id).map(x=>x.release_group_mbid).filter(Boolean)])]
  const confirmed=(D.external_links||[]).filter(x=>e.entity_id&&x.entity_id===e.entity_id&&x.checked_at)
- const shops=[['Bandcamp','https://bandcamp.com/search?q='+q],['OTOTOY',web('ototoy.jp')],['mora',web('mora.jp')],['レコチョク',web('recochoku.jp')],['iTunes',web('music.apple.com')],['タワーレコード',web('tower.jp')],['HMV',web('hmv.co.jp')],['ディスクユニオン',web('diskunion.net')],['Amazon','https://www.amazon.co.jp/s?k='+q],['公式ショップ','https://www.google.com/search?q='+q+'%20official%20shop']]
- const streams=[['YouTube','https://www.youtube.com/results?search_query='+q],['SoundCloud','https://soundcloud.com/search?q='+q],['Spotify','https://open.spotify.com/search/'+q],['Apple Music','https://music.apple.com/jp/search?term='+q]]
+ const shops=[['OTOTOY',web('ototoy.jp')],['mora',web('mora.jp')],['レコチョク',web('recochoku.jp')],['iTunes',web('music.apple.com')],['タワーレコード',web('tower.jp')],['HMV',web('hmv.co.jp')],['ディスクユニオン',web('diskunion.net')],['Amazon','https://www.amazon.co.jp/s?k='+q],['公式ショップ','https://www.google.com/search?q='+q+'%20official%20shop']]
+ const streams=[['YouTube','https://www.youtube.com/results?search_query='+q],['Spotify','https://open.spotify.com/search/'+q],['Apple Music','https://music.apple.com/jp/search?term='+q]]
  const addService=(group,name,url,kind='search')=>{
   const known=confirmed.filter(x=>x.purpose===group&&x.service===name&&x.kind==='direct')
   if(known.length){for(const x of known)add(group,name,x.url,'direct','確認 '+x.checked_at)}

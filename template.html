@@ -1,9 +1,9 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>音盤発掘室 ｜ 音楽資料索引</title>
- <meta name="description" content="音楽資料13,197件を、人名・作品・投稿者から横断検索できる索引。まだ未完成ですが、育てていきます。">
+ <meta name="description" content="音盤、演奏者、文献を出典から辿る音楽資料索引。">
  <meta property="og:type" content="website">
  <meta property="og:title" content="音盤発掘室 ｜ 音楽資料索引">
- <meta property="og:description" content="音楽資料13,197件を、人名・作品・投稿者から横断検索できる索引。まだ未完成ですが、育てていきます。">
+ <meta property="og:description" content="音盤、演奏者、文献を出典から辿る音楽資料索引。">
  <meta name="twitter:card" content="summary">
 <style>/*ARCHIVE_STYLE*/</style></head>
 <body><div class="wrap">
@@ -26,10 +26,10 @@
 <label><select id="metric" aria-label="発掘指標"><option value="views">動画の再生数</option><option value="owners">参考盤のDiscogs所有数</option><option value="ratings">作品のRYM評価件数</option></select> </label><div class="options"><input id="limit" type="number" min="0" value="99" aria-label="数値の上限"><select id="limitMode" aria-label="集計条件"><option value="max">以下</option><option value="missing">未取得のみ</option></select></div>
 <label><input type="checkbox" id="tape"> 原題にカセット・自主制作等の記載</label>
 <button id="digShuffle" type="button">この条件から一枚引く</button><div id="digPick" aria-live="polite"></div>
-<details><summary>数値の見方</summary><p>指標ごとに少ない順。動画の新しさや掲載先で数値は変わります。所有・評価は検索時に確認できた各2件で、実際の流通量や動画の使用盤は未確定です。</p></details>
+<details id="metricNote"><summary>数値の見方</summary><p>指標ごとに少ない順。動画の新しさや掲載先で数値は変わります。所有・評価は検索時に確認できた各2件で、実際の流通量や動画の使用盤は未確定です。</p></details>
 </div>
 <div id="tools">
-<details id="filters"><summary id="filterTitle">絞り込み</summary><div class="filters">
+<details id="filters"><summary id="filterTitle">絞り込み</summary><div class="filters"><small id="scope" hidden>編集書誌を検索中。動画・再生数などは来歴の確認中です。</small>
 <label>地域・分類<select id="area"><option value="">すべての棚</option></select></label>
 <label>投稿者<select id="ch"><option value="">全チャンネル</option></select></label>
 <label>IAコレクション<select id="iaCollection"><option value="">すべて</option></select></label>
@@ -67,7 +67,7 @@
 <section id="library" hidden><h2>文献・映画・演劇</h2>
 <div id="documentDoor" class="featureDoor"></div>
 <select id="medium" aria-label="媒体"><option value="">全媒体</option></select><div id="docs"></div>
-<h2>読み物</h2><select id="genre" aria-label="読み物"><option value="">全分類</option></select><div id="shelf"></div></section>
+<div id="readingShelf"><h2>読み物</h2><select id="genre" aria-label="読み物"><option value="">全分類</option></select><div id="shelf"></div></div></section>
 </div><script>
 const D=/*DATA*/;
 const $=id=>document.getElementById(id)
@@ -99,13 +99,27 @@ const tentative=D.credits.map(([name,channel,ids],i)=>{
 }).sort((a,b)=>b.total-a.total||a.display_name.localeCompare(b.display_name,'ja'))
 const items=[...D.ia.map(x=>['Internet Archive',x.title,x.url,[x.relation,x.subjects,x.note,x.collections,x.topics,x.recorded_date,x.venue].filter(Boolean).join(' · '),'','',x.youtube_id,D.archive_ids.filter(y=>y.identifier===x.identifier).map(y=>y.entity_id)]),
 ...D.albums.map(x=>['MusicBrainz',x.title,'https://musicbrainz.org/release-group/'+x.release_group,label(x.entity_id)+' · 作品グループ','','','',[x.entity_id,...D.releases.filter(r=>r.release_group_mbid===x.release_group).map(r=>r.release_group_id),...(D.work_matches||[]).filter(r=>r.release_group_mbid===x.release_group).map(r=>r.work_id)]]),
-...(D.web_items||[]).map(x=>[x.source,x.title,x.url,[x.artist,x.release_title,x.note,...(entities.get(x.entity_id)?.labels||[])].filter(Boolean).join(' · '),'','','',x.entity_id?[x.entity_id]:[]]),
+...(D.web_items||[]).map(x=>x.subjects?
+ [x.source,x.title,x.url,[x.note,...x.subjects.map(label)].join(' · '),'','','',x.subjects]:
+ [x.source,x.title,x.url,[x.artist,x.release_title,x.note,...(entities.get(x.entity_id)?.labels||[])].filter(Boolean).join(' · '),'','','',x.entity_id?[x.entity_id]:[]]),
 ...D.rows.map(([id,c,s,t])=>['YouTube',t,'https://youtu.be/'+id,c+' · '+s,c,s,id,byVideo.get(id)||[]])]
 items.forEach(x=>{
  const tags=liveEvidence(x,archiveByUrl.get(x[2]))
  const extra=tags.map(liveSearchWords).join(' ')
  x.push(words(x[1]+' '+x[3]+' '+extra).join(' ')+' '+norm(x[1])+' '+norm(x[3])+' '+norm(extra))
 })
+const editorial=!!D.provenance
+if(editorial){
+ for(const id of ['metric','tape','area','ch','iaCollection','recordKind','externalArt'])$(id).parentElement.hidden=true
+ $('src').replaceChildren()
+ $('src').add(new Option('すべての書誌',''))
+ options('src',[...new Set(D.web_items.map(x=>x.note))])
+ $('limit').parentElement.hidden=true
+ $('metricNote').hidden=true
+ $('scope').hidden=false
+ $('readingShelf').hidden=!D.reading.length
+ $('q').placeholder='編集書誌を検索（動画は公開保留中）'
+}
 options('area',D.rows.map(r=>r[2]));options('ch',D.rows.map(r=>r[1]));options('iaCollection',D.ia.flatMap(x=>(x.collections||'').split('|').filter(Boolean)))
 let current='',trail=[],hits=[],pos=0,mode='explore'
 /*CONCERT_MODULE*/
@@ -209,15 +223,30 @@ function reset(){
 }
 function showReading(p,x,full){
  let line=put(p,'article')
+ if(x.evidence){
+  put(line,'small',x.kind+' · '+new URL(x.url).hostname)
+  recordAnchor(line,x.title,{key:'source:'+x.url})
+  if(full)for(const id of x.subjects||[x.entity_id])btn(line,label(id),()=>openNode(id))
+  return
+ }
  put(line,'small',(x.category||x.kind+' · '+x.credit)+' · '+x.url.split('/')[2])
  if(full)btn(line,label(x.entity_id),()=>openNode(x.entity_id))
  a(line,x.title+' ↗',x.url)
  if(x.edition)put(line,'div',x.edition)
 }
+function documentList(rows){
+ if(!editorial)return rows
+ const bySource=new Map()
+ for(const row of rows){
+  if(!bySource.has(row.evidence))bySource.set(row.evidence,{...row,subjects:[]})
+  bySource.get(row.evidence).subjects.push(row.entity_id)
+ }
+ return [...bySource.values()]
+}
 function shelf(){
  for(let [rows,k,id,field] of [[D.documents,'medium','docs','kind'],[D.reading,'genre','shelf','category']]){
   $(id).replaceChildren()
-  for(let x of rows)if(!$(k).value||x[field]===$(k).value)showReading($(id),x,true)
+  for(let x of documentList(rows))if(!$(k).value||x[field]===$(k).value)showReading($(id),x,true)
  }
 }
 options('genre',D.reading.map(x=>x.category));options('medium',D.documents.map(x=>x.kind))
@@ -354,7 +383,7 @@ function openNode(id,record=true){
  }
  renderArtistConcerts(r,id);renderArtistWorks(r,id);renderEnrichedRelations(r,[id])
  btn(r,'原題・説明で再検索',()=>{current='';trail=[];side('');filter(true)})
- if(['person','group'].includes(e.entity_type)){
+ if(!editorial&&['person','group'].includes(e.entity_type)){
   btn(r,'IAの登録情報を別名も含めて検索',()=>{
    current='';trail=[];side('');$('q').value=e.display_name
    for(const k of ['area','ch','recordKind','iaCollection','order'])$(k).value=''
@@ -458,7 +487,7 @@ function lookupCatalogueURL(input){
   }
  }
  const placeMatches=service==='wikidata'?D.places.filter(p=>p.wikidata_id===key):[]
- const matching=items.filter(row=>urls.has(row[2])||canonical&&['Bandcamp','SoundCloud'].includes(row[0])&&publicURLKey(row[2])===canonical)
+ const matching=items.filter(row=>row[2]===input||urls.has(row[2])||canonical&&['Bandcamp','SoundCloud'].includes(row[0])&&publicURLKey(row[2])===canonical)
  return {matching,entityMatches,placeMatches,unsupported:service==='unsupported'&&!verified.size}
 }
 let loose=false
@@ -485,16 +514,16 @@ function searchCatalog(criteria,saved){
   if(mode==='saved'&&!saved.has(u))return false
   if(recordKind&&!liveEvidence(row,archiveByUrl.get(u)).includes(recordKind))return false
   if(iaCollection&&!(archiveByUrl.get(u)?.collections||'').split('|').includes(iaCollection))return false
-  if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
+  if(c&&c!==ch||b&&area!==b||source&&source!==src&&!(editorial&&desc.split(' · ')[0]===source)&&!(source==='参考盤あり'&&ch&&D.refs[id]?.[0]))return false
   if(current?!ids.includes(current):urlResult?!urlResult.matching.includes(row)&&!ids.some(id=>urlResult.entityMatches.some(e=>e.entity_id===id)):!groups.every(g=>g.some(k=>has(text,k))))return false
-  if(mode!=='dig')return true
+  if(mode!=='dig'||editorial)return true
   if(metric==='ratings'){if(src!=='MusicBrainz')return false}
   else if(!ch||tape&&!medium(t))return false
   if(metric==='owners'&&!D.refs[id]?.[0]?.includes('/release/'))return false
   let m=observation(row,metric)
   return limitMode==='missing'?!m:m&&m[0]<=limit
  })
- const order=criteria.order||(mode==='dig'?'low':'catalogue')
+ const order=criteria.order||(mode==='dig'&&!editorial?'low':'catalogue')
  hits=orderCatalogue(hits,order==='low'&&mode!=='dig'?'catalogue':order,row=>observation(row,metric)?.[0])
  const documents=mode==='explore'&&!current&&q&&!ambiguous&&!b&&!c&&!source&&!recordKind&&!iaCollection
   ?[...D.documents,...D.reading].filter(x=>{
@@ -514,11 +543,12 @@ function filter(free=loose){
  hits=result.hits
  renderTrackResults(criteria)
  const featureCount=renderResearchIndexes(criteria)
- const {ambiguous,candidates,urlResult,documents}=result
+ const {ambiguous,candidates,urlResult}=result
+ const documents=documentList(result.documents)
  const docPanel=$('crossDocs');docPanel.replaceChildren();docPanel.hidden=!documents.length
  if(documents.length){put(docPanel,'h3','文献・読み物 · '+documents.length+' 件');for(const x of documents.slice(0,8))showReading(docPanel,x,true);if(documents.length>8)btn(docPanel,'全件表示',()=>{docPanel.replaceChildren();put(docPanel,'h3','文献・読み物 · '+documents.length+' 件');for(const x of documents)showReading(docPanel,x,true)})}
  $('digPick').replaceChildren();$('digShuffle').disabled=mode!=='dig'||!hits.length
- $('order').options?.[4]&&($('order').options[4].disabled=mode!=='dig')
+ $('order').options?.[4]&&($('order').options[4].disabled=editorial||mode!=='dig')
  renderWander(criteria)
  $('limit').disabled=criteria.limitMode==='missing'
  const s=$('suggest')
@@ -526,7 +556,7 @@ function filter(free=loose){
  for(let e of candidates)btn(s,caption(e.entity_id),()=>openNode(e.entity_id))
  for(const p of urlResult?.placeMatches||[])btn(s,p.display_name+'（場所）',()=>{switchTab('atlas');$('era').value=$('kind').value='';$('placeFilter').value=p.place_id;draw();$('locations').scrollIntoView({block:'start'})})
  if(ambiguous)btn(s,'全文検索に切替',()=>filter(true))
- $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?'無名盤発掘':q||b||c||source||recordKind||iaCollection?'検索結果':'全資料'
+ $('results').textContent=current?'関連資料':mode==='saved'?'しおり':mode==='dig'?(editorial?'書誌を掘る':'無名盤発掘'):q||b||c||source||recordKind||iaCollection?'検索結果':'全資料'
  $('count').textContent=ambiguous?'種別を選択':hits.length.toLocaleString()+' 件'+(current?(entities.get(current).entity_type==='candidate'?' · 原題候補':entities.get(current).status==='confirmed'?' · 確認済み':' · 暫定'):'')
  if(featureCount)$('count').textContent+=' · 特集索引 '+featureCount+' 件'
  const active=[b,c,source,recordKind,iaCollection].filter(Boolean)
@@ -537,8 +567,9 @@ function filter(free=loose){
  $('empty').hidden=hits.length>0||documents.length>0||!$('trackResults').hidden||!$('indexResults').hidden;$('empty').replaceChildren()
  if(!hits.length){
   const blank=mode==='saved'&&!bookmarks.size
+  if(mode==='saved'&&bookmarks.size&&!q)put($('empty'),'p','公開保留中の資料のしおりは端末に残ります。')
   put($('empty'),'p',blank?'曲名の右にあるしおりを押すと、ここで読み返せます。':ambiguous?'同じ表記の名義があります。上の候補から選んでください。':current?'この名義に直接紐付いた資料はありません。':urlResult?.unsupported?'この形式のURLは公開台帳でまだ逆引きできません。':urlResult&&(candidates.length||urlResult.placeMatches.length)?'上の名義・場所候補から選択できます。':urlResult?'対応形式ですが、現在の台帳・絞り込み条件に一致する資料がありません。':'該当する資料がありません。')
-  if(urlResult&&!urlResult.unsupported&&!urlResult.matching.length&&!urlResult.entityMatches.length&&!urlResult.placeMatches.length)renderURLInvestigation($('empty'),q)
+  if(!editorial&&urlResult&&!urlResult.unsupported&&!urlResult.matching.length&&!urlResult.entityMatches.length&&!urlResult.placeMatches.length)renderURLInvestigation($('empty'),q)
   if(blank)btn($('empty'),'音盤検索へ',()=>switchTab('explore'))
   else if(!ambiguous)btn($('empty'),current?'原題・説明を検索':'条件を解除',()=>{if(current){current='';trail=[];side('');filter(true)}else reset()})
  }
@@ -614,7 +645,7 @@ function more(){
   renderMetadata(el,src,archiveByUrl.get(u),c?desc:desc.split('　')[0])
   if(!c&&desc.includes('　'))put(el,'small',desc.slice(desc.indexOf('　')+1))
   const save=btn(outer,'',()=>toggleSave(save,row));save.className='save';saveLabel(save,row)
-  if(mode==='dig'){
+  if(mode==='dig'&&!editorial){
    let m=observation(row);if(m?.[2])a(el,'数値出典',m[2]);put(el,'b',(m?m[0].toLocaleString()+({ratings:' 評価',owners:' 所有',views:' 回'}[$('metric').value])+' · '+m[1]+' 確認':'指標未取得')+(medium(t)?' · 原題に '+medium(t):'')).className='score'
   }
 

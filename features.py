@@ -1,7 +1,7 @@
 """Small editorial LP dossiers. Credits are local to an edition, never artist IDs."""
 from datetime import date
 from html import escape
-import json
+from publication import approved_features
 from pathlib import Path
 import re
 
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 
 def pages(items=None, bulk=False):
     if items is None:
-        items = json.loads((ROOT/'data/v1/features.json').read_text(encoding='utf8'))
+        items = approved_features(bulk)
     book = {}
 
     def add(kind, slug, caption, title, text, **extra):
@@ -27,7 +27,7 @@ def pages(items=None, bulk=False):
         # A source grants access to its complete assertion, including its credits.
         sources = [s for s in item['sources']
                    if s.get('use') in (('bulk',) if bulk else ('display','bulk'))
-                   and (not s.get('expires') or date.fromisoformat(s['expires']) >= date.today())]
+                   and not s.get('expires')]
         if not sources:
             continue
         feature = item['feature']
@@ -44,6 +44,8 @@ def pages(items=None, bulk=False):
             d = add('document', s['id'], '再発案内', s['title'],
                     s['location']+'。'+s['access'], provider=s['provider'], url=s['url'],
                     date=str(date.fromisoformat(s['checked'])))
+            if 'rights' in item:
+                book[d]['rights'] = item['rights']
             connect(d, 'ここに載る一枚', r)
             for slug, name in s['artists'].items():
                 if slug not in credits:
@@ -86,6 +88,8 @@ def write_pages(book, directory):
                 caption = ' · '.join(filter(None,[dest['title'],dest.get('number'),dest.get('provider')]))
                 body.append(f'<a href="{filename(target)}">{escape(caption)} →</a>')
             body.append('</section>')
+        if 'rights' in page:
+            body.append('<small>'+escape(page['rights']['attribution']+' · '+page['rights']['license'])+'</small>')
         if 'url' in page:
             body.append(f'<a rel="noreferrer" href="{escape(page["url"])}">{escape(page["provider"])} · 原個票 ↗</a>')
         html = f'''<!doctype html><html lang="ja"><meta charset="utf-8">

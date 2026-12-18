@@ -1,10 +1,14 @@
 // Minimal offline DOM smoke test. Browser layout needs separate inspection.
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const els={}
-function element(tag=''){return {tagName:String(tag).toUpperCase(),open:false,children:[],value:'',style:{setProperty(){}},setAttribute(){},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
+function element(tag=''){return {parentElement:{},tagName:String(tag).toUpperCase(),open:false,children:[],value:'',style:{setProperty(){}},setAttribute(){},append(x){this.children.push(x)},replaceChildren(...xs){this.children=xs},add(x){this.append(x)},scrollIntoView(){},focus(){}}}
 global.document={getElementById:id=>els[id]??=element(),createElement:element}
 global.Option=function(t,v){this.value=v}
-eval(fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]+ `
+let script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+if(process.argv.includes('--private-fixture')){
+ global.fixture=JSON.parse(fs.readFileSync(0,'utf8'))
+ script=script.replace(/^const D=.*;$/m,'const D=fixture;')
+ eval(script+'\n'+`
 const total=D.rows.length+D.ia.length+D.albums.length+(D.web_items||[]).length
 assert.equal(items.length,total)
 assert.equal($('seeds').children.length,D.entities.length)
@@ -123,7 +127,7 @@ const documentSample=D.documents[0]
 enter(documentSample.url)
 assert(searchCatalog(readCriteria(false),bookmarks).documents.some(x=>x.url===documentSample.url))
 const g=outboundGroups(D.entities[0])
-assert.equal(g.buy[0].name,'Bandcamp')
+assert(!g.buy.some(x=>x.name==='Bandcamp'))
 assert.equal(g.listen[0].name,'YouTube')
 assert(g.database.some(x=>x.name==='Last.fm'))
 assert(g.database.some(x=>x.name==='Internet Archive'))
@@ -274,3 +278,30 @@ if(listed){
 }
 console.log('UI logic OK')
 `)
+
+}else{
+ eval(script+'\n'+`
+ assert(editorial)
+ assert.equal(items.length,D.web_items.length)
+ assert(!D.rows.length&&!D.credits.length&&!D.discogs_catalog.length)
+ for(const item of D.web_items){
+  assert.equal(D.provenance[item.evidence].source,item.url)
+  assert(openRecord('source:'+item.url,false))
+  closeRecord(false)
+ }
+ for(const e of D.entities){
+  openNode(e.entity_id,false)
+  assert(hits.every(x=>x[7].includes(e.entity_id)))
+ }
+ reset()
+ if(entities.has('ent-0001')){
+  $('q').value='Masami Shinoda';filter()
+  assert(hits.length>0)
+ }
+ if(D.features['edition:gozira-lp']){
+  assert.equal(featureMatches('ＦＪＳＰ５１１')[0][0].key,'edition:gozira-lp')
+ }
+ for(const key of Object.keys(D.features)){assert(openRecord(key,false));closeRecord(false)}
+ console.log('Public UI logic OK')
+ `)
+}

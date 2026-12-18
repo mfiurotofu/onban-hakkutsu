@@ -29,17 +29,20 @@ function recordIndex(rows,data,entities){
   const works=[...new Set(row[7].filter(id=>entities.get(id)?.entity_type==='work'&&entities.get(id)?.status==='confirmed'))]
   const mb=source==='MusicBrainz'?url.split('/').pop():''
   // An explicit work relation does not identify a specific pressing.
-  const work=works.length===1?works[0]:''
+  const work=source!=='編集書誌'&&works.length===1?works[0]:''
   const key=work?'work:'+work:mb?'mb:'+mb:'source:'+url
   if(!byKey.has(key)){
    const e=work?entities.get(work):null
    const groups=work?[...(workGroups.get(work)||[])]:mb?[mb]:[]
-   byKey.set(key,{key,work,title:e?e.display_name:title,groups,rows:[],kind:work?'作品':mb?'作品グループ':'資料（作品未同定）'})
+   byKey.set(key,{key,work,title:e?e.display_name:title,groups,rows:[],kind:source==='編集書誌'?'編集書誌':work?'作品':mb?'作品グループ':'資料（作品未同定）'})
   }
   const entry=byKey.get(key);entry.rows.push(row);byRow.set(row,entry)
  }
  // Existing source permalinks still resolve after a confirmed work is registered.
  for(const [row,entry] of byRow){byKey.set('source:'+row[2],entry);if(row[0]==='MusicBrainz')byKey.set('mb:'+row[2].split('/').pop(),entry)}
+ for(const [row,entry] of byRow)if(row[0]==='編集書誌'){
+  for(const id of row[7])if(entities.get(id)?.entity_type==='work'&&!byKey.has('work:'+id))byKey.set('work:'+id,entry)
+ }
  return {byKey,byRow}
 }
 function recordHash(entry){return '#record='+encodeURIComponent(entry.key)}
@@ -119,7 +122,8 @@ function openRecord(key,write=true){
  const art=put(head,'div');art.className='recordLargeArt disc motif'+printMark(row[2])
  const info=put(head,'div');put(info,'small',entry.kind)
  const h=put(info,'h2',entry.title);h.dir='auto'
- if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
+ if(entry.kind==='編集書誌')put(info,'p',row[3])
+ else if(!entry.work&&!entry.groups.length)put(info,'p','原題の資料ページです。アルバム・曲・公演等の種別と同一性は未確認です。')
  const credit=put(info,'div');credit.id='recordArtCredit'
  const artists=workArtists(entry.work);for(const artist of artists)btn(info,caption(artist),()=>openNode(artist))
  const images=artworkOptions(entry,row)
@@ -127,6 +131,10 @@ function openRecord(key,write=true){
  else put(credit,'small','索引用の抽象図形')
  const evidence=[...new Set(entry.rows.flatMap(r=>liveEvidence(r,archiveByUrl.get(r[2]))))]
  if(evidence.length){const note=put(info,'p',evidence.map(k=>liveLabels[k]).join(' / '));note.title='原題・資料種別から抽出した候補。録音方式・公演日・権利状態は未確認。'}
+ if(entry.kind==='編集書誌'){
+  const credits=D.documents.filter(x=>x.url===row[2]&&x.credit!=='関連資料')
+  for(const x of credits)put(info,'p',x.credit+' · '+label(x.entity_id))
+ }
  const groups=sourceMatrix(entry)
  renderSourceMatrix(root,entry,groups)
  renderDiscogsSourceCandidates(root,entry)
@@ -173,6 +181,7 @@ function syncRecordRoute(){
   try{if(openRecord(decodeURIComponent(hash.slice(8)),false))return}catch{}
  }
  closeRecord(false)
+ if(hash.startsWith('#record='))$('hint').textContent='この資料は現在公開されていません。しおりはそのまま保持されます。'
 }
 
 function openFeature(page,write){
@@ -201,6 +210,7 @@ function openFeature(page,write){
    recordAnchor(section,featureCaption(dest)+' →',dest)
   }
  }
+ if(page.rights)put(root,'small',page.rights.attribution+' · '+page.rights.license)
  if(page.url){
   renderSourceMatrix(root,page,sourceMatrix(page))
  }
