@@ -93,3 +93,6 @@ python3 kaala_audit.py /path/to/kaala-database-1.2.0.zip
 
 任意の `--audit` は原行全体を含む私用監査ファイルを書き出す。公開ディレクトリ・Gitには置かない。
 Kaala監査は公式チェックサムに合うZIPの実ファイルでのみ動く。現時点では合成fixtureの確認のみ。
+
+追試: 添付されたKaala公式ZIPで21表の監査・探索経路を確認した。
+[実物検証と採否](KAALA-REAL-DATA.md) を参照。全量統合や本番実装は未実施。

@@ -51,3 +51,15 @@ class Compatibility(unittest.TestCase):
         r=audit(p,hashlib.md5(p.read_bytes()).hexdigest(),{"bands":1,"lineups":3})
         self.assertEqual(r["fk_issues"],1);self.assertEqual(r["resources"]["lineups"]["foreign_keys"][0]["blank"],1)
         with self.assertRaisesRegex(ValueError,"checksum"):audit(p)
+
+    def test_kaala_documented_blank_genre_key(self):
+        p=self.root/"genres.zip"
+        cols=["band_id","tag_as_listed","genre_id","source_id"]
+        package={"resources":[{"name":"band_genres","path":"data/band_genres.csv","format":"csv",
+                    "schema":{"fields":[{"name":c,"type":"string"} for c in cols],"primaryKey":cols}}]}
+        with zipfile.ZipFile(p,"w") as z:
+            z.writestr("root/datapackage.json",json.dumps(package))
+            z.writestr("root/data/band_genres.csv","band_id,tag_as_listed,genre_id,source_id\nKB1,descriptor,,KD1\nKB2,descriptor,,\n")
+        r=audit(p,hashlib.md5(p.read_bytes()).hexdigest(),{"band_genres":2})
+        self.assertEqual(r["resources"]["band_genres"]["blank_keys"],2)
+        self.assertEqual(r["pk_issues"],1)
